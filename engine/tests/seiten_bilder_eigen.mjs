@@ -10,6 +10,9 @@
 //     Update anstoßen und warten, bis der neue Worker wartet oder übernommen hat. Dann einmal zählen, wie viele Einträge mit
 //     <marke> im Adressnamen noch in den Speichern der Reise liegen. Wiederholt wird nur ein gescheiterter Anstoß, höchstens
 //     bis zum Ende der Frist (Vorgabe 20000), nie die Prüfung (#654). Ausgabe: _sw_ablauf in test_bilder_eigen.py.
+//   node seiten_bilder_eigen.mjs <playwright-modul> sw-laufend <basis> <web-ordner> <neuer stand> <weg> <bleibt> <freigabe-url> [frist_ms]
+//     #702: <weg> und <bleibt> (Pfade relativ zur Seite) aus den Speichern nehmen, aus der Seite abrufen (der Server hält die
+//     Antworten zurück), den neuen Stand hinlegen, update() bis ein Worker wartet, freigeben, Abrufe abwarten, zählen.
 import fs from "node:fs";
 
 const [, , modul, art, ...rest] = process.argv;
@@ -382,6 +385,68 @@ if (art === "seite" || art === "oeffnen") {
   const nachher = await zaehlen();
   console.log(JSON.stringify({fehler, vorher, nachher, updateFehler, anstoesse, dauerMs,
                               zustaende: {vorher: zustandVorher, nachher: zustandNachher}}));
+} else if (art === "sw-laufend") {
+  const [basis, ordner, ordnerNeu, weg, bleibt, freigabe, frist = "20000"] = rest;
+  const ctx = await b.newContext();
+  const p = await ctx.newPage();
+  p.setDefaultTimeout(15000);
+  p.on("pageerror", e => fehler.push("pageerror: " + e));
+  const pfade = [weg, bleibt];
+  const zaehlen = () => p.evaluate(async pfade => {
+    const n = Object.fromEntries(pfade.map(f => [f, 0]));
+    for (const name of await caches.keys()) {
+      if (!name.startsWith("rh:")) continue;
+      for (const r of await (await caches.open(name)).keys())
+        for (const f of pfade) if (new URL(r.url).pathname.endsWith("/" + f)) n[f]++;
+    }
+    return n;
+  }, pfade);
+  const versionen = () => p.evaluate(async () => {
+    const version = w => w ? new Promise(r => {
+      const c = new MessageChannel();
+      c.port1.onmessage = e => r(e.data);
+      setTimeout(() => r(`keine Antwort (${w.state})`), 5000);
+      w.postMessage({typ: "version"}, [c.port2]);
+    }) : null;
+    const reg = await navigator.serviceWorker.getRegistration() || {};
+    const [installing, waiting, active] = await Promise.all([reg.installing, reg.waiting, reg.active].map(version));
+    return {installing, waiting, active};
+  });
+  await p.goto(basis);
+  await p.evaluate(() => Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(r, 15000))]));
+  await p.waitForFunction(() => navigator.serviceWorker.controller !== null, null, {timeout: 15000});
+  const vorher = await versionen();
+  // noch nicht angesehen: nicht im Speicher, also holt der alte Worker sie aus dem Netz
+  await p.evaluate(async pfade => {
+    for (const name of await caches.keys()) {
+      if (!name.startsWith("rh:")) continue;
+      const c = await caches.open(name);
+      for (const r of await c.keys()) if (pfade.some(f => new URL(r.url).pathname.endsWith("/" + f))) await c.delete(r);
+    }
+  }, pfade);
+  const leer = await zaehlen();
+  await p.evaluate(pfade => { window.__abrufe = pfade.map(f => fetch(f).then(r => r.status, e => String(e))); }, pfade);
+  await leise(800);   // beide Anfragen sind beim Server (er liest die Dateien beim Eingang)
+  fs.rmSync(ordner, {recursive: true, force: true});
+  fs.cpSync(ordnerNeu, ordner, {recursive: true});
+  const ende = Date.now() + Number(frist), updateFehler = [];
+  let wartet = false;
+  while (!wartet && Date.now() < ende) {
+    const z = await p.evaluate(async () => {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (!reg.installing && !reg.waiting) { try { await reg.update(); } catch (e) { return {fehler: String(e)}; } }
+      return {wartet: !!reg.waiting};
+    });
+    if (z.fehler) updateFehler.push(z.fehler);
+    wartet = z.wartet;
+    if (!wartet) await leise(200);
+  }
+  const nachher = await versionen();
+  await fetch(freigabe);
+  const status = await p.evaluate(() => Promise.all(window.__abrufe));
+  await leise(1500);   // das Merken im Worker hängt nicht an der Antwort an die Seite
+  console.log(JSON.stringify({fehler, leer, status, nachher: await zaehlen(), updateFehler,
+                              versionen: {vorher, nachher}}));
 } else {
   console.error("unbekannte Art: " + art);
   process.exitCode = 2;

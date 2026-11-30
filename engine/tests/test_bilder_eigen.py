@@ -1374,14 +1374,17 @@ def _quelle(tmp_path, entfernt=False):
 class _Server:
     """Testserver der beiden Browsertests mit Protokoll der Anfragen [(Pfad, Status)]. Einspielbare Fehler für die Nachweise
     (test_wackel_654.py), beide erst ab dem neuen Stand von neuer_stand_von (die sw.js dort hat anderen Inhalt als beim Start):
-    abbrechen: so viele Abrufe von sw.js enden ohne Antwort; zeit_behalten: die neue sw.js trägt die Änderungszeit der alten."""
+    abbrechen: so viele Abrufe von sw.js enden ohne Antwort; zeit_behalten: die neue sw.js trägt die Änderungszeit der alten.
+    zurueckhalten (#702): Pfade (relativ zum Ordner), deren Inhalt beim Eingang der Anfrage gelesen, aber erst nach einem
+    Abruf von /__freigabe gesendet wird (höchstens 60 s), damit ein Abruf vor dem neuen Stand beginnt und danach endet."""
 
-    def __init__(self, ordner, neuer_stand_von=None, abbrechen=0, zeit_behalten=False):
+    def __init__(self, ordner, neuer_stand_von=None, abbrechen=0, zeit_behalten=False, zurueckhalten=()):
         import functools
         import http.server
 
         self.protokoll = []
         self.abbrechen = abbrechen
+        self.freigabe = threading.Event()
         sw_datei = Path(neuer_stand_von) / "sw.js" if neuer_stand_von else None
         inhalt, zeit = (sw_datei.read_bytes(), sw_datei.stat().st_mtime_ns) if sw_datei else (None, None)
         sperre = threading.Lock()
@@ -1402,7 +1405,23 @@ class _Server:
                 super().end_headers()
 
             def do_GET(self):
-                if self.path.split("?")[0].endswith("/sw.js") and neuer_stand():
+                pfad = self.path.split("?")[0]
+                if pfad == "/__freigabe":
+                    server.freigabe.set()
+                    self.send_response(204)
+                    self.end_headers()
+                    return
+                if any(pfad.endswith("/" + z) for z in zurueckhalten):
+                    datei = self.translate_path(self.path)
+                    daten = Path(datei).read_bytes()   # jetzt lesen: der neue Stand entfernt die Datei gleich
+                    server.freigabe.wait(60)
+                    self.send_response(200)
+                    self.send_header("Content-Type", self.guess_type(datei))
+                    self.send_header("Content-Length", str(len(daten)))
+                    self.end_headers()
+                    self.wfile.write(daten)
+                    return
+                if pfad.endswith("/sw.js") and neuer_stand():
                     with sperre:
                         ab = server.abbrechen > 0
                         server.abbrechen -= ab
@@ -1640,3 +1659,47 @@ def test_browser_service_worker_vergisst_geloeschtes_bild(tmp_path, browser):
     bauen.bauen(_quelle(tmp_path, entfernt=True), neu_web / "beispiel")
     with _Server(web) as s:
         _sw_pruefen(_sw_ablauf(s, web, neu_web, browser), s)
+
+
+# ---------- #702: Ein laufender Abruf legt ein entferntes Bild nicht zurück (Spec docs/specs/oberflaeche/bild-laufender-abruf-702.md) ----------
+
+def _bilddateien(seite):
+    return {f.relative_to(seite).as_posix() for f in (seite / "medien/bilder").iterdir() if f.is_file()}
+
+
+def _vorab(seite):
+    """DATEIEN der erzeugten sw.js: was die Installation vorab lädt."""
+    return set(json.loads(re.search(r"^const DATEIEN = (\[.*?\]);", (seite / "sw.js").read_text(encoding="utf-8"), re.M).group(1)))
+
+
+@pytest.mark.parametrize("browser", ["chromium", "webkit"])
+def test_browser_service_worker_laufender_abruf(tmp_path, browser):
+    """#702 AC-1, AC-2: Zwei große Bilder, noch nicht im Speicher, werden abgerufen; der Server hält beide Antworten zurück.
+    Inzwischen liegt der neue Stand ohne BI-90 bereit, und sein Worker wartet. Nach der Freigabe liegt das entfernte Bild in
+    keinem Speicher der Reise, das weiter gültige im Speicher des alten Stands; beide Abrufe gelingen."""
+    _browser_bereit()
+    web, neu_web = tmp_path / "web", tmp_path / "web-neu"
+    bauen.bauen(_quelle(tmp_path), web / "beispiel")
+    bauen.bauen(_quelle(tmp_path, entfernt=True), neu_web / "beispiel")
+    alt, neu = _bilddateien(web / "beispiel"), _bilddateien(neu_web / "beispiel")
+    weg = sorted(f for f in alt - neu if "/BI-90-" in f)[0]
+    # nicht vorab geladen: sonst wartete die Installation des neuen Stands selbst auf die zurückgehaltene Antwort
+    bleibt = sorted((alt & neu) - _vorab(neu_web / "beispiel"))[0]
+    with _Server(web, zurueckhalten=(weg, bleibt)) as s:
+        e = _node(["sw-laufend", s.basis.replace("127.0.0.1", "localhost") + "/beispiel/", str(web / "beispiel"),
+                   str(neu_web / "beispiel"), weg, bleibt, s.basis + "/__freigabe"], browser)
+    v = e["versionen"]
+    assert e["fehler"] == [], e
+    assert e["leer"] == {weg: 0, bleibt: 0}, e
+    assert v["vorher"]["active"] and v["nachher"]["waiting"] and v["nachher"]["active"] == v["vorher"]["active"], e
+    assert e["status"] == [200, 200], e
+    assert e["nachher"][weg] == 0, f"entferntes Bild wieder im Speicher (#702): {e}"
+    assert e["nachher"][bleibt] >= 1, f"gültiges Bild nicht mehr gespeichert (AC-2): {e}"
+
+
+def test_umzug_loescht_bilderliste():
+    """#702 AC-4: Beim Umzug verschwindet auch die Bilderliste des Workers."""
+    sw = (WURZEL / "engine/sw.vorlage.js").read_text(encoding="utf-8")
+    umziehen = re.search(r"async function umziehen\(\) \{(.*?)\n\}", sw, re.S).group(1)
+    assert "caches.delete(BILDERLISTE)" in umziehen
+    assert re.search(r'const BILDERLISTE = "rh-bilder:" \+ scope;', sw)

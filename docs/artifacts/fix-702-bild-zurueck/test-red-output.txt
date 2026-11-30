@@ -1,0 +1,13 @@
+# RED #702, lokal (Browser fehlen auf diesem Rechner; den roten Browsertest belegt die CI des Branches)
+
+    def test_umzug_loescht_bilderliste():
+        """#702 AC-4: Beim Umzug verschwindet auch die Bilderliste des Workers."""
+        sw = (WURZEL / "engine/sw.vorlage.js").read_text(encoding="utf-8")
+        umziehen = re.search(r"async function umziehen\(\) \{(.*?)\n\}", sw, re.S).group(1)
+>       assert "caches.delete(BILDERLISTE)" in umziehen
+E       AssertionError: assert 'caches.delete(BILDERLISTE)' in '\n  for (const name of await caches.keys()) if (name.startsWith(PREFIX)) await caches.delete(name);\n  await self.registration.unregister();'
+
+engine/tests/test_bilder_eigen.py:1704: AssertionError
+=========================== short test summary info ============================
+FAILED engine/tests/test_bilder_eigen.py::test_umzug_loescht_bilderliste - As...
+1 failed, 108 deselected in 0.21s
