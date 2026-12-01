@@ -167,3 +167,4 @@ Der umgebaute Test `test_browser_service_worker_vergisst_geloeschtes_bild` bleib
 ## Changelog
 
 - 2026-11-25: Initiale Spec (#654)
+- 2026-12-01: AC-6 wartet auf die Übernahme (Schalter `uebernahme` des Messskripts), bevor gezählt wird. Bei `skipWaiting` aktiviert der Browser den neuen Worker erst, wenn der alte keinen Abruf mehr bearbeitet; vorher zählte das Skript unter Last zu früh (#737, `docs/specs/betrieb/sw-test-uebernahme-737.md`).

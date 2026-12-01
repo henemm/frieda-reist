@@ -136,16 +136,17 @@ def test_sw_sofortige_uebernahme_rot(staende, browser):
     assert not nach["waiting"] and nach["active"] and nach["active"] != vor["active"], e
 
 
-def _uebernahme_bei_laufendem_abruf(staende, browser, uebernahme):
-    """#737: Wie AC-6, aber die Seite ruft vor dem Anstoß ein gültiges Bild ab, das der Server 3 s zurückhält. Solange der alte
+def _uebernahme_bei_laufendem_abruf(staende, browser, uebernahme, halten=3):
+    """#737: Wie AC-6, aber die Seite ruft vor dem Anstoß ein gültiges Bild ab, das der Server bis zu halten Sekunden zurückhält. Solange der alte
     Worker diesen Abruf bearbeitet, aktiviert der Browser den neuen trotz skipWaiting nicht: Er wartet für einen Augenblick."""
     web, neu_web = staende
     _ersetzen(neu_web, AUFRUF, "")
     _ersetzen(neu_web, INSTALL, INSTALL + "  self.skipWaiting();\n")
     alt, neu = tbe._bilddateien(web / "beispiel"), tbe._bilddateien(neu_web / "beispiel")
     bild = sorted((alt & neu) - tbe._vorab(neu_web / "beispiel"))[0]
-    with _server(web, zurueckhalten=(bild,), halten=3) as s:
+    with _server(web, zurueckhalten=(bild,), halten=halten) as s:
         e = tbe._sw_ablauf(s, web, neu_web, browser, uebernahme=uebernahme, abruf=bild)
+        s.freigabe.set()   # erst nach dem Zählen: der Abruf läuft während des ganzen Ablaufs
         grund = _rot(e, s)
     assert (f"/beispiel/{bild}", "zurückgehalten") in s.protokoll, s.anfragen(bild)   # der Abruf lief und wurde gehalten
     return e, grund
@@ -162,7 +163,7 @@ def test_sw_uebernahme_bei_laufendem_abruf(staende, browser):
 def test_sw_ohne_uebernahme_zaehlt_zu_frueh(staende):
     """#737 AC-1, Gegenprobe: Ohne uebernahme gilt der kurz wartende Worker als endgültig, gezählt wird vor dem Aufräumen
     (so in der CI unter Last, Lauf 46029053153). Nur Chromium: dort ist das Warten bei laufendem Abruf belegt."""
-    e, _ = _uebernahme_bei_laufendem_abruf(staende, "chromium", False)
+    e, _ = _uebernahme_bei_laufendem_abruf(staende, "chromium", False, halten=30)
     assert e["zustaende"]["nachher"]["waiting"] and e["nachher"] > 0, e
 
 

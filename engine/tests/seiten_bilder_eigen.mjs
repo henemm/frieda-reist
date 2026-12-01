@@ -348,11 +348,13 @@ if (art === "seite" || art === "oeffnen") {
     new Promise(r => setTimeout(() => r("update() ohne Ergebnis bis zum Ende der Frist"), bis - Date.now())),
   ]), ende);
   // Bis ein neuer Worker wartet oder übernommen hat, spätestens bis zum Ende der Frist. Zweimal derselbe Zustand: Auch ein
-  // Worker, der sofort übernimmt, wartet für einen Augenblick. Antwortet ein Worker nicht, ist nichts entschieden.
+  // Worker, der sofort übernimmt, wartet für einen Augenblick. Antwortet ein Worker nicht, ist nichts entschieden. Mit
+  // uebernahme reicht ein wartender Worker nicht, erst ein anderer aktiver entscheidet.
   async function neuerWorker(alt, ende) {
     for (let letzter = ""; ; await leise(100)) {
       const z = await zustaende(), text = JSON.stringify(z);
-      const entschieden = (z.waiting || z.active !== alt.active) && text === letzter && !text.includes("keine Antwort");
+      const neu = uebernahme === "1" ? z.active !== alt.active : (z.waiting || z.active !== alt.active);
+      const entschieden = neu && text === letzter && !text.includes("keine Antwort");
       if (entschieden || Date.now() >= ende) return z;
       letzter = text;
     }
