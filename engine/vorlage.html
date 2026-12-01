@@ -6940,6 +6940,9 @@ const swWartet = () => SW_REG && SW_REG.waiting && navigator.serviceWorker.contr
 async function swPruefen() {
   if (!SW_REG) return null;
   if (navigator.onLine) { try { await SW_REG.update(); } catch (e) {} }
+  // Läuft schon eine Prüfung des Browsers, legt er den Klick mit ihr zusammen; sie kann sw.js vor dem neuen
+  // Stand gelesen haben. Darum genau eine zweite Prüfung, die sw.js nach dem Klick liest (Issue #705).
+  if (navigator.onLine && !SW_REG.installing && !SW_REG.waiting) { try { await SW_REG.update(); } catch (e) {} }
   const w = SW_REG.installing;
   if (w) {
     releaseZeige("seite.rahmen.release.laedt");
