@@ -66,7 +66,7 @@ Root Cause: Das Anlegen im Autocommit wird unter Schreiblast sekundenlang; spät
 
 | File | Change Type | Description |
 |------|-------------|-------------|
-| `engine/konten.py` | MODIFY | `db()`: `executescript("BEGIN;" + SCHEMA + "COMMIT;")`; alles andere unverändert (WAL-Umschaltung davor, `ALTER`-Versuche, `user_version` danach) |
+| `engine/konten.py` | MODIFY | `db()`: beim Anlegen `executescript("BEGIN IMMEDIATE;" + SCHEMA + "COMMIT;")`, sonst wie bisher; alles andere unverändert (WAL-Umschaltung davor, `ALTER`-Versuche, `user_version` danach) |
 | `engine/tests/test_regeln.py` | MODIFY | `Umgebung.__init__`: nach `monkeypatch.setenv("FR_KONTEN", …)` sofort `konten.db().close()`, bevor der Konnektor startet |
 | `engine/tests/test_konten_anlegen_708.py` | CREATE | Tests zu AC-1 bis AC-5 |
 
@@ -85,7 +85,7 @@ Dazu Unterlagen unter `docs/` (Kontext, diese Spec). Unverändert bleiben `SCHEM
 
 ## Implementation Details
 
-Änderung 1, `engine/konten.py`, `db()`: Das Schema läuft als `executescript("BEGIN;" + SCHEMA + "COMMIT;")`, also in einer Transaktion statt 35 Autocommits. Die Reihenfolge in `db()` bleibt: zuerst `PRAGMA journal_mode = WAL` (kann nicht in einer Transaktion laufen), dann das Schema, dann die `ALTER`-Versuche für ältere Stände, zuletzt `user_version`. Auf einer bestehenden Datenbank sind alle Anweisungen `IF NOT EXISTS` und schreiben nicht; der Bestand wird nicht anders behandelt als bisher. Das gilt für jede Instanz.
+Änderung 1, `engine/konten.py`, `db()`: Beim Anlegen einer neuen Datenbank läuft das Schema als `executescript("BEGIN IMMEDIATE;" + SCHEMA + "COMMIT;")`, also in einer Transaktion statt 35 Autocommits; `IMMEDIATE`, damit eine zweite Verbindung auf die Sperre wartet, statt mit „database is locked“ abzubrechen. Eine bestehende Datenbank läuft wie bisher (`executescript(SCHEMA)`). Die Reihenfolge in `db()` bleibt: zuerst `PRAGMA journal_mode = WAL` (kann nicht in einer Transaktion laufen), dann das Schema, dann die `ALTER`-Versuche für ältere Stände, zuletzt `user_version`. Auf einer bestehenden Datenbank sind alle Anweisungen `IF NOT EXISTS` und schreiben nicht; der Bestand wird nicht anders behandelt als bisher. Das gilt für jede Instanz.
 
 Änderung 2, `engine/tests/test_regeln.py`, `Umgebung.__init__`: Nach dem Setzen von `FR_KONTEN` ruft die Umgebung `konten.db().close()` auf, bevor der Konnektor startet. Die Datenbank besteht damit vor der ersten Anfrage (Zustand statt Zeit). Kein Test erwartet eine fehlende Datenbank (per grep geprüft).
 
@@ -125,3 +125,4 @@ Kein längeres Zeitlimit: Der Nachweis ist die Zahl der Schreibvorgänge und der
 ## Changelog
 
 - 2026-12-02: Erstfassung (#708).
+- 2026-12-02: Umsetzung verfeinert: Transaktion nur beim Anlegen, mit `BEGIN IMMEDIATE`; älterer Wettlauf bei der WAL-Umschaltung als #750 ausgegliedert.

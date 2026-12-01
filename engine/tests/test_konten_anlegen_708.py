@@ -9,6 +9,8 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import konten  # noqa: E402
@@ -94,3 +96,17 @@ def test_zeitgrenze_der_anfragen_bleibt_zehn_sekunden():
     quelle = (HIER / "test_anmeldung.py").read_text(encoding="utf-8")
     abruf = quelle.split("def abruf(", 1)[1].split("\ndef ", 1)[0]
     assert "timeout=10)" in abruf
+
+
+def test_gescheitertes_anlegen_haelt_keine_sperre(tmp_path, monkeypatch):
+    """Scheitert das Schema beim Anlegen mittendrin, bleibt keine offene Transaktion zurück; der nächste Aufruf gelingt."""
+    monkeypatch.setenv("FR_KONTEN", str(tmp_path / "konten"))
+    echt = konten.SCHEMA
+    monkeypatch.setattr(konten, "SCHEMA", echt + "CREATE TABLE kaputt (;")
+    with pytest.raises(sqlite3.OperationalError):
+        konten.db()
+    monkeypatch.setattr(konten, "SCHEMA", echt)
+    konten.db().close()
+    with closing(konten.db()) as v:
+        assert _schema_tabellen() <= {z[0] for z in v.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        assert v.execute("PRAGMA user_version").fetchone()[0] == 1

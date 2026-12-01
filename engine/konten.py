@@ -214,7 +214,14 @@ def db():
     if neu:
         os.chmod(p, 0o600)
         v.execute("PRAGMA journal_mode = WAL")
-    v.executescript(SCHEMA)
+    if neu:   # Schema in einer Transaktion: ein fsync statt einer je Anweisung (#708); IMMEDIATE: eine zweite Verbindung
+        try:   # wartet, statt mit „database is locked“ abzubrechen
+            v.executescript("BEGIN IMMEDIATE;" + SCHEMA + "COMMIT;")
+        except BaseException:   # gescheitert: Verbindung schließen, sonst hält die offene Transaktion die Schreibsperre
+            v.close()
+            raise
+    else:
+        v.executescript(SCHEMA)
     try:   # Datenbanken von vor ADR-0006 haben die Spalte noch nicht; leer heißt: die Vorgabe der Personen
         v.execute("ALTER TABLE konten ADD COLUMN sprache TEXT NOT NULL DEFAULT ''")
         v.commit()

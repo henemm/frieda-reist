@@ -105,6 +105,8 @@ class Umgebung:
         monkeypatch.setenv("KN_RUECKMELDEDIENST", self.rurl)
         # Nachgestellter Schreibweg (engine/schreiben.py dienst): merkt sich, was der Konnektor schreiben will
         monkeypatch.setenv("FR_KONTEN", str(tmp / "konten"))
+        # Datenbank anlegen, bevor der Konnektor startet: die erste Anfrage soll das Anlegen nicht in ihrer Zeitgrenze zahlen (#708)
+        konten.db().close()
         self.schreibweg = []
         self.quelle = tmp / "quelle"     # reise.yaml des „aktuellen Stands“ (reise_bauen)
         self.rollen = {}                 # Abweichungen im aktuellen Stand {schluessel: rolle} (#552)
