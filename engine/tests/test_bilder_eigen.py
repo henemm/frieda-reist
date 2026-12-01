@@ -1375,8 +1375,9 @@ class _Server:
     """Testserver der beiden Browsertests mit Protokoll der Anfragen [(Pfad, Status)]. Einspielbare Fehler für die Nachweise
     (test_wackel_654.py), beide erst ab dem neuen Stand von neuer_stand_von (die sw.js dort hat anderen Inhalt als beim Start):
     abbrechen: so viele Abrufe von sw.js enden ohne Antwort; zeit_behalten: die neue sw.js trägt die Änderungszeit der alten.
-    zurueckhalten (#702): Pfade (relativ zum Ordner), deren Inhalt beim Eingang der Anfrage gelesen, aber erst nach einem
-    Abruf von /__freigabe gesendet wird (höchstens 60 s), damit ein Abruf vor dem neuen Stand beginnt und danach endet."""
+    zurueckhalten (#702): Pfade (relativ zum Ordner), deren Inhalt ab einem Abruf von /__scharf beim Eingang der Anfrage
+    gelesen, aber erst nach einem Abruf von /__freigabe gesendet wird (höchstens 60 s), damit ein Abruf vor dem neuen Stand
+    beginnt und danach endet. Vor /__scharf (Vorab-Speicher der ersten Installation) antwortet der Server sofort."""
 
     def __init__(self, ordner, neuer_stand_von=None, abbrechen=0, zeit_behalten=False, zurueckhalten=()):
         import functools
@@ -1385,6 +1386,7 @@ class _Server:
         self.protokoll = []
         self.abbrechen = abbrechen
         self.freigabe = threading.Event()
+        self.scharf = threading.Event()
         sw_datei = Path(neuer_stand_von) / "sw.js" if neuer_stand_von else None
         inhalt, zeit = (sw_datei.read_bytes(), sw_datei.stat().st_mtime_ns) if sw_datei else (None, None)
         sperre = threading.Lock()
@@ -1406,12 +1408,12 @@ class _Server:
 
             def do_GET(self):
                 pfad = self.path.split("?")[0]
-                if pfad == "/__freigabe":
-                    server.freigabe.set()
+                if pfad in ("/__freigabe", "/__scharf"):
+                    (server.freigabe if pfad == "/__freigabe" else server.scharf).set()
                     self.send_response(204)
                     self.end_headers()
                     return
-                if any(pfad.endswith("/" + z) for z in zurueckhalten):
+                if server.scharf.is_set() and any(pfad.endswith("/" + z) for z in zurueckhalten):
                     datei = self.translate_path(self.path)
                     daten = Path(datei).read_bytes()   # jetzt lesen: der neue Stand entfernt die Datei gleich
                     server.freigabe.wait(60)

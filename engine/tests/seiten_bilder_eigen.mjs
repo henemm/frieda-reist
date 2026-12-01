@@ -12,7 +12,7 @@
 //     bis zum Ende der Frist (Vorgabe 20000), nie die Prüfung (#654). Ausgabe: _sw_ablauf in test_bilder_eigen.py.
 //   node seiten_bilder_eigen.mjs <playwright-modul> sw-laufend <basis> <web-ordner> <neuer stand> <weg> <bleibt> <freigabe-url> [frist_ms]
 //     #702: <weg> und <bleibt> (Pfade relativ zur Seite) aus den Speichern nehmen, aus der Seite abrufen (der Server hält die
-//     Antworten zurück), den neuen Stand hinlegen, update() bis ein Worker wartet, freigeben, Abrufe abwarten, zählen.
+//     Antworten ab /__scharf zurück), den neuen Stand hinlegen, update() bis ein Worker wartet, freigeben, Abrufe abwarten, zählen.
 import fs from "node:fs";
 
 const [, , modul, art, ...rest] = process.argv;
@@ -425,6 +425,7 @@ if (art === "seite" || art === "oeffnen") {
     }
   }, pfade);
   const leer = await zaehlen();
+  await fetch(freigabe.replace("__freigabe", "__scharf"));   // erst ab jetzt hält der Server die Antworten zurück
   await p.evaluate(pfade => { window.__abrufe = pfade.map(f => fetch(f).then(r => r.status, e => String(e))); }, pfade);
   await leise(800);   // beide Anfragen sind beim Server (er liest die Dateien beim Eingang)
   fs.rmSync(ordner, {recursive: true, force: true});
