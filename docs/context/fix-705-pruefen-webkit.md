@@ -81,3 +81,13 @@ gleich. Keine Texte, keine Datenformate, keine Instanz-Schnittstellen.
 
 **Open Questions:** keine. Die Änderung ist nicht sichtbar, sie lässt nur eine falsche Meldung verschwinden. Ein Entwurf für
 den PO entfällt.
+
+## Hinweise für die Umsetzung (Stand 1.12.2026)
+
+- Im Worktree ist Playwright 1.59.1 unter `engine/tests/playwright/node_modules` installiert (`npm ci`). Chromium läuft
+  lokal, der Download von WebKit hing auf diesem Rechner. Den RED-Nachweis also in Chromium führen, WebKit prüft die CI.
+- `RELEASE` hat im Test ein `github` (Remote des Checkouts). Für AC-2 und AC-4 darum Anfragen an `api.github.com` per
+  `p.route(...)` abbrechen, sonst geht der Test ins Netz.
+- `RELEASE_STAND` und `SW_REG` sind `let` auf oberster Ebene der Seite. `p.evaluate(() => RELEASE_STAND)` kommt daran.
+- Die neuen Schritte (AC-2 bis AC-4) gehören ans Ende von `pwa_browser.mjs`, nach dem Push-Teil, weil der Push-Teil den
+  zuletzt gestarteten Worker nimmt.
