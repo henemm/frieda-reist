@@ -177,7 +177,8 @@ def test_offline_im_browser(tmp_path, browser):
     # Manuelles Update im Fuß: Server gefragt, „Jetzt aktualisieren“ übernimmt den neuen Stand
     assert e["version3"] == "neu2" and "bereit" in e["fussBereit"]
     # #705: Die Prüfung des Browsers lief schon und hatte den alten Stand gelesen; „Auf Neueres prüfen“ findet trotzdem den
-    # neuen Stand (oben), ohne neuen Stand fragt sie genau zweimal und meldet „Server aktuell“, mit neuem Stand einmal
+    # neuen Stand (oben), ohne neuen Stand fragt sie den Server genau zweimal und meldet „Server aktuell“ (den Vergleich auf
+    # GitHub schaltet der Test ab), mit neuem Stand einmal
     assert e["zusammengelegtVersucht"], e
     assert e["keinNeuerStand"] == {"schluessel": "seite.rahmen.release.server_aktuell", "swAnfragen": 2,
                                    "installiert": False, "knopf": False}, e["keinNeuerStand"]

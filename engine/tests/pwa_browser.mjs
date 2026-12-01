@@ -149,8 +149,9 @@ if (chromium) {
   }
 }
 // #705: Wie oft „Auf Neueres prüfen“ den Server fragt. Die Prüfung ist zu Ende, wenn der Fuß weder „prüfe“ noch „lädt“ zeigt.
-// Anfragen nach außen (Vergleich auf GitHub) bricht der Test ab.
-await p.route("https://api.github.com/**", r => r.abort());
+// Den Vergleich auf GitHub (die Seite fragt ihn, wenn der Server nichts Neues hat) schaltet der Test ab: Playwright fängt die
+// Anfrage in WebKit nicht ab, sie ginge sonst nach außen. Ohne ihn meldet die Seite „Server aktuell“.
+await p.evaluate(() => { RELEASE.github = ""; });
 const pruefenZaehlen = async () => {
   await fetch(new URL("/__log/leeren", basis));
   await p.click("[data-release-pruefen]");
