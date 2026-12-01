@@ -1,0 +1,14 @@
+# #705 GREEN: gezielte Läufe lokal (macOS, Chromium und WebKit)
+test_pwa.py::test_offline_im_browser[chromium|webkit]: 3 Läufe nacheinander, je 2 passed (7–8 s)
+Gegenprobe ohne Behebung: 2 failed (pwa_browser.mjs:119 Timeout auf [data-release-knopf="aktualisieren"], beide Browser)
+test_reise_stand_im_browser[chromium|webkit]: 2 passed (Adversary)
+# Volle Suite lokal (-n auto): 3528 passed, 156 skipped, 103 failed, 41 errors in 460 s
+Fehlschläge nur in Umgebungs-Tests ohne Bezug zur Änderung (test_nginx*, test_betrieb, test_kartendienst*, test_units*,
+test_seite_ansehen, test_seite, test_rueckbau_557, test_zeitleiste_bewegung: kein nginx/systemd-Setup auf diesem Mac; wie bei #702),
+dazu test_packliste_im_browser[chromium] einmal unter Last: einzeln danach 4 von 4 passed; der Test blockt den Service Worker
+(serviceWorkers: "block"), die geänderte Stelle swPruefen() läuft dort nicht.
+Maßgeblich ist die CI des PR mit Linux, nginx, Chromium und WebKit.
+# Gezielter Lauf der betroffenen Dateien (test_pwa.py, test_texte.py , test_wackel_654.py):
+........................................................................ [ 62%]
+...........................................                              [100%]
+115 passed in 14.24s
