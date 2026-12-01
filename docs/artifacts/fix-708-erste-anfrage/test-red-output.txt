@@ -1,0 +1,48 @@
+F..F.                                                                    [100%]
+=================================== FAILURES ===================================
+____________ test_anlegen_schreibt_das_schema_in_einer_transaktion _____________
+
+tmp_path = PosixPath('$TMPDIR/pytest-of-<benutzer>/pytest-6217/test_anlegen_schreibt_das_sche0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1075aa180>
+
+    def test_anlegen_schreibt_das_schema_in_einer_transaktion(tmp_path, monkeypatch):
+        """AC-1: Keine CREATE-Anweisung läuft außerhalb einer Transaktion; höchstens 3 Transaktionen beim Anlegen."""
+        monkeypatch.setenv("FR_KONTEN", str(tmp_path / "konten"))
+        anweisungen = _mitschnitt(monkeypatch)
+        konten.db().close()
+        in_transaktion, einzeln, transaktionen = False, [], 0
+        for a in anweisungen:
+            kopf = a.strip().split(None, 1)[0].upper() if a.strip() else ""
+            if kopf == "BEGIN":
+                in_transaktion, transaktionen = True, transaktionen + 1
+            elif kopf in ("COMMIT", "END", "ROLLBACK"):
+                in_transaktion = False
+            elif kopf == "CREATE" and not in_transaktion:
+                einzeln.append(a.strip().splitlines()[0])
+>       assert not einzeln, f"{len(einzeln)} CREATE-Anweisungen je als eigene Transaktion, z. B. {einzeln[:2]}"
+E       AssertionError: 35 CREATE-Anweisungen je als eigene Transaktion, z. B. ['CREATE TABLE IF NOT EXISTS konten (', 'CREATE TABLE IF NOT EXISTS codes (']
+E       assert not ['CREATE TABLE IF NOT EXISTS konten (', 'CREATE TABLE IF NOT EXISTS codes (', 'CREATE TABLE IF NOT EXISTS sitzungen ('...T EXISTS mitgliedschaften (', 'CREATE TABLE IF NOT EXISTS einladungen (', 'CREATE TABLE IF NOT EXISTS anfragen (', ...]
+
+engine/tests/test_konten_anlegen_708.py:51: AssertionError
+_______ test_umgebung_legt_die_kontendatenbank_vor_der_ersten_anfrage_an _______
+
+tmp_path = PosixPath('$TMPDIR/pytest-of-<benutzer>/pytest-6217/test_umgebung_legt_die_kontend0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1075a9fd0>
+
+    def test_umgebung_legt_die_kontendatenbank_vor_der_ersten_anfrage_an(tmp_path, monkeypatch):
+        """AC-4: Die Testumgebung legt die Datenbank an, bevor der Konnektor startet; die erste Anfrage zahlt das nicht."""
+        from test_regeln import Umgebung
+        u = Umgebung(tmp_path / "u", monkeypatch)
+        try:
+>           assert konten.pfad().exists()
+E           AssertionError: assert False
+E            +  where False = exists()
+E            +    where exists = PosixPath('$TMPDIR/pytest-of-<benutzer>/pytest-6217/test_umgebung_legt_die_kontend0/u/konten/konten.db').exists
+E            +      where PosixPath('$TMPDIR/pytest-of-<benutzer>/pytest-6217/test_umgebung_legt_die_kontend0/u/konten/konten.db') = <function pfad at 0x106bc5d00>()
+E            +        where <function pfad at 0x106bc5d00> = konten.pfad
+
+engine/tests/test_konten_anlegen_708.py:87: AssertionError
+=========================== short test summary info ============================
+FAILED engine/tests/test_konten_anlegen_708.py::test_anlegen_schreibt_das_schema_in_einer_transaktion
+FAILED engine/tests/test_konten_anlegen_708.py::test_umgebung_legt_die_kontendatenbank_vor_der_ersten_anfrage_an
+2 failed, 3 passed in 1.48s
