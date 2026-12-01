@@ -1376,10 +1376,10 @@ class _Server:
     (test_wackel_654.py), beide erst ab dem neuen Stand von neuer_stand_von (die sw.js dort hat anderen Inhalt als beim Start):
     abbrechen: so viele Abrufe von sw.js enden ohne Antwort; zeit_behalten: die neue sw.js trägt die Änderungszeit der alten.
     zurueckhalten (#702): Pfade (relativ zum Ordner), deren Inhalt ab einem Abruf von /__scharf beim Eingang der Anfrage
-    gelesen, aber erst nach einem Abruf von /__freigabe gesendet wird (höchstens 60 s), damit ein Abruf vor dem neuen Stand
-    beginnt und danach endet. Vor /__scharf (Vorab-Speicher der ersten Installation) antwortet der Server sofort."""
+    gelesen, aber erst nach einem Abruf von /__freigabe gesendet wird (höchstens halten Sekunden), damit ein Abruf vor dem neuen
+    Stand beginnt und danach endet. Vor /__scharf (Vorab-Speicher der ersten Installation) antwortet der Server sofort."""
 
-    def __init__(self, ordner, neuer_stand_von=None, abbrechen=0, zeit_behalten=False, zurueckhalten=()):
+    def __init__(self, ordner, neuer_stand_von=None, abbrechen=0, zeit_behalten=False, zurueckhalten=(), halten=60):
         import functools
         import http.server
 
@@ -1416,7 +1416,8 @@ class _Server:
                 if server.scharf.is_set() and any(pfad.endswith("/" + z) for z in zurueckhalten):
                     datei = self.translate_path(self.path)
                     daten = Path(datei).read_bytes()   # jetzt lesen: der neue Stand entfernt die Datei gleich
-                    server.freigabe.wait(60)
+                    server.protokoll.append((pfad, "zurückgehalten"))
+                    server.freigabe.wait(halten)
                     self.send_response(200)
                     self.send_header("Content-Type", self.guess_type(datei))
                     self.send_header("Content-Length", str(len(daten)))
@@ -1622,13 +1623,15 @@ def test_gross_fehlender_dialog_ist_klarer_fehler(oeffnen):
     assert "abbruch" not in mo and mo["fehler"] == [] and mo["loeschen"] == {"knopf": False}, mo
 
 
-def _sw_ablauf(server, web, neu_web, browser, frist_ms=20000):
+def _sw_ablauf(server, web, neu_web, browser, frist_ms=20000, uebernahme=False, abruf=""):
     """Service Worker (#654): Seite laden, neuen Stand hinlegen, Update anstoßen, zählen. Ausgabe des Messskripts: fehler, vorher,
     nachher, updateFehler (Texte der gescheiterten Anstöße), anstoesse, dauerMs (Anstoß bis zum Zählen) und zustaende: je „vorher“
-    (vor dem neuen Stand) und „nachher“ installing, waiting und active der Registrierung (Version des Workers oder null)."""
+    (vor dem neuen Stand) und „nachher“ installing, waiting und active der Registrierung (Version des Workers oder null).
+    uebernahme (#737): erst zählen, wenn ein anderer Worker aktiv ist; abruf: Pfad, den die Seite vor dem Anstoß abruft."""
     # Service Worker nur auf https oder localhost (vorlage.html)
     basis = server.basis.replace("127.0.0.1", "localhost")
-    return _node(["sw", basis + "/beispiel/", str(web / "beispiel"), str(neu_web / "beispiel"), "BI-90-", str(frist_ms)], browser)
+    return _node(["sw", basis + "/beispiel/", str(web / "beispiel"), str(neu_web / "beispiel"), "BI-90-", str(frist_ms),
+                  "1" if uebernahme else "0", abruf], browser)
 
 
 def _sw_pruefen(e, server):

@@ -128,12 +128,42 @@ def test_sw_sofortige_uebernahme_rot(staende, browser):
     _ersetzen(neu_web, AUFRUF, "")
     _ersetzen(neu_web, INSTALL, INSTALL + "  self.skipWaiting();\n")
     with _server(web) as s:
-        e = tbe._sw_ablauf(s, web, neu_web, browser)
+        e = tbe._sw_ablauf(s, web, neu_web, browser, uebernahme=True)
         grund = _rot(e, s)
     assert e["fehler"] == [] and e["vorher"] > 0 and e["nachher"] == 0, e
     assert grund.startswith("kein wartender neuer Worker; alter Worker nicht mehr aktiv |"), grund
     nach, vor = e["zustaende"]["nachher"], e["zustaende"]["vorher"]
     assert not nach["waiting"] and nach["active"] and nach["active"] != vor["active"], e
+
+
+def _uebernahme_bei_laufendem_abruf(staende, browser, uebernahme):
+    """#737: Wie AC-6, aber die Seite ruft vor dem Anstoß ein gültiges Bild ab, das der Server 3 s zurückhält. Solange der alte
+    Worker diesen Abruf bearbeitet, aktiviert der Browser den neuen trotz skipWaiting nicht: Er wartet für einen Augenblick."""
+    web, neu_web = staende
+    _ersetzen(neu_web, AUFRUF, "")
+    _ersetzen(neu_web, INSTALL, INSTALL + "  self.skipWaiting();\n")
+    alt, neu = tbe._bilddateien(web / "beispiel"), tbe._bilddateien(neu_web / "beispiel")
+    bild = sorted((alt & neu) - tbe._vorab(neu_web / "beispiel"))[0]
+    with _server(web, zurueckhalten=(bild,), halten=3) as s:
+        e = tbe._sw_ablauf(s, web, neu_web, browser, uebernahme=uebernahme, abruf=bild)
+        grund = _rot(e, s)
+    assert (f"/beispiel/{bild}", "zurückgehalten") in s.protokoll, s.anfragen(bild)   # der Abruf lief und wurde gehalten
+    return e, grund
+
+
+@BROWSER
+def test_sw_uebernahme_bei_laufendem_abruf(staende, browser):
+    """#737 AC-1: Mit uebernahme zählt das Skript erst nach der Übernahme, auch wenn sie sich verzögert."""
+    e, grund = _uebernahme_bei_laufendem_abruf(staende, browser, True)
+    assert e["fehler"] == [] and e["vorher"] > 0 and e["nachher"] == 0, e
+    assert grund.startswith("kein wartender neuer Worker; alter Worker nicht mehr aktiv |"), grund
+
+
+def test_sw_ohne_uebernahme_zaehlt_zu_frueh(staende):
+    """#737 AC-1, Gegenprobe: Ohne uebernahme gilt der kurz wartende Worker als endgültig, gezählt wird vor dem Aufräumen
+    (so in der CI unter Last, Lauf 46029053153). Nur Chromium: dort ist das Warten bei laufendem Abruf belegt."""
+    e, _ = _uebernahme_bei_laufendem_abruf(staende, "chromium", False)
+    assert e["zustaende"]["nachher"]["waiting"] and e["nachher"] > 0, e
 
 
 def test_server_queue_nocache_kein_304(tmp_path):

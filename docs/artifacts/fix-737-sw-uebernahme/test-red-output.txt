@@ -1,0 +1,21 @@
+.F.                                                                      [100%]
+=================================== FAILURES ===================================
+_______________ test_sw_uebernahme_bei_laufendem_abruf[chromium] _______________
+
+staende = (PosixPath('$TMPDIR/pytest-of-<benutzer>/pytest-6032/test_sw_uebernahme_bei_...te$TMPDIR/pytest-of-<benutzer>/pytest-6032/test_sw_uebernahme_bei_laufend0/web-neu'))
+browser = 'chromium'
+
+    @BROWSER
+    def test_sw_uebernahme_bei_laufendem_abruf(staende, browser):
+        """#737 AC-1: Mit uebernahme zählt das Skript erst nach der Übernahme, auch wenn sie sich verzögert."""
+        e, grund = _uebernahme_bei_laufendem_abruf(staende, browser, True)
+>       assert e["fehler"] == [] and e["vorher"] > 0 and e["nachher"] == 0, e
+E       AssertionError: {'fehler': [], 'vorher': 2, 'nachher': 2, 'updateFehler': [], ...}
+E       assert ([] == []
+E         
+E         Use -v to get more diff and 2 > 0 and 2 == 0)
+
+engine/tests/test_wackel_654.py:158: AssertionError
+=========================== short test summary info ============================
+FAILED engine/tests/test_wackel_654.py::test_sw_uebernahme_bei_laufendem_abruf[chromium]
+1 failed, 2 passed, 13 deselected in 4.63s

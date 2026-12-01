@@ -304,7 +304,9 @@ if (art === "seite" || art === "oeffnen") {
                {person: {schluessel: "mo", name: "Mo", rolle: "mitwirkend"}});
   console.log(JSON.stringify({fehler, aus}));
 } else if (art === "sw") {
-  const [basis, ordner, ordnerNeu, marke, frist = "20000"] = rest;
+  // uebernahme ("1", #737): erst entschieden, wenn ein anderer Worker aktiv ist; abruf: Pfad, den die Seite vor dem Anstoß
+  // abruft, ohne auf die Antwort zu warten (der Testserver hält sie zurück, sobald /__scharf abgerufen ist)
+  const [basis, ordner, ordnerNeu, marke, frist = "20000", uebernahme = "0", abruf = ""] = rest;
   const ctx = await b.newContext();
   const p = await ctx.newPage();
   p.setDefaultTimeout(15000);
@@ -371,6 +373,8 @@ if (art === "seite" || art === "oeffnen") {
   fs.cpSync(ordnerNeu, ordner, {recursive: true});
   await p.reload();
   await p.waitForSelector("#main > *", {state: "attached"});
+  if (abruf) await p.evaluate(async ([scharf, url]) => { await fetch(scharf); fetch(url).catch(() => {}); },
+                              [new URL("/__scharf", basis).href, new URL(abruf, basis).href + "?737"]);
   const start = Date.now(), ende = start + Number(frist), updateFehler = [];
   let anstoesse = 0, grund = null;
   do {
