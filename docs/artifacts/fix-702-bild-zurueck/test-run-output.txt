@@ -1,0 +1,7 @@
+# #702 GREEN: gezielte Läufe lokal (Chromium; WebKit in CI)
+test_bilder_eigen.py + test_pwa.py + test_wackel_654.py -k 'not webkit': 107 passed, 1 skipped
+test_browser_service_worker_laufender_abruf[chromium], test_umzug_loescht_bilderliste, test_browser_service_worker_vergisst_geloeschtes_bild[chromium]: 3 passed
+
+# Volle Suite lokal (macOS, ohne WebKit): 3442 passed; Fehlschläge nur in Umgebungs-Tests ohne Bezug zur Änderung
+(test_nginx*, test_betrieb, test_kartendienst*, test_units*, test_seite_ansehen, test_seite, test_rueckbau_557, test_zeitleiste_bewegung: kein nginx/systemd/Browser-Setup auf diesem Mac).
+Maßgeblich ist die CI des PR (#746) mit Linux, nginx, Chromium und WebKit.

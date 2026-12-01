@@ -16,6 +16,8 @@
  *  - Die Offline-Grundkarte (grundkarte.pmtiles, einige 10 MB) wird ganz gespeichert; Bereichsanfragen
  *    der Karte beantwortet der Worker aus dieser Kopie (bereich()).
  *  - Ein entferntes Bild (#582) nimmt schon die Installation des nächsten Stands aus allen Speichern der Reise (bilderVergessen).
+ *    Damit ein Abruf, der davor begonnen hat, es nicht zurücklegt (#702), hinterlegt die Installation die Bilder ihres Stands in
+ *    BILDERLISTE; der laufende Worker nimmt ein Bild, das diese Liste nicht kennt, nach dem Speichern wieder heraus (merken).
  *  - Push-Nachrichten (Issue #21, engine/push.py): Jede Nachricht wird angezeigt (iOS entzieht einem Worker, der eine
  *    Nachricht empfängt und nichts zeigt, die Erlaubnis). Tippen öffnet die Stelle in einem offenen Fenster der Seite
  *    oder in einem neuen; eine Nachricht zu einem neuen Release öffnet die Seite mit ?aktualisieren=1 (vorlage.html).
@@ -31,6 +33,7 @@ const UMZUG = UMZUG_NACH && UMZUG_NACH !== self.location.origin ? UMZUG_NACH : n
 const scope = new URL("./", self.location).pathname;
 const PREFIX = "rh:" + scope + ":";
 const SPEICHER = PREFIX + VERSION;
+const BILDERLISTE = "rh-bilder:" + scope;  // Bilder des zuletzt installierten Stands (#702); kein Speicher eines Stands
 
 self.addEventListener("install", event => {
   if (UMZUG) { self.skipWaiting(); return; }  // nichts vorab speichern, sofort übernehmen
@@ -43,6 +46,10 @@ self.addEventListener("install", event => {
     // sonst lädt jede Aktualisierung des Texts auch alle Grundkarten (rund 100 MB) erneut (Issue #64).
     const alt = [];
     for (const name of await caches.keys()) if (name.startsWith(PREFIX) && name !== SPEICHER) alt.push(await caches.open(name));
+    // Erst die Liste, dann aufräumen: Ein laufender Abruf des alten Workers sieht so entweder die Liste oder
+    // bilderVergessen seinen Eintrag (#702).
+    await (await caches.open(BILDERLISTE)).put(scope + "bilder.json", new Response(
+      JSON.stringify(BILDER_JETZT.map(f => scope + f)), {headers: {"Content-Type": "application/json"}}));
     await bilderVergessen(alt);
     const offen = DATEIEN.map(f => [scope + f, `${scope}${f}?v=${STAND[f]}`]);
     async function arbeiter() {
@@ -90,6 +97,7 @@ self.addEventListener("message", event => {
    Dass die Fenster neu laden, löst der Wechsel des Workers aus (controllerchange in vorlage.html). */
 async function umziehen() {
   for (const name of await caches.keys()) if (name.startsWith(PREFIX)) await caches.delete(name);
+  await caches.delete(BILDERLISTE);
   await self.registration.unregister();
 }
 
@@ -110,7 +118,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin || !url.pathname.startsWith(scope)) return;
   if (url.pathname.startsWith(scope + "api/") || url.pathname === scope + "sw.js") return;
-  event.respondWith(req.headers.has("range") ? bereich(req) : ausSpeicher(req));
+  event.respondWith(req.headers.has("range") ? bereich(req) : ausSpeicher(req, event));
 });
 
 /* Bereichsanfragen (Offline-Grundkarte, PMTiles): die Karte liest nur die Stücke, die sie braucht.
@@ -137,14 +145,13 @@ async function bereich(req) {
 }
 
 /* Zuerst aus dem Speicher; was fehlt, aus dem Netz (und merken). Ohne Netz: Seite statt Fehler. */
-async function ausSpeicher(req) {
+async function ausSpeicher(req, event) {
   const cache = await caches.open(SPEICHER);
   const treffer = await cache.match(req, {ignoreSearch: true});
   if (treffer) return treffer;
+  let r;
   try {
-    const r = await fetch(req);
-    if (r.ok && r.status !== 206 && r.type === "basic") cache.put(req, r.clone());
-    return r;
+    r = await fetch(req);
   } catch (e) {
     if (req.mode === "navigate") {
       const seite = await cache.match(scope + "index.html", {ignoreSearch: true}) || await cache.match(scope, {ignoreSearch: true});
@@ -152,6 +159,22 @@ async function ausSpeicher(req) {
     }
     throw e;
   }
+  if (r.ok && r.status !== 206 && r.type === "basic") {
+    // Scheitert das Merken, bekommt die Seite trotzdem die gelungene Antwort
+    const merkt = merken(cache, req, r.clone()).catch(() => {});
+    try { event.waitUntil(merkt); } catch (e) {}
+  }
+  return r;
+}
+
+/* Speichern nach einem Abruf aus dem Netz. Ein Bild, das der zuletzt installierte Stand nicht mehr kennt, kommt gleich wieder
+   heraus: Der Abruf kann vor dessen Installation begonnen haben, die es schon aus allen Speichern genommen hat (#702). */
+async function merken(cache, req, antwort) {
+  await cache.put(req, antwort);
+  const pfad = new URL(req.url).pathname;
+  if (!pfad.startsWith(scope + "medien/bilder/")) return;
+  const liste = await (await caches.open(BILDERLISTE)).match(scope + "bilder.json");
+  if (liste && !(await liste.json()).includes(pfad)) await cache.delete(req);
 }
 
 /* Push-Nachricht: {titel, text, url, tag}. Gleicher tag (eine Reise) ersetzt die vorige Nachricht, renotify meldet sich

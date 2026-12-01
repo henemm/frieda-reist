@@ -1,0 +1,4 @@
+# RED #702 lokal (Chromium), ohne Änderung an engine/sw.vorlage.js
+E       AssertionError: entferntes Bild wieder im Speicher (#702): {'fehler': [], 'leer': {'medien/bilder/BI-90-1600.webp': 0, 'medien/bilder/BI-05-1600.webp': 0}, 'status': [200, 200], 'nachher': {'medien/bilder/BI-90-1600.webp': 1, 'medien/bilder/BI-05-1600.webp': 1}, 'updateFehler': [], 'versionen': {'vorher': {'installing': None, 'waiting': None, 'active': '45592157c3c9'}, 'nachher': {'installing': None, 'waiting': '42b09eeaf71e', 'active': '45592157c3c9'}}}
+FAILED engine/tests/test_bilder_eigen.py::test_browser_service_worker_laufender_abruf[chromium]
+

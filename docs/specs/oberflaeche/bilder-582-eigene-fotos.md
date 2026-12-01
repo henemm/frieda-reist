@@ -347,3 +347,4 @@ Je Fall ein Test, zuerst der Test, dann der Code. Erfundene Konten und Reisen; b
 ## Changelog
 
 - 2026-11-21: Erste Fassung der Spec zu Stufe 2 (#582), drei Pakete P1, P3, P2 mit Bau-Reihenfolge P1, P3, P2; Wortlaut-Vorschlag als Tabelle zur Freigabe zusammen mit dem Entwurf (#436).
+- 2026-11-30: AC-15 ergänzt um einen Abruf, der vor dem Entfernen beginnt und danach endet: Er legt das Bild nicht zurück (#702, `docs/specs/oberflaeche/bild-laufender-abruf-702.md`).
