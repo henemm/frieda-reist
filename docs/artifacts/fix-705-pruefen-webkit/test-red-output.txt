@@ -1,0 +1,40 @@
+                    self.wfile.write(inhalt)
+                else:
+                    geladen.append(self.path.split("?")[0])
+                    # Immer den aktuellen Inhalt liefern: Der Test ändert sw.js mehrmals in derselben Sekunde, und die
+                    # sekundengenaue Änderungszeit ergäbe sonst „304 unverändert“ mit dem alten Inhalt (#154).
+                    del self.headers["If-Modified-Since"]
+                    super().do_GET()
+    
+        handler = functools.partial(Handler, directory=str(web))
+        s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        threading.Thread(target=s.serve_forever, daemon=True).start()
+        try:
+            aus = subprocess.run(["node", str(Path(__file__).parent / "pwa_browser.mjs"), str(PLAYWRIGHT),
+                                  f"http://localhost:{s.server_address[1]}/test-abc/", str(ziel)],
+                                 capture_output=True, text=True, timeout=120, env={**os.environ, "RH_BROWSER": browser})
+        finally:
+            s.shutdown()
+>       assert aus.returncode == 0, aus.stderr[-2000:]
+E       AssertionError: node:internal/modules/run_main:111
+E             triggerUncaughtException(
+E             ^
+E         
+E         page.waitForSelector: Timeout 30000ms exceeded.
+E         Call log:
+E         [2m  - waiting for locator('[data-release-knopf="aktualisieren"]') to be visible[22m
+E         
+E             at engine/tests/pwa_browser.mjs:119:9 {
+E           name: 'TimeoutError'
+E         }
+E         
+E         Node.js v26.10.0
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['node', 'engine/test...ktrees/harmonic-herding-hippo/engine/tests/pwa_browser.mjs:119:9 {\n  name: \'TimeoutError\'\n}\n\nNode.js v26.10.0\n').returncode
+
+engine/tests/test_pwa.py:160: AssertionError
+=========================== short test summary info ============================
+FAILED engine/tests/test_pwa.py::test_offline_im_browser[webkit] - AssertionE...
+FAILED engine/tests/test_pwa.py::test_offline_im_browser[chromium] - Assertio...
+2 failed in 32.65s

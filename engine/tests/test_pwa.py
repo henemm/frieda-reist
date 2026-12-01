@@ -104,7 +104,7 @@ def test_offline_im_browser(tmp_path, browser):
     web = tmp_path / "web"
     ziel = web / "test-abc"
     bauen.bauen(mini_reise(tmp_path), ziel)
-    netz = {"an": True}
+    netz = {"an": True, "verz": 0}
     geladen = []
 
     class Handler(http.server.SimpleHTTPRequestHandler):
@@ -114,6 +114,10 @@ def test_offline_im_browser(tmp_path, browser):
         def do_GET(self):
             if self.path.startswith("/__netz/"):
                 netz["an"] = self.path.endswith("/an")
+                self.send_response(204)
+                self.end_headers()
+            elif self.path.startswith("/__verz/"):
+                netz["verz"] = int(self.path.rsplit("/", 1)[1]) / 1000
                 self.send_response(204)
                 self.end_headers()
             elif self.path.startswith("/__log/"):
@@ -126,6 +130,17 @@ def test_offline_im_browser(tmp_path, browser):
                 self.wfile.write(daten)
             elif not netz["an"]:
                 self.close_connection = True   # keine Antwort: Abbruch wie ohne Netz
+            elif netz["verz"] and self.path.split("?")[0].endswith("/sw.js"):
+                # Verzögert, mit dem Inhalt vom Eintreffen der Anfrage: wie eine Prüfung des Browsers, die den alten
+                # Stand schon gelesen hat und noch läuft, wenn die Seite selbst prüft (#705)
+                geladen.append(self.path.split("?")[0])
+                inhalt = (web / self.path.split("?")[0].lstrip("/")).read_bytes()
+                time.sleep(netz["verz"])
+                self.send_response(200)
+                self.send_header("Content-Type", "text/javascript")
+                self.send_header("Content-Length", str(len(inhalt)))
+                self.end_headers()
+                self.wfile.write(inhalt)
             else:
                 geladen.append(self.path.split("?")[0])
                 # Immer den aktuellen Inhalt liefern: Der Test ändert sw.js mehrmals in derselben Sekunde, und die
@@ -161,6 +176,14 @@ def test_offline_im_browser(tmp_path, browser):
     assert {x for x in e["geladenBeimUpdate"] if "/api/" not in x} <= {"/test-abc/sw.js", "/test-abc/"}, e["geladenBeimUpdate"]
     # Manuelles Update im Fuß: Server gefragt, „Jetzt aktualisieren“ übernimmt den neuen Stand
     assert e["version3"] == "neu2" and "bereit" in e["fussBereit"]
+    # #705: Die Prüfung des Browsers lief schon und hatte den alten Stand gelesen; „Auf Neueres prüfen“ findet trotzdem den
+    # neuen Stand (oben), ohne neuen Stand fragt sie genau zweimal und meldet „Server aktuell“, mit neuem Stand einmal
+    assert e["zusammengelegtVersucht"], e
+    assert e["keinNeuerStand"] == {"schluessel": "seite.rahmen.release.server_aktuell", "swAnfragen": 2,
+                                   "installiert": False, "knopf": False}, e["keinNeuerStand"]
+    if browser == "chromium":
+        assert e["offlinePruefen"] == {"schluessel": "seite.rahmen.release.offline", "swAnfragen": 0}, e["offlinePruefen"]
+    assert e["neuerStandEinmal"] == {"knopf": True, "swAnfragen": 1}, e["neuerStandEinmal"]
     if browser == "chromium":
         assert e["push"] == [{"titel": "Testreise", "text": "Neue Aufgabe für dich", "url": e["basis"] + h, "tag": "frieda-test"}
                              for h in ("#zu-tun", "#offen")]   # neue Adresse und alte (#215)

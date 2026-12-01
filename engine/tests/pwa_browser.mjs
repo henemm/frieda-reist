@@ -104,8 +104,17 @@ ergebnis.speicherNachUpdate = await p.evaluate(async () => (await caches.keys())
 ergebnis.geladenBeimUpdate = await (await fetch(new URL("/__log/zeigen", basis))).json();
 
 // Manuelles Update im Fuß (Product Owner 1.11.2026): „Auf Neueres prüfen“ fragt den Server; liegt dort ein neuer Stand,
-// heißt der Knopf „Jetzt aktualisieren“ und übernimmt ihn
+// heißt der Knopf „Jetzt aktualisieren“ und übernimmt ihn.
+// #705: Gezielt die Lage aus der CI: Eine Prüfung läuft schon (wie die des Browsers nach dem Laden) und hat den alten Stand
+// gelesen, ihre Antwort hält der Testserver zurück. Erst dann kommt der neue Stand, und erst dann wird getippt. Der Browser
+// legt den Klick mit der laufenden Prüfung zusammen; die Seite muss trotzdem den neuen Stand finden.
+const swAnfragen = async () => (await (await fetch(new URL("/__log/zeigen", basis))).json()).filter(x => x.endsWith("/sw.js")).length;
+await fetch(new URL("/__log/leeren", basis));
+await fetch(new URL("/__verz/3000", basis));
+await p.evaluate(() => { navigator.serviceWorker.getRegistration().then(r => r.update()).catch(() => {}); });
+for (let i = 0; i < 150 && !(ergebnis.zusammengelegtVersucht = (await swAnfragen()) > 0); i++) await leise(100);
 neueVersion("neu2");
+await fetch(new URL("/__verz/0", basis));
 await p.click("[data-release-pruefen]");
 await p.waitForSelector('[data-release-knopf="aktualisieren"]', {timeout: 30000});
 ergebnis.fussBereit = await p.textContent("#release .fuss-stand");
@@ -139,6 +148,34 @@ if (chromium) {
     }
   }
 }
+// #705: Wie oft „Auf Neueres prüfen“ den Server fragt. Die Prüfung ist zu Ende, wenn der Fuß weder „prüfe“ noch „lädt“ zeigt.
+// Anfragen nach außen (Vergleich auf GitHub) bricht der Test ab.
+await p.route("https://api.github.com/**", r => r.abort());
+const pruefenZaehlen = async () => {
+  await fetch(new URL("/__log/leeren", basis));
+  await p.click("[data-release-pruefen]");
+  await p.waitForFunction(() => RELEASE_STAND && !["seite.rahmen.release.pruefe", "seite.rahmen.release.laedt"].includes(RELEASE_STAND.schluessel),
+    null, {timeout: 30000});
+  return {schluessel: await p.evaluate(() => RELEASE_STAND.schluessel), swAnfragen: await swAnfragen()};
+};
+// Kein neuer Stand: genau eine Wiederholung, keine Schleife
+await keinerInstalliert();
+ergebnis.keinNeuerStand = {...await pruefenZaehlen(),
+  installiert: await p.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); return !!(r.installing || r.waiting); }),
+  knopf: await p.isVisible('[data-release-knopf="aktualisieren"]')};
+// Offline (nur Chromium, siehe oben): keine Prüfung
+if (chromium) {
+  await ctx.setOffline(true);
+  ergebnis.offlinePruefen = await pruefenZaehlen();
+  await ctx.setOffline(false);
+}
+// Die erste Prüfung findet den neuen Stand: keine zweite
+neueVersion("neu3");
+await fetch(new URL("/__log/leeren", basis));
+await p.click("[data-release-pruefen]");
+ergebnis.neuerStandEinmal = {knopf: await p.waitForSelector('[data-release-knopf="aktualisieren"]', {timeout: 30000}).then(() => true, () => false),
+  swAnfragen: await swAnfragen()};
+
 ergebnis.basis = basis;
 ergebnis.fehler = fehler;
 console.log(JSON.stringify(ergebnis));
