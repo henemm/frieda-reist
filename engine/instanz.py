@@ -24,6 +24,8 @@ Umgebung gilt vor der Datei. Der Dienstordner für diese Suche kommt nur aus der
 FR_INSTANZ), nie aus der Datei selbst.
 """
 import os
+import sqlite3
+import time
 from pathlib import Path
 
 VORGABE_INSTANZ = "frieda"
@@ -140,6 +142,21 @@ def speicher():
 def speicher_ablage():
     """Ablage des Reisespeichers für Medien (Stufe 4, #349): eine Datei je Inhalt, benannt nach der Prüfsumme."""
     return speicher() / "ablage"
+
+
+def wal_einschalten(v, frist):
+    """Schaltet eine neue SQLite-Datenbank auf WAL (#750). Schaltet eine zweite Verbindung gerade selbst um, scheitert das
+    PRAGMA mit „database is locked“, ohne auf busy_timeout zu warten: dann alle 10 ms neu versuchen, bis frist Sekunden um
+    sind, danach den letzten Fehler weiterreichen. Jeder andere Fehler geht sofort weiter."""
+    ende = time.monotonic() + frist
+    while True:
+        try:
+            v.execute("PRAGMA journal_mode = WAL")
+            return
+        except sqlite3.OperationalError as fehler:
+            if "locked" not in str(fehler) or time.monotonic() >= ende:
+                raise
+            time.sleep(0.01)
 
 
 class EinstellungenNichtLesbar(OSError):

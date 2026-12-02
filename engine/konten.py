@@ -213,7 +213,7 @@ def db():
     v.execute("PRAGMA foreign_keys = ON")
     if neu:
         os.chmod(p, 0o600)
-        v.execute("PRAGMA journal_mode = WAL")
+        instanz.wal_einschalten(v, 10)   # zweite Erstanlage wartet statt „locked“ (#750)
     if neu:   # Schema in einer Transaktion: ein fsync statt einer je Anweisung (#708); IMMEDIATE: eine zweite Verbindung
         try:   # wartet, statt mit „database is locked“ abzubrechen
             v.executescript("BEGIN IMMEDIATE;" + SCHEMA + "COMMIT;")

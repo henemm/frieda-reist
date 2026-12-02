@@ -168,7 +168,7 @@ def db(timeout=10):
     v.execute("PRAGMA recursive_triggers = ON")
     if neu:
         os.chmod(p, 0o600)
-        v.execute("PRAGMA journal_mode = WAL")
+        instanz.wal_einschalten(v, timeout)   # zweite Erstanlage wartet statt „locked“ (#750)
     v.executescript(SCHEMA)
     if not _hat_spalte(v):   # Speicher der Stufe 3 (#349): Spalte ergänzen, vor dem Authorizer (er verbietet ALTER TABLE)
         try:
