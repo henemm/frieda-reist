@@ -1,0 +1,343 @@
+F....FFF.FFF.FF.....FFFF                                                 [100%]
+=================================== FAILURES ===================================
+________ test_schalter_leer_fehlend_leerzeichen_und_umgebung_vor_datei _________
+
+tmp_path = PosixPath('$TMPDIR/pytest-of-<benutzer>/pytest-6393/test_schalter_leer_fehlend_lee0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1080db470>
+
+    def test_schalter_leer_fehlend_leerzeichen_und_umgebung_vor_datei(tmp_path, monkeypatch):
+        datei = tmp_path / "einstellungen.env"
+        monkeypatch.setenv("FR_EINSTELLUNGEN", str(datei))
+        monkeypatch.delenv(SCHALTER, raising=False)
+>       assert instanz.chat_hochladen_konten() == set()            # Datei fehlt
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'instanz' has no attribute 'chat_hochladen_konten'
+
+engine/tests/test_konnektor_app_583.py:113: AttributeError
+________ test_initialize_im_schalter_meldet_erweiterung_und_ressourcen _________
+
+u = <test_regeln.Umgebung object at 0x108217860>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10696bc20>
+
+    def test_initialize_im_schalter_meldet_erweiterung_und_ressourcen(u, monkeypatch):
+        schalter(monkeypatch, u.karl)
+        for zugang in beide(u, "karl"):
+            caps = ergebnis(zugang, "initialize", {"protocolVersion": "2025-06-18"})["capabilities"]
+>           assert "tools" in caps and isinstance(caps.get("resources"), dict), (zugang, caps)
+E           AssertionError: ({'konto_id': 'K-fc90d48c53782015'}, {'tools': {}})
+E           assert ('tools' in {'tools': {}} and False)
+E            +  where False = isinstance(None, dict)
+E            +    where None = <built-in method get of dict object at 0x1085bfa80>('resources')
+E            +      where <built-in method get of dict object at 0x1085bfa80> = {'tools': {}}.get
+
+engine/tests/test_konnektor_app_583.py:172: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+POST 200
+POST 303
+POST 200
+POST 303
+POST 200
+POST 303
+POST 200
+POST 303
+___________________ test_resources_list_genau_eine_ressource ___________________
+
+u = <test_regeln.Umgebung object at 0x108137b00>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1081c78f0>
+
+    def test_resources_list_genau_eine_ressource(u, monkeypatch):
+        schalter(monkeypatch, u.karl)
+        for zugang in beide(u, "karl"):
+>           rs = ergebnis(zugang, "resources/list")["resources"]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+engine/tests/test_konnektor_app_583.py:180: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+zugang = {'konto_id': 'K-5220895f8a538479'}, methode = 'resources/list'
+params = None
+
+    def ergebnis(zugang, methode, params=None):
+        a = rpc(zugang, methode, params)
+>       assert "result" in a, a
+E       AssertionError: {'jsonrpc': '2.0', 'id': 1, 'error': {'code': -32601, 'message': 'unbekannt: resources/list'}}
+E       assert 'result' in {'jsonrpc': '2.0', 'id': 1, 'error': {'code': -32601, 'message': 'unbekannt: resources/list'}}
+
+engine/tests/test_konnektor_app_583.py:82: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+POST 200
+POST 303
+POST 200
+POST 303
+POST 200
+POST 303
+POST 200
+POST 303
+__________ test_resources_read_html_mit_texten_und_nur_eigener_domain __________
+
+u = <test_regeln.Umgebung object at 0x10845bf20>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108145d90>
+
+    def test_resources_read_html_mit_texten_und_nur_eigener_domain(u, monkeypatch):
+        schalter(monkeypatch, u.karl)
+        for zugang in beide(u, "karl"):
+>           inhalt = ergebnis(zugang, "resources/read", {"uri": URI})["contents"]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+engine/tests/test_konnektor_app_583.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+zugang = {'konto_id': 'K-526cc9b1614e41e7'}, methode = 'resources/read'
+params = {'uri': 'ui://frieda/hochladen'}
+
+    def ergebnis(zugang, methode, params=None):
+        a = rpc(zugang, methode, params)
+>       assert "result" in a, a
+E       AssertionError: {'jsonrpc': '2.0', 'id': 1, 'error': {'code': -32601, 'message': 'unbekannt: resources/read'}}
+E       assert 'result' in {'jsonrpc': '2.0', 'id': 1, 'error': {'code': -32601, 'message': 'unbekannt: resources/read'}}
+
+engine/tests/test_konnektor_app_583.py:82: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+POST 200
+POST 303
+POST 200
+POST 303
+POST 200
+POST 303
+POST 200
+POST 303
+________________ test_resources_read_in_der_sprache_der_anfrage ________________
+
+u = <test_regeln.Umgebung object at 0x108118140>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108170260>
+
+    def test_resources_read_in_der_sprache_der_anfrage(u, monkeypatch):
+        schalter(monkeypatch, u.karl)
+        a = kn.antwort_fuer({**reise_zugang("karl"), "sprache": "en"},
+                            {"jsonrpc": "2.0", "id": 1, "method": "resources/read", "params": {"uri": URI}})
+>       html = a["result"]["contents"][0]["text"]
+               ^^^^^^^^^^^
+E       KeyError: 'result'
+
+engine/tests/test_konnektor_app_583.py:219: KeyError
+---------------------------- Captured stderr setup -----------------------------
+POST 200
+POST 303
+POST 200
+POST 303
+POST 200
+POST 303
+POST 200
+POST 303
+____________ test_tools_list_im_schalter_nur_hochladelink_mit_meta _____________
+
+u = <test_regeln.Umgebung object at 0x10811b920>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108261bb0>
+
+    def test_tools_list_im_schalter_nur_hochladelink_mit_meta(u, monkeypatch):
+        schalter(monkeypatch, u.karl)
+        for zugang in beide(u, "karl"):
+            tools = ergebnis(zugang, "tools/list")["tools"]
+            w = werkzeug_aussen(tools)
+            assert w, [t["name"] for t in tools]
+>           assert w["_meta"]["ui"]["resourceUri"] == URI and w["_meta"]["ui/resourceUri"] == URI, w.get("_meta")
+                   ^^^^^^^^^^
+E           KeyError: '_meta'
+
+engine/tests/test_konnektor_app_583.py:229: KeyError
+---------------------------- Captured stderr setup -----------------------------
+POST 200
+POST 303
+POST 200
+POST 303
+POST 200
+POST 303
+POST 200
+POST 303
+_______ test_werkzeug_im_schalter_text_wie_bisher_und_structured_content _______
+
+u = <test_regeln.Umgebung object at 0x1080db860>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1080dba40>
+
+    def test_werkzeug_im_schalter_text_wie_bisher_und_structured_content(u, monkeypatch):
+        schalter(monkeypatch, u.karl)
+        for zugang in beide(u, "karl"):
+            res = link_aufrufen(zugang)
+            assert not res.get("isError"), res
+            text = text_aus(res)
+            assert meldet(text, "konnektor.bild_hochladelink.antwort"), text
+>           sc = res["structuredContent"]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'structuredContent'
+
+engine/tests/test_konnektor_app_583.py:243: KeyError
+---------------------------- Captured stderr setup -----------------------------
+POST 200
+POST 303
+POST 200
+POST 303
+POST 200
+POST 303
+POST 200
+POST 303
+_______________ test_vorabfrage_auf_dem_link_ohne_schreibwirkung _______________
+
+u = <test_regeln.Umgebung object at 0x10847af30>
+
+    def test_vorabfrage_auf_dem_link_ohne_schreibwirkung(u):
+        token = _token(u)
+        rest = konten.hochladelink_pruefen(token)["rest"]
+        u.schreibweg.clear()
+        s, h, _ = _vorab(u, f"/hochladen/{token}")
+>       assert s in (200, 204), s
+E       AssertionError: 501
+E       assert 501 in (200, 204)
+
+engine/tests/test_konnektor_app_583.py:294: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+POST 200
+POST 303
+POST 200
+POST 303
+POST 200
+POST 303
+POST 200
+POST 303
+----------------------------- Captured stderr call -----------------------------
+OPTIONS Unsupported method ('OPTIONS')
+OPTIONS 501
+__________ test_post_auf_dem_link_traegt_die_koepfe_ohne_anmeldedaten __________
+
+u = <test_regeln.Umgebung object at 0x108421100>
+
+    def test_post_auf_dem_link_traegt_die_koepfe_ohne_anmeldedaten(u):
+        import http.client
+        import urllib.parse
+        token = _token(u)
+        t = urllib.parse.urlsplit(u.rurl)
+        for tok in (token, "x" * 43):     # auch die Ablehnung muss der Browser lesen können („Link abgelaufen“)
+            c = http.client.HTTPConnection(t.hostname, t.port, timeout=60)
+            c.request("POST", f"/hochladen/{tok}", body=klein_foto(),
+                      headers={"Content-Type": "application/octet-stream", "Origin": SANDBOX, "Accept-Language": "de"})
+            r = c.getresponse()
+            r.read()
+            h = r.getheaders()
+>           assert kopf(h, "Access-Control-Allow-Origin") in (["*"], [SANDBOX]), (tok, r.status, h)
+E           AssertionError: ('sXHbEL_9pCUwLsvQvDxKD85YdHuvYMkUokdHmlCS58U', 201, [('Server', 'Rueckmeldungen '), ('Date', 'Wed, 02 Dec 2026 08:03:58 GMT'), ('Content-Type', 'application/json; charset=utf-8'), ('Cache-Control', 'no-store'), ('Content-Length', '35')])
+E           assert [] in (['*'], ['null'])
+E            +  where [] = kopf([('Server', 'Rueckmeldungen '), ('Date', 'Wed, 02 Dec 2026 08:03:58 GMT'), ('Content-Type', 'application/json; charset=utf-8'), ('Cache-Control', 'no-store'), ('Content-Length', '35')], 'Access-Control-Allow-Origin')
+
+engine/tests/test_konnektor_app_583.py:314: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+POST 200
+POST 303
+POST 200
+POST 303
+POST 200
+POST 303
+POST 200
+POST 303
+----------------------------- Captured stderr call -----------------------------
+POST 201
+______________ test_einstellungen_und_betrieb_nennen_den_schalter ______________
+
+    def test_einstellungen_und_betrieb_nennen_den_schalter():
+        beispiel = (WURZEL / "betrieb" / "einstellungen.beispiel").read_text(encoding="utf-8")
+        zeile = next((z for z in beispiel.splitlines() if SCHALTER in z), "")
+>       assert zeile, "Schalter fehlt in einstellungen.beispiel"
+E       AssertionError: Schalter fehlt in einstellungen.beispiel
+E       assert ''
+
+engine/tests/test_konnektor_app_583.py:333: AssertionError
+_____________ test_neue_texte_in_allen_sprachen_ohne_feste_zahlen ______________
+
+    def test_neue_texte_in_allen_sprachen_ohne_feste_zahlen():
+        for kuerzel in texte.SPRACHEN:
+            katalog = texte.sprache(kuerzel).TEXTE
+            fehlt = [k for k in NEUE_TEXTE if k not in katalog]
+>           assert fehlt == [], (kuerzel, fehlt)
+E           AssertionError: ('de', ['hochladen.app.ressource_name', 'hochladen.app.ressource_beschreibung', 'hochladen.app.kein_link', 'hochladen.app.keine_verbindung', 'hochladen.app.keine_auswahl'])
+E           assert ['hochladen.a...eine_auswahl'] == []
+E             
+E             Left contains 5 more items, first extra item: 'hochladen.app.ressource_name'
+E             Use -v to get more diff
+
+engine/tests/test_konnektor_app_583.py:347: AssertionError
+__________ test_app_datei_ohne_fremde_ressourcen_und_ohne_feste_texte __________
+
+    def test_app_datei_ohne_fremde_ressourcen_und_ohne_feste_texte():
+>       html = (ENGINE / "hochladen_app.html").read_text(encoding="utf-8")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+engine/tests/test_konnektor_app_583.py:353: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('engine/hochladen_app.html')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'engine/hochladen_app.html'
+
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py:1013: FileNotFoundError
+_______________ test_browser_oberflaeche_im_nachgestellten_host ________________
+
+u = <test_regeln.Umgebung object at 0x10814ed80>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10814d4c0>
+tmp_path = PosixPath('$TMPDIR/pytest-of-<benutzer>/pytest-6393/test_browser_oberflaeche_im_na0')
+
+    def test_browser_oberflaeche_im_nachgestellten_host(u, monkeypatch, tmp_path):
+        _browser_bereit()
+        schalter(monkeypatch, u.karl)
+>       html = ergebnis(konto_zugang(u.karl), "resources/read", {"uri": URI})["contents"][0]["text"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+engine/tests/test_konnektor_app_583.py:388: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+zugang = {'konto_id': 'K-432c8beb0a7fea49'}, methode = 'resources/read'
+params = {'uri': 'ui://frieda/hochladen'}
+
+    def ergebnis(zugang, methode, params=None):
+        a = rpc(zugang, methode, params)
+>       assert "result" in a, a
+E       AssertionError: {'jsonrpc': '2.0', 'id': 1, 'error': {'code': -32601, 'message': 'unbekannt: resources/read'}}
+E       assert 'result' in {'jsonrpc': '2.0', 'id': 1, 'error': {'code': -32601, 'message': 'unbekannt: resources/read'}}
+
+engine/tests/test_konnektor_app_583.py:82: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+POST 200
+POST 303
+POST 200
+POST 303
+POST 200
+POST 303
+POST 200
+POST 303
+=========================== short test summary info ============================
+FAILED engine/tests/test_konnektor_app_583.py::test_schalter_leer_fehlend_leerzeichen_und_umgebung_vor_datei
+FAILED engine/tests/test_konnektor_app_583.py::test_initialize_im_schalter_meldet_erweiterung_und_ressourcen
+FAILED engine/tests/test_konnektor_app_583.py::test_resources_list_genau_eine_ressource
+FAILED engine/tests/test_konnektor_app_583.py::test_resources_read_html_mit_texten_und_nur_eigener_domain
+FAILED engine/tests/test_konnektor_app_583.py::test_resources_read_in_der_sprache_der_anfrage
+FAILED engine/tests/test_konnektor_app_583.py::test_tools_list_im_schalter_nur_hochladelink_mit_meta
+FAILED engine/tests/test_konnektor_app_583.py::test_werkzeug_im_schalter_text_wie_bisher_und_structured_content
+FAILED engine/tests/test_konnektor_app_583.py::test_vorabfrage_auf_dem_link_ohne_schreibwirkung
+FAILED engine/tests/test_konnektor_app_583.py::test_post_auf_dem_link_traegt_die_koepfe_ohne_anmeldedaten
+FAILED engine/tests/test_konnektor_app_583.py::test_einstellungen_und_betrieb_nennen_den_schalter
+FAILED engine/tests/test_konnektor_app_583.py::test_neue_texte_in_allen_sprachen_ohne_feste_zahlen
+FAILED engine/tests/test_konnektor_app_583.py::test_app_datei_ohne_fremde_ressourcen_und_ohne_feste_texte
+FAILED engine/tests/test_konnektor_app_583.py::test_browser_oberflaeche_im_nachgestellten_host
+13 failed, 11 passed in 24.70s
