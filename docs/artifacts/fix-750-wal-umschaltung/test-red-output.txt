@@ -1,0 +1,98 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.1.1, pluggy-1.7.0 -- ~/frieda-reist/engine/.venv/bin/python
+rootdir: ~/frieda-reist/.claude/worktrees/smooth-plotting-honey
+configfile: pytest.ini
+plugins: xdist-3.8.0
+collecting ... collected 5 items
+
+engine/tests/test_wal_umschaltung_750.py::test_kontendatenbank_zwei_gleichzeitige_erste_zugriffe FAILED [ 20%]
+engine/tests/test_wal_umschaltung_750.py::test_reisespeicher_zwei_gleichzeitige_erste_zugriffe FAILED [ 40%]
+engine/tests/test_wal_umschaltung_750.py::test_wartet_bis_die_sperre_frei_ist FAILED [ 60%]
+engine/tests/test_wal_umschaltung_750.py::test_gibt_nach_der_frist_auf FAILED [ 80%]
+engine/tests/test_wal_umschaltung_750.py::test_andere_fehler_gehen_sofort_weiter FAILED [100%]
+
+=================================== FAILURES ===================================
+____________ test_kontendatenbank_zwei_gleichzeitige_erste_zugriffe ____________
+
+tmp_path = PosixPath('$TMPDIR/pytest-of-<benutzer>/pytest-6234/test_kontendatenbank_zwei_glei0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b13b4d0>
+
+    def test_kontendatenbank_zwei_gleichzeitige_erste_zugriffe(tmp_path, monkeypatch):
+        """AC-1: Zwei gleichzeitige erste Zugriffe auf die Kontendatenbank gelingen in jeder Runde; sie steht auf WAL."""
+        for runde in range(RUNDEN):
+            monkeypatch.setenv("FR_KONTEN", str(tmp_path / f"runde{runde}" / "konten"))
+            fehler = _gleichzeitig(konten.db)
+>           assert not fehler, f"Runde {runde}: {fehler}"
+E           AssertionError: Runde 0: ["OperationalError('database is locked')"]
+E           assert not ["OperationalError('database is locked')"]
+
+engine/tests/test_wal_umschaltung_750.py:52: AssertionError
+_____________ test_reisespeicher_zwei_gleichzeitige_erste_zugriffe _____________
+
+tmp_path = PosixPath('$TMPDIR/pytest-of-<benutzer>/pytest-6234/test_reisespeicher_zwei_gleich0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b13b950>
+
+    def test_reisespeicher_zwei_gleichzeitige_erste_zugriffe(tmp_path, monkeypatch):
+        """AC-2: Zwei gleichzeitige erste Zugriffe auf den Reisespeicher gelingen in jeder Runde; er steht auf WAL."""
+        for runde in range(RUNDEN):
+            monkeypatch.setenv("FR_SPEICHER", str(tmp_path / f"runde{runde}" / "_speicher"))
+            fehler = _gleichzeitig(reisespeicher.db)
+>           assert not fehler, f"Runde {runde}: {fehler}"
+E           AssertionError: Runde 1: ["OperationalError('database is locked')"]
+E           assert not ["OperationalError('database is locked')"]
+
+engine/tests/test_wal_umschaltung_750.py:61: AssertionError
+_____________________ test_wartet_bis_die_sperre_frei_ist ______________________
+
+gesperrt = (PosixPath('$TMPDIR/pytest-of-<benutzer>/pytest-6234/test_wartet_bis_die_sperre_fre0/gesperrt.db'), <sqlite3.Connection object at 0x10a6c3010>)
+
+    def test_wartet_bis_die_sperre_frei_ist(gesperrt):
+        """AC-3: Wird die Sperre nach 0,2 s frei, gelingt die Umschaltung innerhalb der Frist."""
+        p, sperre = gesperrt
+        freigabe = threading.Timer(0.2, lambda: sperre.execute("ROLLBACK"))
+        freigabe.start()
+        try:
+            with closing(sqlite3.connect(p, timeout=0)) as v:
+>               instanz.wal_einschalten(v, 5)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+E               AttributeError: module 'instanz' has no attribute 'wal_einschalten'
+
+engine/tests/test_wal_umschaltung_750.py:87: AttributeError
+_________________________ test_gibt_nach_der_frist_auf _________________________
+
+gesperrt = (PosixPath('$TMPDIR/pytest-of-<benutzer>/pytest-6234/test_gibt_nach_der_frist_auf0/gesperrt.db'), <sqlite3.Connection object at 0x10a6c3970>)
+
+    def test_gibt_nach_der_frist_auf(gesperrt):
+        """AC-4: Bleibt die Sperre, kommt nach der Frist der Fehler „locked“; keine Endlosschleife."""
+        p, _ = gesperrt
+        with closing(sqlite3.connect(p, timeout=0)) as v:
+            beginn = time.monotonic()
+            with pytest.raises(sqlite3.OperationalError, match="locked"):
+>               instanz.wal_einschalten(v, 0.1)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+E               AttributeError: module 'instanz' has no attribute 'wal_einschalten'
+
+engine/tests/test_wal_umschaltung_750.py:99: AttributeError
+____________________ test_andere_fehler_gehen_sofort_weiter ____________________
+
+    def test_andere_fehler_gehen_sofort_weiter():
+        """AC-5: Ein Fehler ohne Sperre geht beim ersten Versuch weiter, ohne Wiederholung."""
+        class Huelle:
+            aufrufe = 0
+    
+            def execute(self, sql, *a):
+                Huelle.aufrufe += 1
+                raise sqlite3.OperationalError("disk I/O error")
+        with pytest.raises(sqlite3.OperationalError, match="disk I/O"):
+>           instanz.wal_einschalten(Huelle(), 5)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'instanz' has no attribute 'wal_einschalten'
+
+engine/tests/test_wal_umschaltung_750.py:112: AttributeError
+=========================== short test summary info ============================
+FAILED engine/tests/test_wal_umschaltung_750.py::test_kontendatenbank_zwei_gleichzeitige_erste_zugriffe
+FAILED engine/tests/test_wal_umschaltung_750.py::test_reisespeicher_zwei_gleichzeitige_erste_zugriffe
+FAILED engine/tests/test_wal_umschaltung_750.py::test_wartet_bis_die_sperre_frei_ist
+FAILED engine/tests/test_wal_umschaltung_750.py::test_gibt_nach_der_frist_auf
+FAILED engine/tests/test_wal_umschaltung_750.py::test_andere_fehler_gehen_sofort_weiter
+============================== 5 failed in 0.27s ===============================
