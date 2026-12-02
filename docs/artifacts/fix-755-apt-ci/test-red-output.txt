@@ -1,0 +1,60 @@
+.......FFFFF                                                             [100%]
+=================================== FAILURES ===================================
+______________________ test_python_pakete_wiederholt_apt _______________________
+
+    def test_python_pakete_wiederholt_apt():
+        """#755: Ein kurz abgewiesener Ubuntu-Spiegel macht die Pflichtprüfung nicht rot; apt wird mit Pause wiederholt."""
+        run = _python_pakete()
+>       assert "for versuch in 1 2" in run
+E       AssertionError: assert 'for versuch in 1 2' in 'sudo apt-get update -q\nsudo apt-get install -y -q libcairo2 nginx-core   # nginx: Prüfung der Vorlagen (test_betrieb.py)\npip install -r engine/requirements.txt\n'
+
+engine/tests/test_ci_workflow.py:133: AssertionError
+___________________ test_python_pakete_weicht_auf_cache_aus ____________________
+
+    def test_python_pakete_weicht_auf_cache_aus():
+        """#755: Scheitern beide Versuche, kommen die Pakete bei Cache-Treffer aus dem Paket-Cache, sonst klarer Abbruch."""
+        run = _python_pakete()
+>       assert "steps.apt-cache.outputs.cache-hit" in run and ".github/ci/pakete-aus-cache.sh" in run
+E       AssertionError: assert ('steps.apt-cache.outputs.cache-hit' in 'sudo apt-get update -q\nsudo apt-get install -y -q libcairo2 nginx-core   # nginx: Prüfung der Vorlagen (test_betrieb.py)\npip install -r engine/requirements.txt\n')
+
+engine/tests/test_ci_workflow.py:143: AssertionError
+_________________________ test_playwright_nutzt_skript _________________________
+
+    def test_playwright_nutzt_skript():
+        """#523 über dasselbe Skript wie „Python-Pakete“ (#755): eine Quelle für das Ausweichen."""
+        _, schritt = _playwright_schritt()
+        run = schritt["run"]
+>       assert ".github/ci/pakete-aus-cache.sh" in run and "--no-download" not in run
+E       assert ('.github/ci/pakete-aus-cache.sh' in 'cd engine/tests/playwright\nnpm ci --no-audit --no-fund\nok=0\nfor versuch in 1 2; do\n  if [ "${{ steps.browser-cach...rtet nicht), Abbruch"\n  exit 1\nfi\necho "PLAYWRIGHT_MODUL=$PWD/node_modules/playwright/index.mjs" >> "$GITHUB_ENV"\n')
+
+engine/tests/test_ci_workflow.py:153: AssertionError
+____________________ test_skript_vorhanden_und_ausfuehrbar _____________________
+
+    def test_skript_vorhanden_und_ausfuehrbar():
+>       assert SKRIPT.is_file(), "Skript fehlt"
+E       AssertionError: Skript fehlt
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('.github/ci/pakete-aus-cache.sh').is_file
+
+engine/tests/test_ci_workflow.py:158: AssertionError
+_____________________ test_skript_verhalten_mit_attrappen ______________________
+
+tmp_path = PosixPath('$TMPDIR/pytest-of-<benutzer>/pytest-6272/test_skript_verhalten_mit_attr0')
+
+    def test_skript_verhalten_mit_attrappen(tmp_path):
+        """Nur fehlende Pakete aus dem Cache, nie ein installiertes; leerer Cache oder scheiterndes apt ist ein Fehler."""
+>       assert SKRIPT.is_file(), "Skript fehlt"
+E       AssertionError: Skript fehlt
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('.github/ci/pakete-aus-cache.sh').is_file
+
+engine/tests/test_ci_workflow.py:193: AssertionError
+=========================== short test summary info ============================
+FAILED engine/tests/test_ci_workflow.py::test_python_pakete_wiederholt_apt - ...
+FAILED engine/tests/test_ci_workflow.py::test_python_pakete_weicht_auf_cache_aus
+FAILED engine/tests/test_ci_workflow.py::test_playwright_nutzt_skript - asser...
+FAILED engine/tests/test_ci_workflow.py::test_skript_vorhanden_und_ausfuehrbar
+FAILED engine/tests/test_ci_workflow.py::test_skript_verhalten_mit_attrappen
+5 failed, 7 passed in 0.19s

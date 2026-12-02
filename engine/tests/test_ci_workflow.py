@@ -3,7 +3,9 @@
 Der CI-Schritt für Playwright und die Paketinstallation hingen am Ubuntu-Spiegel und liefen bis zur Job-Grenze.
 Die Zusagen der Spec (docs/specs/betrieb/ci-playwright-zeitgrenze-356.md) werden hier an der Datei geprüft.
 """
+import os
 import re
+import subprocess
 from pathlib import Path
 
 import yaml
@@ -112,16 +114,92 @@ def test_systempakete_kommen_aus_dem_cache():
 def test_unveraendert_wichtiges():
     assert _job()["timeout-minutes"] == 40   # 25 bis #523
     assert any(s.get("name") == "Browser-Prüfung darf nicht übersprungen worden sein" for s in _schritte())
+    assert any(s.get("name") == "apt-Zeitgrenzen" for s in _schritte())
     for s in _schritte():
         if "uses" in s:
             assert s["uses"].startswith("actions/"), s["uses"]
 
 
-def test_playwright_weicht_bei_haengendem_spiegel_auf_den_paket_cache_aus():
-    """Hängt der Ubuntu-Spiegel ganz (#523), installiert der Schritt nach zwei gescheiterten Versuchen die fehlenden
-    Systempakete aus dem Paket-Cache, ohne Download, ohne Zusatzpakete und ohne installierte Pakete zurückzustufen."""
+SKRIPT = WORKFLOW.parents[1] / "ci" / "pakete-aus-cache.sh"
+
+
+def _python_pakete():
+    return next(s for s in _schritte() if s.get("name") == "Python-Pakete")["run"]
+
+
+def test_python_pakete_wiederholt_apt():
+    """#755: Ein kurz abgewiesener Ubuntu-Spiegel macht die Pflichtprüfung nicht rot; apt wird mit Pause wiederholt."""
+    run = _python_pakete()
+    assert "for versuch in 1 2" in run
+    schleife = run.index("for versuch in 1 2")
+    assert schleife < run.index("apt-get update") < run.index("apt-get install -y -q libcairo2 nginx-core")
+    assert "sleep" in run[schleife:run.index("done")]
+    # Der Schritt läuft als `bash -e`: ein nacktes gescheitertes `apt-get update` beendete ihn ohne zweiten Versuch
+    update = next(z for z in run.splitlines() if "apt-get update" in z)
+    assert "&&" in update or "|| true" in update, "gescheitertes apt-get update bricht den Schritt ab (bash -e)"
+    assert run.index("done") < run.index("pip install -r engine/requirements.txt")
+
+
+def test_python_pakete_weicht_auf_cache_aus():
+    """#755: Scheitern beide Versuche, kommen die Pakete bei Cache-Treffer aus dem Paket-Cache, sonst klarer Abbruch."""
+    run = _python_pakete()
+    assert "steps.apt-cache.outputs.cache-hit" in run and ".github/ci/pakete-aus-cache.sh" in run
+    assert "::warning::" in run
+    assert "::error::" in run and "exit 1" in run
+    assert run.index("pakete-aus-cache.sh") < run.index("pip install")
+
+
+def test_playwright_nutzt_skript():
+    """#523 über dasselbe Skript wie „Python-Pakete“ (#755): eine Quelle für das Ausweichen."""
     _, schritt = _playwright_schritt()
     run = schritt["run"]
-    assert "apt-get install -y -q --no-download --no-install-recommends" in run
-    assert 'dpkg -s "$(dpkg-deb -f "$d" Package)"' in run and "--allow-downgrades" not in run
-    assert run.index("for versuch in 1 2") < run.index("--no-download") < run.index("::error::Playwright-Installation")
+    assert ".github/ci/pakete-aus-cache.sh" in run and "--no-download" not in run
+    assert run.index("for versuch in 1 2") < run.index("pakete-aus-cache.sh") < run.index("::error::Playwright-Installation")
+
+
+def test_skript_vorhanden_und_ausfuehrbar():
+    assert SKRIPT.is_file(), "Skript fehlt"
+    assert os.access(SKRIPT, os.X_OK), "Skript nicht ausführbar"
+    text = SKRIPT.read_text(encoding="utf-8")
+    assert "apt-get install -y -q --no-download --no-install-recommends" in text
+    assert "--allow-downgrades" not in text
+
+
+ATTRAPPEN = {
+    "sudo": '#!/bin/sh\nexec "$@"\n',
+    "apt-get": '#!/bin/sh\necho "$*" >> "$PROTOKOLL"\nexit "${APT_RC:-0}"\n',
+    "dpkg": '#!/bin/sh\nfor p in $INSTALLIERT; do [ "$p" = "$2" ] && exit 0; done\nexit 1\n',
+    "dpkg-deb": '#!/bin/sh\nbasename "$2" .deb\n',
+    "pkill": "#!/bin/sh\nexit 1\n",
+}
+
+
+def _skript_laufen(tmp_path, debs, installiert="", apt_rc=0):
+    bin_ = tmp_path / "bin"
+    bin_.mkdir(parents=True)
+    for name, inhalt in ATTRAPPEN.items():
+        (bin_ / name).write_text(inhalt)
+        (bin_ / name).chmod(0o755)
+    ordner = tmp_path / "home" / "apt-pakete"
+    ordner.mkdir(parents=True)
+    for d in debs:
+        (ordner / f"{d}.deb").write_text("")
+    protokoll = tmp_path / "protokoll"
+    umgebung = {**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}", "HOME": str(tmp_path / "home"),
+                "PROTOKOLL": str(protokoll), "INSTALLIERT": installiert, "APT_RC": str(apt_rc)}
+    erg = subprocess.run(["bash", str(SKRIPT)], env=umgebung, capture_output=True, text=True, timeout=30)
+    return erg.returncode, protokoll.read_text() if protokoll.exists() else ""
+
+
+def test_skript_verhalten_mit_attrappen(tmp_path):
+    """Nur fehlende Pakete aus dem Cache, nie ein installiertes; leerer Cache oder scheiterndes apt ist ein Fehler."""
+    assert SKRIPT.is_file(), "Skript fehlt"
+    rc, log = _skript_laufen(tmp_path / "a", ["nginx-core", "libcairo2"], installiert="libcairo2")
+    assert rc == 0
+    assert "--no-download --no-install-recommends" in log and "nginx-core.deb" in log and "libcairo2" not in log
+    rc, log = _skript_laufen(tmp_path / "b", ["nginx-core"], installiert="nginx-core")
+    assert rc == 0 and "install" not in log
+    rc, _ = _skript_laufen(tmp_path / "c", [])
+    assert rc != 0
+    rc, _ = _skript_laufen(tmp_path / "d", ["nginx-core"], apt_rc=100)
+    assert rc != 0
