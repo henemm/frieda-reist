@@ -1,0 +1,34 @@
+$ engine/.venv/bin/python -m pytest -q engine/tests/test_infoseite_galerie_711.py -k langsame_animation  (RED, vor dem Warten)
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_galerie_im_browser_langsame_animation __________________
+
+welt = <function welt.<locals>.neu at 0x10955c680>
+
+    @pytest.mark.skipif(not PLAYWRIGHT.exists() or not shutil.which("node"), reason="Playwright fehlt")
+    def test_galerie_im_browser_langsame_animation(welt):
+        """#753: Laufen die Animationen langsam (ein Drittel der Geschwindigkeit, wie in einer langsamen CI), misst der Test erst,
+        wenn die Großansicht steht; bei 320 px endet das Bild trotzdem bei jedem Bild über dem Streifen."""
+        sp = texte.ERSTE[0]
+        m = galerie_messen(welt(), sp, "/info/funktionen/reiseseite/", abspielrate=1 / 3)
+>       pruefe_schmal(m["390"], sp)
+
+engine/tests/test_infoseite_galerie_711.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+handy = {'galerie': 'Reiseseite', 'reihe': 366, 'scroll': True, 'bild': 221.953125, ...}
+sp = 'de'
+
+    def pruefe_schmal(handy, sp):
+        """320 px: der Streifen wächst mit, das Bild endet bei jedem Bild darüber, auch nach dem Verkleinern des Fensters."""
+        for n, b in enumerate(handy["schmal"], 1):
+>           assert b["zahl"] == text("info.galerie.zaehler", sp, galerie=handy["galerie"], i=n, n=handy["anzahl"]), b
+                   ^^^^^^^^^
+E           TypeError: 'NoneType' object is not subscriptable
+
+engine/tests/test_infoseite_galerie_711.py:104: TypeError
+----------------------------- Captured stderr call -----------------------------
+=========================== short test summary info ============================
+FAILED engine/tests/test_infoseite_galerie_711.py::test_galerie_im_browser_langsame_animation
+1 failed, 6 deselected in 16.44s
+# Deutung: bei Abspielrate 1/3 ist die Großansicht beim Messen nicht offen (das Schließen davor ist nach 700 ms noch nicht fertig) bzw. das Bild noch in der Öffnen-Animation (bildUnten None, Diagnose im Bericht an den Orchestrator).

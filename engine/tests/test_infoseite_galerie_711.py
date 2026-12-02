@@ -70,12 +70,7 @@ def test_galerie_im_browser(welt, sp, pfad):
     """AC-3, AC-4, AC-5: Reihe am Handy wischbar mit Hinweis, am Rechner in einer Zeile; die Großansicht zeigt das angetippte
     Bild, die Unterschrift im undurchsichtigen Streifen unter dem Bild und den Zähler, blättert und schließt; Blättern sofort
     beim Öffnen (#706) wirft keinen Fehler, der Streifen passt danach zum gezeigten Bild."""
-    u = welt()
-    r = subprocess.run(["node", str(HIER / "info_galerie_711.mjs"), str(PLAYWRIGHT), f"{u.kurl}{pfad}?sprache={sp}",
-                        text("info.galerie.zaehler", sp)], capture_output=True, text=True, timeout=180)
-    assert r.returncode == 0, r.stderr[-2000:]
-    m = json.loads(r.stdout.strip().splitlines()[-1])
-    assert m["fehler"] == [], m["fehler"]
+    m = galerie_messen(welt(), sp, pfad)
     handy, rechner = m["390"], m["1280"]
     assert handy["scroll"] and 0.55 <= handy["bild"] / handy["reihe"] <= 0.7 and handy["hinweis"], handy
     assert handy["symbol"], handy
@@ -90,8 +85,32 @@ def test_galerie_im_browser(welt, sp, pfad):
     assert schnell and schnell["bildAlt"] and schnell["bildAlt"] in schnell["text"], json.dumps(schnell)
     taste = handy["taste"]
     assert taste and taste["bildAlt"] and taste["bildAlt"] in taste["text"], json.dumps(taste)
-    for n, b in enumerate(handy["schmal"], 1):     # 320 px: der Streifen wächst mit, das Bild endet immer darüber
+    pruefe_schmal(handy, sp)
+
+
+def galerie_messen(u, sp, pfad, abspielrate=1):
+    """Führt den Browsertest aus und gibt die Messwerte zurück; abspielrate unter 1 verlangsamt die Animationen (#753)."""
+    r = subprocess.run(["node", str(HIER / "info_galerie_711.mjs"), str(PLAYWRIGHT), f"{u.kurl}{pfad}?sprache={sp}",
+                        text("info.galerie.zaehler", sp), str(abspielrate)], capture_output=True, text=True, timeout=180)
+    assert r.returncode == 0, r.stderr[-2000:]
+    m = json.loads(r.stdout.strip().splitlines()[-1])
+    assert m["fehler"] == [], m["fehler"]
+    return m
+
+
+def pruefe_schmal(handy, sp):
+    """320 px: der Streifen wächst mit, das Bild endet bei jedem Bild darüber, auch nach dem Verkleinern des Fensters."""
+    for n, b in enumerate(handy["schmal"], 1):
         assert b["zahl"] == text("info.galerie.zaehler", sp, galerie=handy["galerie"], i=n, n=handy["anzahl"]), b
         assert b["bildUnten"] is not None and b["bildUnten"] <= b["oben"] + 1, b
     v = handy["verkleinert"]                       # bei offener Großansicht schmaler geworden
     assert v and v["bildUnten"] is not None and v["bildUnten"] <= v["oben"] + 1, v
+
+
+@pytest.mark.skipif(not PLAYWRIGHT.exists() or not shutil.which("node"), reason="Playwright fehlt")
+def test_galerie_im_browser_langsame_animation(welt):
+    """#753: Laufen die Animationen langsam (ein Drittel der Geschwindigkeit, wie in einer langsamen CI), misst der Test erst,
+    wenn die Großansicht steht; bei 320 px endet das Bild trotzdem bei jedem Bild über dem Streifen."""
+    sp = texte.ERSTE[0]
+    m = galerie_messen(welt(), sp, "/info/funktionen/reiseseite/", abspielrate=1 / 3)
+    pruefe_schmal(m["390"], sp)

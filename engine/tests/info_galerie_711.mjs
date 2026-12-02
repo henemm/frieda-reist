@@ -1,8 +1,10 @@
 // Browsertest der Galerie auf den Erklärseiten unter /info/ (#711), aufgerufen von test_funktionsseiten_711.py.
-// Aufruf: node info_galerie_711.mjs <playwright-modul> <seiten-url> <zaehler-vorlage>
+// Aufruf: node info_galerie_711.mjs <playwright-modul> <seiten-url> <zaehler-vorlage> [abspielrate]
+// abspielrate (Vorgabe 1): kleiner als 1 verlangsamt alle Animationen der Seite, so wie auf einem langsamen Rechner (#753).
 // Misst an 390 px (Handy) und 1280 px (Rechner) die Bildreihe, öffnet am Handy Bild 2, blättert weiter, schließt und prüft den
 // Fall #706 (Pfeil sofort beim Öffnen). Gibt ein JSON mit den Messwerten und allen Seitenfehlern aus.
-const [, , modul, url, zaehler] = process.argv;
+const [, , modul, url, zaehler, rateText] = process.argv;
+const abspielrate = Number(rateText || 1);
 const pw = await import(modul);
 const b = await pw.chromium.launch();
 const aus = {fehler: []};
@@ -22,6 +24,11 @@ async function streifen(p) {
 for (const breite of [390, 1280]) {
   const c = await b.newContext({viewport: {width: breite, height: 800}});
   const p = await c.newPage();
+  if (abspielrate < 1) {
+    const cdp = await c.newCDPSession(p);
+    await cdp.send("Animation.enable");
+    await cdp.send("Animation.setPlaybackRate", {playbackRate: abspielrate});
+  }
   p.on("pageerror", e => aus.fehler.push(String(e)));
   await p.goto(url);
   const m = await p.evaluate(() => {
