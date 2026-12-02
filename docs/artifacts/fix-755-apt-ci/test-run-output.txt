@@ -1,0 +1,22 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.1.1, pluggy-1.7.0 -- ~/Developer/frieda-reist/engine/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: .
+configfile: pytest.ini
+plugins: xdist-3.8.0
+collecting ... collected 12 items
+
+engine/tests/test_ci_workflow.py::test_playwright_schritt_hat_eigene_zeitgrenze PASSED [  8%]
+engine/tests/test_ci_workflow.py::test_playwright_install_wird_wiederholt PASSED [ 16%]
+engine/tests/test_ci_workflow.py::test_apt_hat_zeitgrenzen PASSED        [ 25%]
+engine/tests/test_ci_workflow.py::test_apt_wartet_auf_die_sperre PASSED  [ 33%]
+engine/tests/test_ci_workflow.py::test_browser_cache_schluessel_aus_package_lock PASSED [ 41%]
+engine/tests/test_ci_workflow.py::test_systempakete_kommen_aus_dem_cache PASSED [ 50%]
+engine/tests/test_ci_workflow.py::test_unveraendert_wichtiges PASSED     [ 58%]
+engine/tests/test_ci_workflow.py::test_python_pakete_wiederholt_apt PASSED [ 66%]
+engine/tests/test_ci_workflow.py::test_python_pakete_weicht_auf_cache_aus PASSED [ 75%]
+engine/tests/test_ci_workflow.py::test_playwright_nutzt_skript PASSED    [ 83%]
+engine/tests/test_ci_workflow.py::test_skript_vorhanden_und_ausfuehrbar PASSED [ 91%]
+engine/tests/test_ci_workflow.py::test_skript_verhalten_mit_attrappen PASSED [100%]
+
+============================== 12 passed in 0.70s ==============================
