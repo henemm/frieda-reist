@@ -1,0 +1,31 @@
+$ engine/.venv/bin/python -m pytest -q engine/tests/test_infoseite_galerie_711.py -k galerie_im_browser --durations=0
+.....                                                                    [100%]
+============================== slowest durations ===============================
+18.13s call     engine/tests/test_infoseite_galerie_711.py::test_galerie_im_browser_langsame_animation
+16.11s call     engine/tests/test_infoseite_galerie_711.py::test_galerie_im_browser[/info/funktionen/reiseseite/-en]
+16.08s call     engine/tests/test_infoseite_galerie_711.py::test_galerie_im_browser[/info/-en]
+16.08s call     engine/tests/test_infoseite_galerie_711.py::test_galerie_im_browser[/info/-de]
+16.03s call     engine/tests/test_infoseite_galerie_711.py::test_galerie_im_browser[/info/funktionen/reiseseite/-de]
+1.27s teardown engine/tests/test_infoseite_galerie_711.py::test_galerie_im_browser[/info/-de]
+1.25s teardown engine/tests/test_infoseite_galerie_711.py::test_galerie_im_browser[/info/funktionen/reiseseite/-de]
+1.19s teardown engine/tests/test_infoseite_galerie_711.py::test_galerie_im_browser[/info/funktionen/reiseseite/-en]
+1.16s teardown engine/tests/test_infoseite_galerie_711.py::test_galerie_im_browser_langsame_animation
+0.73s teardown engine/tests/test_infoseite_galerie_711.py::test_galerie_im_browser[/info/-en]
+
+(5 durations < 0.005s hidden.  Use -vv to show these durations.)
+5 passed, 2 deselected in 88.11s (0:01:28)
+$ engine/.venv/bin/python -m pytest -q engine/tests/test_infoseite_galerie_711.py  (Lauf 1 von 5)
+.......                                                                  [100%]
+7 passed in 89.13s (0:01:29)
+$ engine/.venv/bin/python -m pytest -q engine/tests/test_infoseite_galerie_711.py  (Lauf 2 von 5)
+.......                                                                  [100%]
+7 passed in 89.64s (0:01:29)
+$ engine/.venv/bin/python -m pytest -q engine/tests/test_infoseite_galerie_711.py  (Lauf 3 von 5)
+.......                                                                  [100%]
+7 passed in 90.04s (0:01:30)
+$ engine/.venv/bin/python -m pytest -q engine/tests/test_infoseite_galerie_711.py  (Lauf 4 von 5)
+.......                                                                  [100%]
+7 passed in 90.08s (0:01:30)
+$ engine/.venv/bin/python -m pytest -q engine/tests/test_infoseite_galerie_711.py  (Lauf 5 von 5)
+.......                                                                  [100%]
+7 passed in 89.10s (0:01:29)

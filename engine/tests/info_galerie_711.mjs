@@ -21,6 +21,27 @@ async function streifen(p) {
   });
 }
 
+// #753: wartet, bis das gezeigte große Bild (kein Platzhalter) im Sichtbereich steht, geladen ist und seine Unterkante sich
+// zwischen zwei Abfragen nicht mehr ändert (Öffnen-Animation und Einpassen fertig), höchstens 10 s; danach wird trotzdem
+// gemessen, dann scheitert die Zusicherung mit den Messwerten
+async function stehend(p) {
+  let vorher = null;
+  for (const ende = Date.now() + 10000; Date.now() < ende; await p.waitForTimeout(100)) {
+    const unten = await p.evaluate(() => {
+      const bild = [...document.querySelectorAll(".pswp__item img.pswp__img:not(.pswp__img--placeholder)")]
+        .find(i => i.getBoundingClientRect().left >= -2 && i.getBoundingClientRect().left < window.innerWidth - 10);
+      return bild && bild.complete && bild.naturalWidth > 0 ? bild.getBoundingClientRect().bottom : null;
+    }).catch(() => null);
+    if (unten !== null && unten === vorher) return;
+    vorher = unten;
+  }
+}
+
+// #753: nach Escape erst weiter, wenn die Großansicht ganz geschlossen ist, höchstens 10 s
+async function geschlossen(p) {
+  await p.waitForFunction(() => !document.querySelector(".pswp"), null, {timeout: 10000}).catch(() => {});
+}
+
 for (const breite of [390, 1280]) {
   const c = await b.newContext({viewport: {width: breite, height: 800}});
   const p = await c.newPage();
@@ -45,28 +66,35 @@ for (const breite of [390, 1280]) {
     await p.locator(".bilder.reihe figure a").nth(1).click();
     await p.waitForSelector(".pswp--open");
     await p.waitForTimeout(700);
+    await stehend(p);
     m.offen = await streifen(p);
     await p.keyboard.press("ArrowRight");
     await p.waitForTimeout(600);
+    await stehend(p);
     m.weiter = await streifen(p);
     await p.keyboard.press("Escape");
     await p.waitForTimeout(700);
+    await geschlossen(p);
     m.zu = await p.evaluate(() => !document.querySelector(".pswp"));
     // #706: Pfeil weiter sofort beim Öffnen; danach passt der Streifen zum gezeigten Bild
     await p.setViewportSize({width: 1280, height: 800});
     await p.locator(".bilder.reihe figure a").nth(0).click();
     await p.locator(".pswp__button--arrow--next").click({timeout: 2000}).catch(() => {});
     await p.waitForTimeout(1200);
+    await stehend(p);
     m.schnell = await streifen(p);
     await p.keyboard.press("Escape");
     await p.waitForTimeout(700);
+    await geschlossen(p);
     // Taste sofort beim Öffnen ebenso; danach gehören Zähler und Unterschrift zum gezeigten Bild
     await p.locator(".bilder.reihe figure a").nth(0).click();
     await p.keyboard.press("ArrowRight");
     await p.waitForTimeout(1200);
+    await stehend(p);
     m.taste = await streifen(p);
     await p.keyboard.press("Escape");
     await p.waitForTimeout(700);
+    await geschlossen(p);
     // Schmales Handy (320 px): auch eine lange Unterschrift liegt nie auf dem Bild, bei jedem Bild
     await p.setViewportSize({width: 320, height: 640});
     m.schmal = [];
@@ -74,17 +102,21 @@ for (const breite of [390, 1280]) {
       await p.locator(".bilder.reihe figure a").nth(i).evaluate(a => a.click());
       await p.waitForSelector(".pswp--open");
       await p.waitForTimeout(900);
+      await stehend(p);
       m.schmal.push(await streifen(p));
       await p.keyboard.press("Escape");
       await p.waitForTimeout(700);
+      await geschlossen(p);
     }
     // Fenster bei offener Großansicht schmaler: der Streifen wird höher, das Bild rückt mit
     await p.setViewportSize({width: 1280, height: 640});
     await p.locator(".bilder.reihe figure a").nth(m.anzahl - 1).click();
     await p.waitForSelector(".pswp--open");
     await p.waitForTimeout(900);
+    await stehend(p);                  // erst verkleinern, wenn die Großansicht ganz offen ist (vorher wirkt updateSize nicht)
     await p.setViewportSize({width: 320, height: 640});
     await p.waitForTimeout(900);
+    await stehend(p);
     m.verkleinert = await streifen(p);
     await p.keyboard.press("Escape");
   }
