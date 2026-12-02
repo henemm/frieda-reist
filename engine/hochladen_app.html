@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="{{sprache}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Oberfläche „Fotos im Chat hochladen“ (Versuch #583, docs/specs/konnektor/bilder-583-chat-hochladen.md).
+     Läuft im Claude-Client in einer Sandbox (MCP-Apps-Erweiterung, Spezifikation 2026-01-26). Keine fremden Ressourcen.
+     Platzhalter in doppelten geschweiften Klammern setzt der Konnektor aus dem Textkatalog ein (app_html). -->
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: .75rem 1rem; line-height: 1.45; overflow-wrap: anywhere; }
+  h1 { font-size: 1.15rem; margin: 0 0 .4rem; }
+  label.knopf { display: inline-block; padding: .6rem 1rem; border-radius: .5rem; background: #2f5d50; color: #fff; cursor: pointer; }
+  input[type=file] { position: absolute; left: -9999px; }
+  .klein { font-size: .9rem; color: #555; }
+  ul { padding-left: 1.2rem; }
+</style>
+</head>
+<body>
+<h1>{{hochladen.seitentitel}}</h1>
+<p id="ding"></p>
+<p id="meldung" hidden></p>
+<section id="auswahl" hidden>
+  <p class="klein">{{hochladen.erklaerung}}</p>
+  <p id="hinweis">{{seite.bild.hinweis_personen}}</p>
+  <p class="klein">{{seite.bild.hinweis_metadaten}}</p>
+  <p><label class="knopf" for="wahl">{{hochladen.auswaehlen}}</label>
+    <input id="wahl" type="file" accept="image/*" multiple></p>
+</section>
+<ul id="liste"></ul>
+<p class="klein" id="rest"></p>
+<script type="application/json" id="texte">{{json}}</script>
+<script>
+// Brücke zum Host: JSON-RPC 2.0 über postMessage, Namen und Version nach der Spezifikation der Erweiterung.
+const PROTOKOLL = "2026-01-26";
+const N = {
+  init: "ui/initialize",
+  initialisiert: "ui/notifications/initialized",
+  ergebnis: "ui/notifications/tool-result",
+  groesse: "ui/notifications/size-changed"
+};
+const T = JSON.parse(document.getElementById("texte").textContent);
+const $ = id => document.getElementById(id);
+const offen = new Map();
+let nr = 0, bereit = false, link = null, ablauf = 0, rest = 0, max = 0;
+
+function senden(m) {
+  window.parent.postMessage(Object.assign({jsonrpc: "2.0"}, m), "*");
+}
+function anfrage(method, params) {
+  return new Promise(fertig => {
+    nr += 1;
+    offen.set(nr, fertig);
+    senden({id: nr, method: method, params: params});
+  });
+}
+function groesse() {
+  if (!bereit) return;
+  const e = document.documentElement;
+  senden({method: N.groesse, params: {width: e.scrollWidth, height: e.scrollHeight} });
+}
+function melden(text) {
+  $("meldung").textContent = text;
+  $("meldung").hidden = false;
+  groesse();
+}
+function restZeigen() {
+  if (!link) return;
+  const m = Math.max(0, Math.ceil((ablauf - Date.now()) / 60000));
+  $("rest").textContent = T.rest.replace("{m}", m).replace("{k}", rest).replace("{max}", max);
+}
+
+window.addEventListener("message", e => {
+  if (e.source !== window.parent) return;   // nur das Elternfenster (der Host) spricht mit der Oberfläche
+  const m = e.data || {};
+  if (m.jsonrpc !== "2.0") return;
+  if (!m.method && offen.has(m.id)) {
+    offen.get(m.id)(m.result);
+    offen.delete(m.id);
+  } else if (m.method === N.ergebnis) {
+    ergebnis(m.params || {});
+  } else if (m.method && m.id !== undefined) {
+    senden({id: m.id, result: {} });
+  }
+});
+
+function ergebnis(params) {
+  const sc = params.structuredContent || {};
+  if (typeof sc.link !== "string" || !/^https?:\/\//.test(sc.link)) {
+    melden(T.kein_link);
+    return;
+  }
+  link = sc.link;
+  max = Number(sc.max) || 0;
+  rest = max;
+  ablauf = Date.now() + (Number(sc.minuten) || 0) * 60000;
+  $("ding").textContent = typeof sc.ding === "string" ? sc.ding : "";
+  $("meldung").hidden = true;
+  $("auswahl").hidden = false;
+  restZeigen();
+  groesse();
+}
+
+function abgelaufen() {
+  link = null;
+  $("auswahl").hidden = true;
+  $("rest").textContent = "";
+  melden(T.abgelaufen_titel + ". " + T.abgelaufen);
+}
+
+async function eins(f, z) {
+  if (!link) {
+    z.textContent = f.name + " · " + T.abgelaufen_titel;
+    return;
+  }
+  let r;
+  try {
+    r = await fetch(link, {method: "POST", body: f, headers: {"Content-Type": "application/octet-stream"} });
+  } catch (fehler) {
+    z.textContent = f.name + " · " + T.keine_verbindung;
+    return;
+  }
+  const a = await r.json().catch(() => ({}));
+  if (r.ok) {
+    rest = typeof a.rest === "number" ? a.rest : Math.max(0, rest - 1);
+    z.textContent = f.name + " · " + T.fertig;
+  } else if (r.status === 410) {
+    z.textContent = f.name + " · " + T.abgelaufen_titel;
+    abgelaufen();
+  } else {
+    z.textContent = f.name + " · " + (a.fehler || r.status);
+  }
+  restZeigen();
+  groesse();
+}
+
+let gewaehlt = false;
+$("wahl").addEventListener("change", async () => {
+  gewaehlt = true;
+  const warte = [...$("wahl").files].map(f => {
+    const z = document.createElement("li");
+    z.textContent = f.name + " · " + T.laeuft;
+    $("liste").append(z);
+    return [f, z];
+  });
+  $("wahl").value = "";
+  groesse();
+  const lauf = async () => {
+    while (warte.length) {
+      const [f, z] = warte.shift();
+      await eins(f, z);
+    }
+  };
+  await Promise.all([lauf(), lauf()]);   // höchstens zwei Fotos gleichzeitig
+});
+
+// Öffnet der Knopf keine Auswahl (das Fenster verliert nie den Fokus) und kommt keine Datei an: Meldung.
+$("wahl").addEventListener("click", () => {
+  let weg = false;
+  gewaehlt = false;
+  window.addEventListener("blur", () => { weg = true; }, {once: true});
+  setTimeout(() => {
+    if (!weg && !gewaehlt) melden(T.keine_auswahl);
+  }, 2000);
+});
+
+new ResizeObserver(groesse).observe(document.documentElement);
+setInterval(restZeigen, 30000);
+anfrage(N.init, {protocolVersion: PROTOKOLL, appInfo: {name: "frieda-hochladen", version: "1"}, appCapabilities: {} })
+  .then(() => {
+    bereit = true;
+    senden({method: N.initialisiert, params: {} });
+    groesse();
+  });
+</script>
+</body>
+</html>

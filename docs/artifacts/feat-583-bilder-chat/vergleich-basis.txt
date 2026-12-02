@@ -1,0 +1,13 @@
+Vergleich der Fehler der vollen Suite (macOS, -n auto) mit dem Stand vor der Umsetzung (Commit 575aa9b, RED), 2.12.2026
+
+Mit Änderung: 144 Fälle FAILED/ERROR in 12 Dateien (test_betrieb, test_kartendienst*, test_nginx*, test_units*,
+test_rueckbau_557, test_packliste, test_seite_ansehen, test_zeitleiste_bewegung).
+
+Basis, dieselben Dateien, gleicher Playwright-Pfad (PLAYWRIGHT_MODUL gesetzt):
+- 133 Fälle identisch rot (nginx/systemd-Skripte unter macOS, UnicodeDecodeError in test_betrieb).
+- test_seite_ansehen (7) und test_zeitleiste_bewegung (2): auf der Basis ebenso rot
+  ("browserType.launch: Executable doesn't exist ... chrome-headless-shell" bzw. Pixelvergleich) -> Umgebung.
+- test_packliste (2): nur im Parallellauf rot; seriell mit Änderung grün -> wackelig, kein Befund.
+
+Kein Fehler hängt an der Änderung. Maßgeblich bleibt die CI unter Linux (tests (leer), tests (instanz)).
+test_konnektor_app_583.py: 24 passed (Browsertest Chromium eingeschlossen).

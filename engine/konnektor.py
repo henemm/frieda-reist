@@ -3613,10 +3613,14 @@ def antwort_auf(zugang, nachricht):
     if "id" not in nachricht:
         return None
     nid, methode, p = nachricht["id"], nachricht["method"], nachricht.get("params") or {}
+    app = chat_app(zugang)   # Versuch #583: nur für Konten in FR_CHAT_HOCHLADEN_KONTEN, je Anfrage entschieden
+    _app_ergebnis.wert = None
 
     def ok(ergebnis):
-        return {"jsonrpc": "2.0", "id": nid, "result": ergebnis}
+        return {"jsonrpc": "2.0", "id": nid, "result": app_ergaenzen(methode, ergebnis) if app else ergebnis}
 
+    if app and methode in ("resources/list", "resources/read"):
+        return app_ressourcen(nid, methode, p, ok)
     if "konto_id" in zugang:
         return frieda_antwort(zugang, nid, methode, p, ok)
     if methode == "initialize":
@@ -3652,8 +3656,74 @@ def bild_hochladelink(reise, d, wer, zugang, args):
         return nein, True
     token = konten.hochladelink_anlegen(reise, zugang.get("person"), zugang.get("konto_id") or "", zu)
     ding = tk("inhalt.bild.ganze_reise") if zu == "reise" else rm.ding_name(d or {}, zu)
-    return tk("konnektor.bild_hochladelink.antwort", ding=ding, link=f"{basis()}/hochladen/{token}",
+    link = f"{basis()}/hochladen/{token}"
+    _app_ergebnis.wert = {"link": link, "minuten": konten.HOCHLADELINK_MINUTEN, "max": konten.HOCHLADELINK_FOTOS, "ding": ding}
+    return tk("konnektor.bild_hochladelink.antwort", ding=ding, link=link,
               minuten=konten.HOCHLADELINK_MINUTEN, max=konten.HOCHLADELINK_FOTOS), False
+
+
+# Versuch #583: Hochlade-Oberfläche im Chat (MCP-Apps-Erweiterung, Spezifikation 2026-01-26,
+# github.com/modelcontextprotocol/ext-apps, specification/2026-01-26/apps.mdx). Nur für Konten im Schalter.
+APP_URI = "ui://frieda/hochladen"
+APP_MIME = "text/html;profile=mcp-app"
+APP_ERWEITERUNG = "io.modelcontextprotocol/ui"
+APP_SKRIPTTEXTE = {"laeuft": "hochladen.laeuft", "fertig": "hochladen.fertig", "rest": "hochladen.rest",
+                   "abgelaufen_titel": "hochladen.abgelaufen_titel", "abgelaufen": "hochladen.abgelaufen",
+                   "kein_link": "hochladen.app.kein_link", "keine_verbindung": "hochladen.app.keine_verbindung",
+                   "keine_auswahl": "hochladen.app.keine_auswahl"}
+_app_ergebnis = threading.local()   # structuredContent des laufenden Aufrufs von bild_hochladelink
+
+
+def chat_app(zugang):
+    """Bekommt dieser Zugang die Oberfläche? Nur Konten in FR_CHAT_HOCHLADEN_KONTEN (nicht gesperrt); je Reise über das Konto
+    der Person."""
+    erlaubt = instanz.chat_hochladen_konten()
+    if not erlaubt:
+        return False
+    if "konto_id" in zugang:
+        k = konten.konto(zugang["konto_id"])
+        return bool(k) and not k["gesperrt"] and k["id"] in erlaubt
+    return konten.konto_von_person(zugang.get("reise"), zugang.get("person")) in erlaubt
+
+
+def app_html():
+    """HTML der Oberfläche: Platzhalter {{schlüssel}} mit Texten der Sprache der Anfrage, {{json}} mit den Texten des Skripts."""
+    import html as h
+    werte = {"minuten": konten.HOCHLADELINK_MINUTEN, "max": konten.HOCHLADELINK_FOTOS}
+    skripttexte = json.dumps({k: tk(s) for k, s in APP_SKRIPTTEXTE.items()}, ensure_ascii=False).replace("<", "\\u003c")
+
+    def ersetzen(m):
+        s = m.group(1)
+        return skripttexte if s == "json" else h.escape(texte.aufruf_sprache() if s == "sprache" else tk(s, **werte))
+    roh = (Path(__file__).resolve().parent / "hochladen_app.html").read_text(encoding="utf-8")
+    return re.sub(r"\{\{([a-z_.]+)\}\}", ersetzen, roh)
+
+
+def app_ressourcen(nid, methode, p, ok):
+    """resources/list und resources/read: genau eine Ressource, Netz nur zur eigenen Adresse (connectDomains)."""
+    if methode == "resources/list":
+        return ok({"resources": [{"uri": APP_URI, "name": tk("hochladen.app.ressource_name"),
+                                  "description": tk("hochladen.app.ressource_beschreibung"), "mimeType": APP_MIME}]})
+    uri = p.get("uri") if isinstance(p, dict) else None
+    if uri != APP_URI:
+        return {"jsonrpc": "2.0", "id": nid, "error": {"code": -32002, "message": f"unbekannt: {str(uri)[:80]}"}}
+    return ok({"contents": [{"uri": APP_URI, "mimeType": APP_MIME, "text": app_html(),
+                             "_meta": {"ui": {"csp": {"connectDomains": [basis()]}}}}]})
+
+
+def app_ergaenzen(methode, e):
+    """Ergebnis für Konten im Schalter: Erweiterung und Ressourcen in initialize, Verweis am Werkzeug bild_hochladelink,
+    structuredContent im Ergebnis des Werkzeugs (derselbe Link wie im Text)."""
+    if methode == "initialize":
+        return {**e, "capabilities": {**e["capabilities"], "resources": {},
+                                      "extensions": {APP_ERWEITERUNG: {"mimeTypes": [APP_MIME]}}}}
+    if methode == "tools/list":
+        namen = {a for a, i in schnittstelle.NAMEN.items() if i == "bild_hochladelink"} | {"bild_hochladelink"}
+        meta = {"ui": {"resourceUri": APP_URI}, "ui/resourceUri": APP_URI}
+        return {**e, "tools": [{**w, "_meta": meta} if w.get("name") in namen else w for w in e["tools"]]}
+    if methode == "tools/call" and getattr(_app_ergebnis, "wert", None) and not e.get("isError"):
+        return {**e, "structuredContent": _app_ergebnis.wert}
+    return e
 
 
 def werkzeuge_fuer(zugang):

@@ -1391,6 +1391,28 @@ class Dienst(BaseHTTPRequestHandler):
     def _ist_link(self):
         return self.path.split("?", 1)[0].startswith("/hochladen/")
 
+    def _link_mit_token(self):
+        """Genau /hochladen/<token>: der einzige Ort mit Köpfen für Anfragen zwischen Ursprüngen (Versuch #583, Oberfläche im
+        Chat in der Sandbox des Clients). Ohne Anmeldedaten: Das Geheimnis ist der Token im Pfad, nie ein Cookie."""
+        teile = self.path.split("?", 1)[0].strip("/").split("/")
+        return len(teile) == 2 and teile[0] == "hochladen" and bool(teile[1])
+
+    def end_headers(self):
+        if self.command in ("POST", "OPTIONS") and self._link_mit_token():
+            self.send_header("Access-Control-Allow-Origin", "*")
+        super().end_headers()
+
+    def do_OPTIONS(self):
+        """Vorabfrage des Browsers für POST /hochladen/<token>, ohne Schreibwirkung; alle anderen Orte wie bisher (501)."""
+        if not self._link_mit_token():
+            return self.send_error(501, "Unsupported method ('OPTIONS')")
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Methods", "POST")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Max-Age", "600")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
     def do_GET(self):
         if self._ist_link():   # Hochlade-Link aus dem Chat (#582)
             return self._link("GET")

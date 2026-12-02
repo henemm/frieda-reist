@@ -104,6 +104,12 @@ def konten_wert(name):
         return None
 
 
+def chat_hochladen_konten():
+    """Versuch #583: Konto-Kennungen aus FR_CHAT_HOCHLADEN_KONTEN (durch Komma getrennt), für die der Konnektor die
+    Hochlade-Oberfläche im Chat anbietet -> set; leer oder fehlend = aus."""
+    return {k.strip() for k in str(wert("FR_CHAT_HOCHLADEN_KONTEN", "")).split(",") if k.strip()}
+
+
 def seiten():
     for name in ("RM_SEITEN", "KN_SEITEN", "FR_SEITEN"):
         if os.environ.get(name):
