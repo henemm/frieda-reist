@@ -57,10 +57,26 @@ jobs:
         run: |
           mkdir -p ~/apt-pakete
           find ~/apt-pakete -name '*.deb' -exec sudo cp -n -t /var/cache/apt/archives/ {} +
+      # Weist der Ubuntu-Spiegel apt kurz ab, ein zweiter Versuch nach einer Pause; antwortet er gar nicht, kommen die
+      # Pakete bei Treffer aus dem Paket-Cache (#755, Ausweichen wie im Playwright-Schritt, #523).
       - name: Python-Pakete
         run: |
-          sudo apt-get update -q
-          sudo apt-get install -y -q libcairo2 nginx-core   # nginx: Prüfung der Vorlagen (test_betrieb.py)
+          ok=0
+          for versuch in 1 2; do
+            # update und install verkettet: Der Schritt läuft mit bash -e, ein nacktes gescheitertes update bräche ohne zweiten Versuch ab (#755)
+            sudo apt-get update -q && sudo apt-get install -y -q libcairo2 nginx-core && { ok=1; break; }   # nginx: Prüfung der Vorlagen (test_betrieb.py)
+            echo "::warning::apt-Installation, Versuch $versuch gescheitert"
+            sleep 20
+          done
+          if [ "$ok" != 1 ] && [ "${{ steps.apt-cache.outputs.cache-hit }}" = "true" ] && "$GITHUB_WORKSPACE/.github/ci/pakete-aus-cache.sh" \
+            && dpkg -s libcairo2 nginx-core >/dev/null 2>&1; then
+            ok=1
+            echo "::warning::Ubuntu-Spiegel antwortet nicht, libcairo2 und nginx-core aus dem Paket-Cache installiert (#755)"
+          fi
+          if [ "$ok" != 1 ]; then
+            echo "::error::apt-Installation zweimal gescheitert (Ubuntu-Spiegel antwortet nicht, kein Paket-Cache oder Installation daraus gescheitert), Abbruch"
+            exit 1
+          fi
           pip install -r engine/requirements.txt
       # Browser je Playwright-Version zwischenspeichern; die Systempakete kommen trotzdem aus apt (#356)
       - name: Browser-Cache
@@ -87,18 +103,10 @@ jobs:
           done
           # Hängt der Spiegel ganz (11.11.2026, #523: azure.archive und archive.ubuntu.com, apt wollte nur ein neueres
           # libsoup), die Systempakete aus dem Paket-Cache ohne Download installieren. Ein hängendes apt aus Versuch 2
-          # wird vorher beendet; es hängt beim Laden, noch vor dpkg.
-          if [ "$ok" != 1 ] && [ "${{ steps.browser-cache.outputs.cache-hit }}" = "true" ] && ls ~/apt-pakete/*.deb >/dev/null 2>&1; then
-            sudo pkill -x apt-get || true
-            sleep 3
-            fehlend=()   # nur Pakete, die noch nicht installiert sind; ein installiertes nie auf die Cache-Fassung zurückstufen
-            for d in ~/apt-pakete/*.deb; do
-              dpkg -s "$(dpkg-deb -f "$d" Package)" >/dev/null 2>&1 || fehlend+=("$d")
-            done
-            if [ "${#fehlend[@]}" = 0 ] || sudo apt-get install -y -q --no-download --no-install-recommends "${fehlend[@]}"; then
-              ok=1
-              echo "::warning::Ubuntu-Spiegel antwortet nicht, Systempakete aus dem Paket-Cache installiert (#523)"
-            fi
+          # wird vorher beendet; es hängt beim Laden, noch vor dpkg. Eine Quelle für das Ausweichen (#755).
+          if [ "$ok" != 1 ] && [ "${{ steps.browser-cache.outputs.cache-hit }}" = "true" ] && "$GITHUB_WORKSPACE/.github/ci/pakete-aus-cache.sh"; then
+            ok=1
+            echo "::warning::Ubuntu-Spiegel antwortet nicht, Systempakete aus dem Paket-Cache installiert (#523)"
           fi
           if [ "$ok" != 1 ]; then
             echo "::error::Playwright-Installation zweimal gescheitert (Ubuntu-Spiegel oder Playwright-CDN antwortet nicht), Abbruch"
