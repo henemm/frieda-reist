@@ -3,13 +3,16 @@ nicht nur im Meta-Tag, den Browser dafür ignorieren). Geprüft für jede Seiten
 (Konto, Anmeldung, Infoseiten, Dateien, Fehlerseiten). Eingebettet wird nirgends: kein <iframe> in Vorlage und Seiten."""
 import http.client
 import re
+import sys
 import threading
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
 
-from engine import konnektor, rueckmeldungen
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import konnektor  # noqa: E402
+import rueckmeldungen  # noqa: E402
 
 WURZEL = Path(__file__).resolve().parents[2]
 VORLAGEN = WURZEL / "betrieb" / "vorlagen"
