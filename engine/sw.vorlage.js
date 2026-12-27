@@ -24,6 +24,7 @@
  */
 const VERSION = "__VERSION__";
 const RELEASE = __RELEASE__;  // Release der Software dieses Stands ({nummer, kennung} oder {}), für „Neuer Stand bereit“
+const NEUERUNGEN = __NEUERUNGEN__;  // Neuerungen dieses Stands (#769); der wartende Worker nennt sie der laufenden Seite
 const DATEIEN = __DATEIEN__;
 const STAND = __STAND__;  // Datei -> Inhalts-Hash; gespeichert wird unter „Datei?v=Hash“
 const BILDER_JETZT = __BILDER__;  // alle Bilddateien der Reise in diesem Stand (medien/bilder/…), auch die erst beim Ansehen geladenen
@@ -88,7 +89,7 @@ async function bilderVergessen(speicher) {
 
 self.addEventListener("message", event => {
   if (event.data && event.data.typ === "version") event.ports[0] && event.ports[0].postMessage(VERSION);
-  if (event.data && event.data.typ === "stand") event.ports[0] && event.ports[0].postMessage({version: VERSION, release: RELEASE});
+  if (event.data && event.data.typ === "stand") event.ports[0] && event.ports[0].postMessage({version: VERSION, release: RELEASE, neuerungen: NEUERUNGEN});
   if (event.data && event.data.typ === "uebernehmen") self.skipWaiting();
 });
 

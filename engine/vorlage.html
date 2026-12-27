@@ -896,6 +896,16 @@ dialog.blatt::backdrop{background:rgba(0,0,0,.45)}
 .blatt p{margin:0 0 .6rem}
 .blatt .blatt-knoepfe{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 .blatt button{width:auto;margin:0}
+/* Organismus Was ist neu (#769): Liste mit Trennlinien; ist sie länger als der Bildschirm, rollt sie unter den Knöpfen durch */
+.pico .neues{list-style:none;margin:0;padding:0}
+.pico .neues li{list-style:none;margin:0;padding:10px 0;border-top:1px solid var(--line)}
+.pico .neues li:first-child{border-top:0;padding-top:0}
+.neues .wann{display:block;font-size:var(--t-etikett);color:var(--mut)}
+.neues b{display:block}
+.blatt:has(.neues) .blatt-inhalt{padding-bottom:0}
+.neues~.meldung:empty{display:none}
+.neues~.blatt-knoepfe{position:sticky;bottom:0;padding:12px 0 calc(16px + env(safe-area-inset-bottom));background:var(--card)}
+.neues~.blatt-knoepfe button{min-height:44px}
 .bild-hinzu{margin:0 0 12px;position:relative}
 .pico .bild-hinzu input.unsichtbar{width:1px;height:1px;padding:0;margin:0;border:0;left:0;top:0}   /* sonst macht Pico das Feld 100 % breit */
 .bild-hinzu .meldung:empty{display:none}
@@ -1072,7 +1082,10 @@ header .konto{position:absolute;top:calc(10px + env(safe-area-inset-top));right:
 .hinweis{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:22px;font-size:var(--t-klein);max-width:520px}
 .hinweis[hidden]{display:none}
 .hinweis button{font:inherit;font-weight:600;border:0;border-radius:var(--r-pille);padding:6px 12px;background:var(--acc);color:var(--bg);cursor:pointer}
+.hinweis button.leise{background:none;color:var(--acc);padding:6px 4px;text-decoration:underline;text-underline-offset:2px}
+#neu button{white-space:nowrap}
 #offline{color:var(--warn);padding-right:14px}
+#main:focus{outline:none}   /* nimmt nur den Fokus auf, wenn der Hinweis verschwindet (neuesFokus) */
 /* ---------- Molekül Startfehler-Meldung (startfehlerMeldung, #387) ----------
    Bricht das Skript beim Start ab, legt der Fänger vor dem Hauptskript sie als #startfehler in den Rahmen „Meldungen“
    (sonst oben in den body). Rückfallwerte, damit sie auch ohne Designwerte lesbar bleibt; logische Eigenschaften für rtl. */
@@ -1193,7 +1206,7 @@ nav a.warn .zahl{background:var(--warn)}
   <h1 class="t" id="titel"></h1><div class="u" id="untertitel"></div><div id="reiseStatus"></div>
 </header>
 <div class="meldungen">
-  <div id="neu" class="hinweis glas" role="status" hidden><span data-t="seite.rahmen.neue_version">Neue Version des Handbuchs bereit.</span> <button type="button" id="neuLaden" data-t="seite.rahmen.aktualisieren">Aktualisieren</button></div>
+  <div id="neu" class="hinweis glas" role="status" hidden><span></span> <button type="button" id="neuWas" class="leise" data-t="seite.neues.frage">Was ist neu?</button> <button type="button" id="neuLaden" data-t="seite.rahmen.aktualisieren">Aktualisieren</button> <button type="button" id="neuZu" data-t="seite.nav.schliessen">Schließen</button></div>
   <div id="fuerDich" class="hinweis glas" role="status" hidden></div>
   <div id="offline" class="hinweis glas" role="status" hidden data-t="seite.rahmen.offline">Ohne Netz: gespeicherter Stand. Rückmeldungen werden nachgereicht, Aufgaben erst wieder mit Netz änderbar.</div>
 </div>
@@ -1538,7 +1551,7 @@ function zid(id) {
    engine/tests/test_design.py prüft das (ADR-0002, vier Stellen). Was ein Name tut, steht an seiner Funktion.
    Atome: T, zahlText, symbol, chip, etikett (CSS), langtext, merkmalWert, zid, planMarke, webLink, kartenLinks, datumText, datumKurz, zeitText, zahlMarke, nummerChip, bildEl, miniEl, bildNennung, bildEntferntZeilen, leiste (CSS), leistenPunkt, leistenZeit, leistenMarke, leistenZusatz
    Moleküle: block, kennzahlLeiste, halteLeiste, zeitLeiste, herkunftJeWert, plKlapper, plAlleKnopf, merkmalListe, reiseText, reiterGruppe, ebeneKopf, kapitel, dingEtikett, listenZeile, terminZeile, zeilenKarte, frageZeile, rmEintrag, agEintrag, eintragGruppen, gruppenTitel, kartenLegende, umschalter, kontoKnopf, karteGrossKnopf, nameFeld, fehltZeile, optionChips, standLeiste, lageZeile, reiseEnde, mitreisende, buchungsStand, buchungChip, wahlZustand, belegeListe, einzelheiten, wegTabelle, herkunftZeile, quelleZeilen, heroZeile, ortLiegtIn, packSumme, packAufteilung, packSortKopf, packKategorienWahl, mitnehmenZeile, gegenstandZeile, entscheidung, startfehlerMeldung, statusWahl, galerieEl, kopfBild, bildHinzu, Rechtszeile (HTML im Fuß)
-   Organismen: nachtZeile, dingKarte, aufenthaltZeile, haltZeilen, streckeZeile, wahlZeile, buchungBlock, stornierteBuchungen, wahlEinstieg, wahlVergleich, optionBlock, optionEinzelheiten, wahlKarte, tagKarte, wegVerlauf, tagEbenen, tagOrteZeilen, ortEbenen, ortDarin, leseAbschnitt, nachtAbschnitt, tagZeile, uebersichtKarte, tagesKarte, ohneTag, entschieden, dingKurzKarte, zeigeDing, amElement, artUebersicht, zuEntscheiden, zuBuchen, abschnittKarte, steckbrief, wuKarte, packTabelle, packGruppe, grossAnsicht, blatt, hochladenBlatt, bildEntfernenFragen
+   Organismen: nachtZeile, dingKarte, aufenthaltZeile, haltZeilen, streckeZeile, wahlZeile, buchungBlock, stornierteBuchungen, wahlEinstieg, wahlVergleich, optionBlock, optionEinzelheiten, wahlKarte, tagKarte, wegVerlauf, tagEbenen, tagOrteZeilen, ortEbenen, ortDarin, leseAbschnitt, nachtAbschnitt, tagZeile, uebersichtKarte, tagesKarte, ohneTag, entschieden, dingKurzKarte, zeigeDing, amElement, artUebersicht, zuEntscheiden, zuBuchen, abschnittKarte, steckbrief, wuKarte, packTabelle, packGruppe, grossAnsicht, blatt, hochladenBlatt, bildEntfernenFragen, neuesBlatt
    Vorlagen: tagKachel, rmFormular, agFormular, ansichtTag, ansichtReise, ansichtZuTun, ansichtWissen, ansichtAbschnitt, ansichtOrt, ansichtFragen, ansichtAufgaben, ansichtWuensche, ansichtPackliste, ansichtPlanDetail, ansichtBausteine
    Klappen (#632, Product Owner 23.11.2026): beim Laden zu, offen nur der Kern (das gemerkte Tageskapitel, die Packliste, das
    Wunschformular mit angefangenem Entwurf); ein Sprung öffnet die umgebenden Klappen. Pfeil nach rechts heißt zu, nach unten
@@ -1634,6 +1647,22 @@ function blatt(titel, inhalt, knoepfe) {
   document.body.append(d);
   d.showModal();
   return {d, meldung};
+}
+// Organismus Was ist neu (#769): je Neuerung Datum (Jahr nur, wenn es nicht das laufende ist), Titel und ein Satz, neueste zuerst.
+// aktualisieren: was der Knopf „Aktualisieren“ tut; wartet keine neue Version, fehlt es, und das Blatt hat nur „Schließen“.
+function neuesBlatt(liste, aktualisieren) {
+  const wann = iso => new Intl.DateTimeFormat(LOCALE, {day: "numeric", month: "long", timeZone: "UTC",
+    ...(+iso.slice(0, 4) === new Date().getFullYear() ? {} : {year: "numeric"})}).format(new Date(iso + "T12:00:00Z"));
+  const zu = el("button", {type: "button", class: "secondary"}, T(aktualisieren ? "seite.neues.spaeter" : "seite.nav.schliessen"));
+  const los = aktualisieren ? el("button", {type: "button"}, T("seite.rahmen.aktualisieren")) : null;
+  const {d} = blatt(T("seite.neues.titel"), el("ul", {class: "neues", role: "list"}, liste.map(n => {
+    const t = n.texte[SPRACHE] || Object.values(n.texte)[0];   // eine Sprache, die der wartende Stand nicht mehr kennt
+    return el("li", {}, el("span", {class: "wann"}, wann(n.datum)), el("b", {}, t.titel), t.text);
+  })), [zu, los]);
+  d.classList.add("pico");
+  zu.addEventListener("click", () => d.close());
+  if (los) los.addEventListener("click", () => { d.close(); aktualisieren(); });
+  return d;
 }
 // Organismus Hochladen: nach der Wahl erst der Hinweis zu den Menschen auf den Fotos (ohne Haken), dann der Knopf; nach dem
 // Hochladen schließt das Blatt, die Bestätigung steht unter dem Knopf „+ Foto hinzufügen“ (fertig)
@@ -3229,6 +3258,7 @@ function spracheWaehlen(k) {
   titelTexte();
   sprachUmschalter();
   releaseFuss();
+  neuHinweis();
   statusZeichnen();
   fuerDich();
   pushFuss();
@@ -5102,6 +5132,9 @@ function ansichtBausteine(m) {
   teil("Organismus", "Blatt", "Dialog mit Titel, Text, Meldung und Knöpfen (Hochladen, Zusage beim Entfernen); wird beim Schließen entfernt.", bsBlatt);
   teil("Organismus", "Hochladen", "Nach der Fotoauswahl: erst der Hinweis zu den Menschen auf den Fotos (ohne Haken), dann „n Fotos hochladen“.", bsHoch);
   teil("Organismus", "Foto entfernen", "In der Großansicht eines eigenen Fotos nur für die hochladende Person und Organisator:innen; erst nach der Zusage.", bsWeg);
+  const bsNeues = el("button", {type: "button", class: "klein"}, "Blatt „Was ist neu“ öffnen");
+  bsNeues.addEventListener("click", () => neuesBlatt(D.neuerungen || [], () => {}));
+  teil("Organismus", "Was ist neu", "Neuerungen der Software (#769): je Neuerung Datum, Titel, ein Satz, neueste zuerst; aus dem Hinweis „Neue Version.“ und aus dem Fuß. Hier als Muster, „Aktualisieren“ schließt nur.", bsNeues);
   teil("Atom", "Zahlmarke", "Die Zahl der Einträge einer Gruppe oder eines Kapitels; im Gruppentitel (Molekül).",
     el("div", {class: "chips"}, zahlMarke(3)), gruppenTitel("Gruppe (Muster)", 2));
   teil("Atom", "Zustand Buchung", "Der Buchungsstand eines Dings als Chip (Molekül Buchungsstand: gebucht, nicht gebucht, angefragt; mit Buchung führt er zu ihr).",
@@ -6910,12 +6943,13 @@ function releaseStandZeile() {
 }
 function releaseFuss() {
   const f = $("#release"), r = RELEASE, rs = reiseStandTeile();
-  if (!r.kennung && !rs.length) { f.hidden = true; fussZeigen(); return; }
+  if (!r.kennung && !rs.length && !NEUERUNGEN.length) { f.hidden = true; fussZeigen(); return; }
   const kennung = r.github ? el("a", {href: `https://github.com/${r.github}/commit/${r.commit}`, target: "_blank", rel: "noopener",
     title: T("seite.rahmen.release.quelle")}, r.kennung) : r.kennung;
   f.replaceChildren(...rs, ...(rs.length && r.kennung ? [" · "] : []),
     ...(r.kennung ? [r.nummer ? T("seite.rahmen.release.nummer", {nummer: r.nummer}) : T("seite.rahmen.release.ohne_nummer"), " · ", kennung] : []),
     ...(r.github || SW_REG ? [" ", el("button", {type: "button", "data-release-pruefen": "1"}, T("seite.rahmen.release.pruefen"))] : []),
+    ...(NEUERUNGEN.length ? [" ", el("button", {type: "button", "data-neues": "1"}, T("seite.neues.frage"))] : []),
     el("span", {class: "fuss-stand", role: "status"}, ...releaseStandZeile()));
   f.hidden = false;
   fussZeigen();
@@ -7005,6 +7039,67 @@ async function releasePruefen() {
     else releaseZeige("seite.rahmen.release.abseits");
   } catch (e) { releaseZeige(navigator.onLine ? "seite.rahmen.release.fehler" : "seite.rahmen.release.offline"); }
 }
+/* ---------- Was ist neu (#769, engine/neuerungen.py): der Hinweis #neu und die Neuerungen der Software ----------
+   Die Neuerungen dieses Stands liegen in der Seite (D.neuerungen, neueste zuerst), die eines wartenden Stands nennt sein Worker.
+   GESEHEN ist die höchste Nummer, die dieses Gerät kennt, gemeinsam für alle Reisen. Beim ersten Mal gilt: Steuert der Worker
+   dieser Reise die Seite schon, kannte das Gerät sie vorher, und alles ist neu; sonst ist es der erste Besuch und nichts.
+   Bei gesperrtem Speicher gibt es zur laufenden Version keinen Hinweis, er käme sonst jedes Mal. */
+const NEUERUNGEN = D.neuerungen || [], NEUES_SPEICHER = "rh-neuerung";
+const neuesteNr = liste => liste.length ? liste[0].nr : 0;
+let GESEHEN = (() => {
+  try {
+    const nr = parseInt(localStorage.getItem(NEUES_SPEICHER), 10);
+    if (nr >= 0) return nr;
+    const w = navigator.serviceWorker && navigator.serviceWorker.controller;
+    const start = w && w.scriptURL === new URL("sw.js", location.href).href ? 0 : neuesteNr(NEUERUNGEN);
+    localStorage.setItem(NEUES_SPEICHER, start);
+    return start;
+  } catch (e) { return neuesteNr(NEUERUNGEN); }
+})();
+let NEU_WARTET = null;      // {w, neuerungen}: der wartende Worker und seine Liste (null, bis er antwortet)
+let NEU_ANGEBOTEN = [];     // Neuerungen hinter „Was ist neu?“ im Hinweis
+let NEU_LAEDT = false;      // „Aktualisieren“ ist getippt, der neue Stand lädt noch
+function neuesGesehen(liste) {
+  GESEHEN = Math.max(GESEHEN, neuesteNr(liste));
+  try { localStorage.setItem(NEUES_SPEICHER, Math.max(GESEHEN, parseInt(localStorage.getItem(NEUES_SPEICHER), 10) || 0)); } catch (e) {}
+}
+async function neuesFragen(w) {
+  const frage = NEU_WARTET = {w, neuerungen: null}, st = await swFrage(w, "stand");
+  frage.neuerungen = (st && st.neuerungen) || [];   // ein alter Worker nennt keine
+  neuHinweis();
+}
+// Die eine Stelle, die Text und Knöpfe des Hinweises bestimmt; wer etwas Neues erfährt, ruft sie auf. Vorrang: Neuerungen des
+// wartenden Stands, neuer Reise-Stand, wartender Stand ohne Neuerung, zuletzt Ungesehenes der laufenden Version.
+function neuHinweis() {
+  const w = swWartet();
+  if (w && (!NEU_WARTET || NEU_WARTET.w !== w)) neuesFragen(w);
+  if (w && !NEU_WARTET.neuerungen && !NEU_LAEDT) return;   // erst die Antwort (höchstens 3 s), sonst wechselt der Text vor den Augen
+  const holen = !!w || RS_NEU > 0, ab = Math.min(GESEHEN, neuesteNr(NEUERUNGEN));
+  NEU_ANGEBOTEN = w ? (NEU_WARTET.neuerungen || []).filter(n => n.nr > ab) : holen ? [] : NEUERUNGEN.filter(n => n.nr > GESEHEN);
+  const neues = NEU_ANGEBOTEN.length > 0 && !NEU_LAEDT, n = $("#neu");
+  const text = NEU_LAEDT ? T("seite.rahmen.release.laedt") : neues ? T("seite.neues.version")
+    : RS_NEU ? T("seite.rahmen.stand.neu", {nummer: RS_NEU}) : T("seite.rahmen.neue_version");
+  if (n.firstElementChild.textContent !== text) n.firstElementChild.textContent = text;   // Gleiches nicht noch einmal vorlesen
+  $("#neuWas").hidden = !neues;
+  $("#neuLaden").hidden = !holen;
+  $("#neuZu").hidden = holen;
+  n.hidden = !holen && !neues;
+}
+// Fokus zurück an den Auslöser (WebKit gibt ihn nach einem Tipp nicht selbst zurück); ist der Hinweis weg, an den Inhalt
+function neuesFokus(ausHinweis) {
+  const k = $(ausHinweis ? "#neuWas" : "#release [data-neues]"), da = k && k.getClientRects().length, m = $("#main");
+  if (!da) { m.tabIndex = -1; m.addEventListener("blur", () => m.removeAttribute("tabindex"), {once: true}); }
+  (da ? k : m).focus({preventScroll: true});
+}
+// Aus dem Hinweis: was er anbietet; aus dem Fuß: alle Neuerungen der laufenden Version
+function neuesOeffnen(ausHinweis) {
+  const liste = ausHinweis ? NEU_ANGEBOTEN : NEUERUNGEN;
+  neuesBlatt(liste, swWartet() ? standLaden : null).addEventListener("close", () => neuesFokus(ausHinweis));
+  neuesGesehen(liste);
+  neuHinweis();
+}
+$("#neuWas").addEventListener("click", () => neuesOeffnen(true));
+$("#neuZu").addEventListener("click", () => { neuesGesehen(NEU_ANGEBOTEN); neuHinweis(); neuesFokus(true); });
 /* ---------- Reise-Stand (Epic #223, engine/stand.py): Nummer, Zeit, Hinweis auf einen neuen Stand, Änderungsliste ----------
    Nummer und letzte Änderungen kommen mit der Seite (D.reise_stand, auch offline). Den veröffentlichten Stand fragt die Seite
    beim Server (api/stand geht nie über den Speicher des Service Workers): Ist er neuer als der eigene, steht oben „Neu:
@@ -7034,10 +7129,9 @@ function aenderungenZeigen(offen) {
 }
 function neuerStandHinweis() {
   const v = RS_SERVER && RS_SERVER.veroeffentlicht;
-  if (!RS || !v || !(v.nummer > RS.nummer) || !$("#neu").hidden && RS_NEU === v.nummer) return;
+  if (!RS || !v || !(v.nummer > RS.nummer)) return;
   RS_NEU = v.nummer;
-  $("#neu").firstElementChild.textContent = T("seite.rahmen.stand.neu", {nummer: v.nummer});
-  $("#neu").hidden = false;
+  neuHinweis();
 }
 let RS_ZULETZT = 0;
 async function reiseStandFragen(sofort) {
@@ -7054,8 +7148,10 @@ async function reiseStandFragen(sofort) {
 // „Aktualisieren“: einen wartenden Worker übernehmen; sonst erst beim Server nachsehen (der neue Stand ist vielleicht noch nicht
 // geladen), dann übernehmen oder ohne Worker neu laden
 async function standLaden() {
+  neuesGesehen(NEU_ANGEBOTEN);
   if (swWartet()) return uebernehmen();
-  $("#neu").firstElementChild.textContent = T("seite.rahmen.release.laedt");
+  NEU_LAEDT = true;
+  neuHinweis();
   const w = await swPruefen();
   if (w) return uebernehmen();
   location.reload();
@@ -7068,10 +7164,12 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-stand-liste]")) aenderungenZeigen($("#aenderungen").hidden);
   if (e.target.closest("[data-release-pruefen]")) releasePruefen();
   const k = e.target.closest("[data-release-knopf]");
-  if (k && k.dataset.releaseKnopf === "aktualisieren") uebernehmen();
+  if (k && k.dataset.releaseKnopf === "aktualisieren") { neuesGesehen(NEU_ANGEBOTEN); uebernehmen(); }
+  if (e.target.closest("[data-neues]")) neuesOeffnen(false);
   if (k && k.dataset.releaseKnopf === "anstossen") anstossen();
 });
 releaseFuss();
+neuHinweis();
 reiseStandFragen(true);
 
 /* ---------- Benachrichtigungen (Push, Issue #21): Heimat ist „Mein Konto“ (Entscheidung A vom 2.11.2026) ----------
@@ -7106,7 +7204,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     const zeigen = () => {
       if (!swWartet()) return;
       if (AUTO_NEU) return uebernehmen();
-      $("#neu").hidden = false;
+      neuHinweis();
       if (RELEASE_STAND) releaseBereit(reg.waiting);
     };
     zeigen();

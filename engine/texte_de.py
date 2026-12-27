@@ -4606,4 +4606,15 @@ TEXTE = {
     "konnektor.bild_hochladelink.ziel": "„{zu}“ ist keine gültige Kennung. Fotos gehören zu einer Kennung (O-…, E-…, U-…, A-…, T-…, W-…) oder zur ganzen Reise.",
     "konnektor.bild_hochladelink.ohne_basis": "Für diese Instanz ist keine Adresse eingerichtet (KN_BASIS); ein Link zum Hochladen geht deshalb nicht.",
     "inhalt.bild.ganze_reise": "die ganze Reise",
+    # „Was ist neu“ (#769): der Hinweis und das Blatt; darunter die Neuerungen aus neuerungen.py, je Nummer Titel und ein Satz
+    "seite.neues.version": "Neue Version.",
+    "seite.neues.titel": "Was ist neu",
+    "seite.neues.frage": "Was ist neu?",
+    "seite.neues.spaeter": "Später",
+    "neuerung.1.titel": "Eigene Fotos hinzufügen",
+    "neuerung.1.text": "Tippe bei einer Unterkunft, einer Strecke oder einem Ort auf „+ Foto hinzufügen“.",
+    "neuerung.2.titel": "Mehr Überblick",
+    "neuerung.2.text": "Einzelheiten starten zugeklappt. Tippe auf eine Überschrift, um sie zu öffnen.",
+    "neuerung.3.titel": "Fotos groß ansehen",
+    "neuerung.3.text": "Tippe auf ein Foto. Dann kannst du wischen und zoomen.",
 }

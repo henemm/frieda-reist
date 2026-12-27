@@ -46,6 +46,7 @@ import bilder as bildliste  # noqa: E402
 import gpx  # noqa: E402
 import stand as reisestand  # noqa: E402
 import karte as karte_auto  # noqa: E402
+import neuerungen  # noqa: E402
 import texte  # noqa: E402
 
 ZIEL_ID = re.compile(r"^[A-Za-z0-9][\w.\-]{0,79}$", re.ASCII)
@@ -1562,7 +1563,7 @@ class Bauer:
     def schreiben(self, daten):
         daten = warnungen_in_reisesprache(daten)
         # Reise-Stand (#223): Nummer und letzte Änderungen aus der Geschichte der Reise; nur beim Schreiben, nicht im Probebau
-        daten = {**daten, "reise_stand": reisestand.fuer_seite(self.reise_dir, daten)}
+        daten = {**daten, "reise_stand": reisestand.fuer_seite(self.reise_dir, daten), "neuerungen": neuerungen.fuer_seite()}
         vorlage = (Path(__file__).parent / "vorlage.html").read_text(encoding="utf-8")
         vorlage = vorlage.replace("<!--__SYMBOLE__-->", symbole(), 1)
         vorlage = vorlage.replace('data-release="__RELEASE__"', f'data-release="{release_attribut()}"', 1)
@@ -1652,6 +1653,7 @@ class Bauer:
                .replace("__STAND__", json.dumps(stand, ensure_ascii=False)) \
                .replace("__BILDER__", json.dumps(sorted(f for f in self.bilder.values() if f.startswith("medien/bilder/")), ensure_ascii=False)) \
                .replace("__UMZUG__", json.dumps(self.umzug)) \
+               .replace("__NEUERUNGEN__", json.dumps(neuerungen.fuer_seite(), ensure_ascii=False)) \
                .replace("__RELEASE__", json.dumps({k: r[k] for k in ("nummer", "kennung")} if (r := software_release())["kennung"] else {}))
         (ziel / "sw.js").write_text(sw, encoding="utf-8")
 

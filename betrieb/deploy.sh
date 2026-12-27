@@ -32,7 +32,7 @@ KN_MODULE="konnektor.py entwicklung.py schnittstelle.py reise.py routen.py packl
 # Reisespeicher; Stufe 2, #347) läuft mit dem Code aus <FR_DIENST>, deshalb steht hier jedes Modul, das schreiben.py auch in
 # Funktionen lädt (engine/tests/test_betrieb.py prüft es gegen die Importe), dazu unten Vorlage, vendor/ und reisevorlage/.
 # konten.py lädt beim Konto-Löschen rueckmeldungen.py (Rollen, Ablage; #381), das wiederum belege.py.
-SB_MODULE="schreiben.py kartendienst.py reisespeicher.py bauen.py routen.py packliste.py bilder.py gpx.py karte.py neu.py schnittstelle.py konten.py mailrahmen.py rueckmeldungen.py belege.py reise.py instanz.py kalender.py stand.py texte.py textform.py $SPRACHDATEIEN"
+SB_MODULE="schreiben.py kartendienst.py reisespeicher.py bauen.py neuerungen.py routen.py packliste.py bilder.py gpx.py karte.py neu.py schnittstelle.py konten.py mailrahmen.py rueckmeldungen.py belege.py reise.py instanz.py kalender.py stand.py texte.py textform.py $SPRACHDATEIEN"
 # Push-Dienst (engine/push.py dienst, Issue #21): läuft mit FR_PYTHON (pywebpush), lädt seinen Code aus <FR_DIENST>
 PS_MODULE="push.py rueckmeldungen.py belege.py reise.py konten.py mailrahmen.py instanz.py kalender.py routen.py stand.py reisespeicher.py texte.py textform.py $SPRACHDATEIEN"
 

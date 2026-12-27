@@ -20,6 +20,7 @@ Jede Zeile mit „ja“ oder „nein“ beantworten; bei 1 bis 7 heißt die fals
 | 10 | Dokumentiert in: | |
 | 11 | Oberfläche (ADR-0002, ADR-0003): neue Bausteine an vier Stellen (Kopfkommentar, Stile, Bausteinseite, `docs/design.md`), jedes Ding an genau einer Heimat vollständig; `test_design.py` grün? | |
 | 12 | Meldungstexte, Schnittstellen, Umgebungswerte oder Dateiformate einer Instanz geändert? Wenn ja: Tests der Instanzen mit diesem Branch grün? | |
+| 13 | Sichtbare Texte (`seite.`, `info.bereich.`) neu oder geändert? Dann eine Neuerung in `engine/neuerungen.py` (Titel und ein Satz in jeder Sprachdatei) oder in einer Commit-Nachricht die Zeile `Neuerung: keine, <Grund>`; `test_neuerungen.py` grün? | |
 
 ## Tests
 

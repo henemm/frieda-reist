@@ -4604,4 +4604,15 @@ TEXTE = {
     "konnektor.bild_hochladelink.ziel": "“{zu}” is not a valid ID. Photos belong to an ID (O-…, E-…, U-…, A-…, T-…, W-…) or to the whole trip.",
     "konnektor.bild_hochladelink.ohne_basis": "No address is set up for this instance (KN_BASIS), so an upload link is not possible.",
     "inhalt.bild.ganze_reise": "the whole trip",
+    # „Was ist neu“ (#769): der Hinweis und das Blatt; darunter die Neuerungen aus neuerungen.py, je Nummer Titel und ein Satz
+    "seite.neues.version": "New version.",
+    "seite.neues.titel": "What’s new",
+    "seite.neues.frage": "What’s new?",
+    "seite.neues.spaeter": "Later",
+    "neuerung.1.titel": "Add your own photos",
+    "neuerung.1.text": "Tap “+ Add photo” at an accommodation, a leg or a place.",
+    "neuerung.2.titel": "A clearer overview",
+    "neuerung.2.text": "Details start collapsed. Tap a heading to open it.",
+    "neuerung.3.titel": "View photos full size",
+    "neuerung.3.text": "Tap a photo. Then you can swipe and zoom.",
 }
