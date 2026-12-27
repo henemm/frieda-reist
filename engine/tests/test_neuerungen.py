@@ -369,6 +369,14 @@ def test_ac2_ein_weiterer_stand_bei_offenem_blatt_gilt_nicht_als_gelesen(lauf):
     assert e["danach"] == {"titel": "Was ist neu", "eintraege": _eintraege(4), "knoepfe": ["Schließen"]}
 
 
+def test_ac2_aktualisieren_im_blatt_aus_dem_fuss_merkt_nur_die_laufende_version(lauf):
+    e = lauf("aus_dem_fuss_bei_wartendem_stand")
+    assert e["blatt"] == {"titel": "Was ist neu", "eintraege": _eintraege(1), "knoepfe": ["Später", "Aktualisieren"]}
+    assert e["hinweis"] == STILL, "die wartenden Neuerungen hat das Blatt nicht gezeigt"
+    assert e["danach"] == {"titel": "Was ist neu", "eintraege": _eintraege(3, 2), "knoepfe": ["Schließen"]}
+    assert e["gelesen"] is None and e["neuGeladen"] is None
+
+
 def test_mit_der_tastatur_bedienbar_und_fokus_kehrt_zurueck(lauf):
     e = lauf("tastatur")
     assert e["blatt"] and e["fokusImBlatt"]

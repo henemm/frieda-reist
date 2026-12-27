@@ -97,7 +97,7 @@ def test_tagesseite_in_ebenen(tmp_path, browser):
         assert a["blaseOffen"] == {"zahl": "1", "gefuellt": True, "title": "3 Rückmeldungen, 1 offen"}, a["blaseOffen"]
         assert a["blaseErledigt"] == {"zahl": None, "gefuellt": True, "title": "2 Rückmeldungen, alle erledigt"}, a["blaseErledigt"]
         # Fuß: Release mit Link zum Quellcode; „Auf Neueres prüfen“ sagt „aktuell“ oder wie viele Stände neuer sind
-        assert a["fussVorher"] == {"text": "Frieda Release 255 · 54f460c Auf Neueres prüfen", "link": "https://github.com/ida/frieda/commit/54f460c" + "0" * 33,
+        assert a["fussVorher"] == {"text": "Frieda Release 255 · 54f460c Auf Neueres prüfen Was ist neu?", "link": "https://github.com/ida/frieda/commit/54f460c" + "0" * 33,
                                    "stand": "", "sichtbar": True}, a["fussVorher"]
         # Liegt der neuere Stand nur auf main, sagt der Fuß, dass er noch nicht auf dem Server ist; Organisator:innen stoßen an
         assert a["fussGleich"] == "Aktuell: Das ist der neueste Stand." and a["fussNeuer"] == (

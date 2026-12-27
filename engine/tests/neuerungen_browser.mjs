@@ -132,6 +132,23 @@ const ABLAEUFE = {
     if (e.hinweis) { await tippe(p, "#neu", "Was ist neu?"); e.danach = await blattLesen(p); }
     await ctx.close(); return e;
   },
+  async aus_dem_fuss_bei_wartendem_stand() {   // das Blatt aus dem Fuß zeigt die laufende Version, nicht was wartet
+    const ctx = await geraet(), p = await wartend(ctx, "eins", "drei"), e = {};
+    await tippe(p, "#release", "Was ist neu?");
+    e.blatt = await blattLesen(p);
+    await tippe(p, "dialog.blatt", "Aktualisieren");
+    await uebernommen(p, 3);
+    e.hinweis = await danach(p);
+    if (e.hinweis) {
+      await tippe(p, "#neu", "Was ist neu?");
+      e.danach = await blattLesen(p);
+      await tippe(p, "dialog.blatt", "Schließen");
+      e.gelesen = await danach(p);
+      await neuLaden(p);
+      e.neuGeladen = await danach(p);
+    }
+    await ctx.close(); return e;
+  },
   async tastatur() {
     const ctx = await geraet(), p = await wartend(ctx, "eins", "drei"), e = {};
     await p.focus('#neu button:text-is("Was ist neu?")');
