@@ -71,6 +71,7 @@ const knopf = (p, gruppe) => gruppe === "alle"
   const fenster = p.locator("dialog.blatt[open]");
   await fenster.waitFor({timeout: 5000});
   const box = await fenster.boundingBox();
+  if (process.env.RH_BILD) await p.screenshot({path: process.env.RH_BILD});   // nur zum Ansehen, kein Teil der Prüfung
   aus.fenster = {
     text: await fenster.innerText(),
     mitte: Math.abs((box.x + box.width / 2) - 195) < 20 && Math.abs((box.y + box.height / 2) - 400) < 80,

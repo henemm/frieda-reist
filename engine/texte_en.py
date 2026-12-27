@@ -1009,7 +1009,7 @@ TEXTE = {
     # Konto, Mails und Anmeldeseiten (M7)
     "konto.abmelden.text": "Some entries on this device are still waiting to be sent. If you sign out now, they are lost.",
     "konto.abmelden.titel": "Not sent yet",
-    "konto.abmelden.verwerfen": "Sign out and discard",
+    "konto.abmelden.verwerfen": "Sign out anyway",
     "konto.abmelden.zurueck": "Don't sign out yet",
     "konto.adresse.aendern": "Change address",
     "konto.adresse.code_an": "Code to {email}",

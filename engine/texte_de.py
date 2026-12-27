@@ -1010,7 +1010,7 @@ TEXTE = {
     # Konto, Mails und Anmeldeseiten (M7)
     "konto.abmelden.text": "Auf diesem Gerät warten noch Eingaben darauf, gesendet zu werden. Meldest du dich jetzt ab, gehen sie verloren.",
     "konto.abmelden.titel": "Noch nicht gesendet",
-    "konto.abmelden.verwerfen": "Abmelden und verwerfen",
+    "konto.abmelden.verwerfen": "Trotzdem abmelden",
     "konto.abmelden.zurueck": "Noch nicht abmelden",
     "konto.adresse.aendern": "Adresse ändern",
     "konto.adresse.code_an": "Code an {email}",

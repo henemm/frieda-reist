@@ -4,7 +4,7 @@ liegt noch Ungesendetes da, fragt ein Fenster in der Mitte vorher nach. Nur erfu
 Schnittstelle, die diese Tests festlegen (Mein Konto, engine/app/konto.js):
   Formulare „Abmelden“ und „Auf allen Geräten abmelden“ tragen data-geraet-leeren; das Skript leert vor dem Absenden
   localStorage (Schlüssel rh-…), Cache Storage und Worker, misst nach und sendet dann; nur bei Ungesendetem
-  (Schlüssel …-ausgang) kommt vorher ein Fenster (dialog.blatt) mit „Zurück“ und „Abmelden und verwerfen“.
+  (Schlüssel …-ausgang) kommt vorher ein Fenster (dialog.blatt) mit „Zurück“ und „Trotzdem abmelden“.
 """
 import json
 import os
@@ -55,6 +55,6 @@ def test_abmelden_leert_geraet_und_fragt_bei_ungesendetem(bw, tmp_path, browser)
     z = e["zurueck"]
     assert z["abmeldungen"] == 0 and z["url"] == "/konto", z
     assert z["zustand"]["rh"] and z["zustand"]["speicher"] == 2, z
-    # „Abmelden und verwerfen“: leer und abgemeldet
+    # „Trotzdem abmelden“: leer und abgemeldet
     assert e["verworfen"]["zustand"] == leer and e["verworfen"]["abmeldungen"] == 1, e["verworfen"]
     assert e["alleFenster"] is True
