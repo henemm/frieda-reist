@@ -457,3 +457,15 @@ def test_ac10_lesbar_und_im_rahmen(lauf):
             assert m["kontrast"] >= 4.5 and all(k["sichtbar"] for k in m["knoepfe"]), wo
             assert teil in ("hinweis", "still") or all(k["hoch"] >= 44 for k in m["knoepfe"]), wo
         assert e[fall]["lang"]["gescrollt"] == {"oben": True, "rollt": True, "letzterUeberKnoepfen": True, "letzterSichtbar": True}, fall
+
+
+def test_774_ungespeicherte_eingabe_haelt_hinweis_und_neuladen_zurueck(lauf):
+    """PWA-04: bei offener Eingabe weder Hinweis noch Neuladen; nach Verwerfen oder Leeren kommt beides wieder."""
+    e = lauf("ungespeichert")
+    assert e["hinweisBeiEingabe"] is None
+    assert e["marke"] == "alt", "die Seite hat bei offener Eingabe neu geladen"
+    assert e["text"] == "Ein angefangener Satz"
+    assert e["nachVerwerfen"] is None, "nach dem Verwerfen lädt die Seite den neuen Stand"
+    assert e["ohne"] == WARTEND
+    assert e["mit"] is None
+    assert e["geleert"] == WARTEND

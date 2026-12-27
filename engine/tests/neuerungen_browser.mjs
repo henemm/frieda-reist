@@ -353,6 +353,38 @@ const ABLAEUFE = {
     e.laufend = await danach(p);
     await ctx.close(); return e;
   },
+  // #774: Solange etwas ungespeichert ist, gibt es weder Hinweis noch Neuladen; beides kommt nach Verwerfen wieder
+  async ungespeichert() {
+    const e = {};
+    const ctx = await geraet(), p = await wartend(ctx, "eins", "drei"), t = {};
+    await p.evaluate(() => { window.__marke = "alt"; rmFormular("allgemein", null); });
+    await p.fill("#rmText", "Ein angefangener Satz");
+    await ruhe(1500);
+    e.hinweisBeiEingabe = await hinweis(p);
+    // der neue Worker übernimmt ohne Tippen (andere Seite, Nachricht): die Seite lädt nicht neu
+    await p.evaluate(() => SW_REG.waiting.postMessage({typ: "uebernehmen"}));
+    await ruhe(2500);
+    e.marke = await p.evaluate(() => window.__marke || null);
+    e.text = await p.inputValue("#rmText").catch(() => null);
+    e.spaeter = await p.evaluate(() => [NEU_SPAETER, NEU_GETIPPT, eingabeOffen()]);
+    // verwerfen: das Fenster schließt, danach kommt das Neuladen von selbst
+    await p.evaluate(() => document.querySelector("#rm").close());
+    await p.waitForFunction(() => window.__marke === undefined, null, {timeout: 8000}).catch(() => {});
+    e.nachVerwerfen = await p.evaluate(() => window.__marke || null);
+    await ctx.close();
+    // nur der Hinweis: ohne Eingabe da, mit Eingabe weg, ohne wieder da
+    const c2 = await geraet(), q = await wartend(c2, "eins", "drei");
+    t.ohne = await hinweis(q);
+    await q.evaluate(() => rmFormular("allgemein", null));
+    await q.fill("#rmText", "Noch ein Satz");
+    await q.evaluate(() => neuHinweis());
+    t.mit = await hinweis(q);
+    await q.evaluate(() => document.querySelector("#rm").close());   // verwerfen
+    await ruhe(1500);
+    t.geleert = await hinweis(q);
+    await c2.close();
+    return {...e, ...t};
+  },
   async masse() {
     const e = {};
     for (const breite of [390, 320]) for (const colorScheme of ["light", "dark"]) {

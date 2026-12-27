@@ -6995,7 +6995,7 @@ async function releaseBereit(w) {
 // Neuen Stand übernehmen: der wartende Worker übernimmt, controllerchange lädt neu. Feuert das nicht (bekannter Fall,
 // in dem ein Tippen sonst nichts tut), lädt die Seite nach 4 s trotzdem neu und zeigt dann wieder „bereit“.
 function uebernehmen() {
-  SW_GEWOLLT = true;
+  SW_GEWOLLT = NEU_GETIPPT = true;
   const w = swWartet();
   if (!w) return location.reload();
   w.postMessage({typ: "uebernehmen"});
@@ -7059,6 +7059,30 @@ let GESEHEN = (() => {
 let NEU_WARTET = null;      // {w, neuerungen}: der wartende Worker und seine Liste (null, bis er antwortet)
 let NEU_ANGEBOTEN = [];     // Neuerungen hinter „Was ist neu?“ im Hinweis
 let NEU_LAEDT = false;      // „Aktualisieren“ ist getippt, der neue Stand lädt noch
+let NEU_GETIPPT = false;    // jemand hat die Übernahme gewollt (Tippen); sonst wartet ein Wechsel, solange etwas offen ist (#774)
+let NEU_SPAETER = false;    // der Worker hat von selbst übernommen oder eine Nachricht wollte es; das Neuladen wartet auf die Eingabe
+// Angefangene Eingaben überleben das Update (PWA-04, Vorbild event-planer:paula/web/app.js#eingabeOffen): Solange ein Fenster
+// offen ist oder ein Feld etwas Ungespeichertes trägt, gibt es weder Hinweis noch Neuladen; beides kommt, sobald es zu ist.
+function eingabeOffen() {
+  if (document.querySelector("dialog[open]")) return true;
+  return [...document.querySelectorAll("textarea, input, select")].some(f => {
+    if (f.id === "suche" || f.disabled || f.readOnly || f.closest("dialog:not([open])")) return false;
+    if (["hidden", "file", "checkbox", "radio", "button", "submit", "search"].includes(f.type)) return false;
+    return f.tagName === "SELECT" ? [...f.options].some(o => o.selected !== o.defaultSelected) : f.value !== f.defaultValue;
+  });
+}
+// Ist nichts mehr offen: das Zurückgehaltene nachholen (Neuladen eines von selbst übernommenen Stands, Hinweis, Übernahme aus einer Nachricht)
+function neuNachholen() {
+  if (eingabeOffen()) return neuHinweis();   // blendet einen schon gezeigten Hinweis aus
+  if (NEU_SPAETER) { NEU_SPAETER = false; return neuLadenJetzt(); }
+  if (AUTO_NEU_WARTET && swWartet()) { AUTO_NEU_WARTET = false; return uebernehmen(); }
+  neuHinweis();
+}
+let NEU_GELADEN = false, AUTO_NEU_WARTET = false;
+function neuLadenJetzt() { if (NEU_GELADEN) return; NEU_GELADEN = true; location.reload(); }
+["input", "change"].forEach(a => document.addEventListener(a, () => neuNachholen(), true));
+document.addEventListener("close", () => neuNachholen(), true);
+setInterval(() => { if (NEU_SPAETER || AUTO_NEU_WARTET || swWartet() || RS_NEU > 0) neuNachholen(); }, 1000);
 function neuesGesehen(liste) {
   GESEHEN = Math.max(GESEHEN, neuesteNr(liste));
   try { localStorage.setItem(NEUES_SPEICHER, Math.max(GESEHEN, parseInt(localStorage.getItem(NEUES_SPEICHER), 10) || 0)); } catch (e) {}
@@ -7083,7 +7107,7 @@ function neuHinweis() {
   $("#neuWas").hidden = !neues;
   $("#neuLaden").hidden = !holen;
   $("#neuZu").hidden = holen;
-  n.hidden = !holen && !neues;
+  n.hidden = (!holen && !neues) || (!NEU_LAEDT && eingabeOffen());   // #774: nie über einer offenen Eingabe
 }
 // Fokus zurück an den Auslöser (WebKit gibt ihn nach einem Tipp nicht selbst zurück); ist der Hinweis weg, an den Inhalt
 function neuesFokus(ausHinweis) {
@@ -7192,10 +7216,11 @@ const AUTO_NEU = /[?&]aktualisieren=/.test(location.search);
 if (AUTO_NEU) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {} }
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   // Neu laden nur bei einem Wechsel der Version, nicht beim ersten Besuch (da übernimmt der Worker nur die Kontrolle)
-  let neuGeladen = false;
   SW_GEWOLLT = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (neuGeladen || !SW_GEWOLLT) return; neuGeladen = true; location.reload();
+    if (NEU_GELADEN || !SW_GEWOLLT) return;
+    if (!NEU_GETIPPT && eingabeOffen()) { NEU_SPAETER = true; return; }   // #774: nicht unter einer angefangenen Eingabe weg
+    neuLadenJetzt();
   });
   // Offline-Karte und Bilder sollen nicht verdrängt werden, wenn das Telefon Platz braucht
   if ((R && R.karte && R.karte.grundkarte || WK) && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
@@ -7204,7 +7229,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     releaseFuss();
     const zeigen = () => {
       if (!swWartet()) return;
-      if (AUTO_NEU) return uebernehmen();
+      if (AUTO_NEU) { if (eingabeOffen()) { AUTO_NEU_WARTET = true; return; } return uebernehmen(); }
       neuHinweis();
       if (RELEASE_STAND) releaseBereit(reg.waiting);
     };
