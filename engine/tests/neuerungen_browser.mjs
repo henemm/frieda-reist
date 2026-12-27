@@ -118,6 +118,20 @@ const ABLAEUFE = {
     }
     return e;
   },
+  async noch_ein_stand_bei_offenem_blatt() {   // gelesen ist nur, was das Blatt zeigt, nicht was inzwischen dazukam
+    const ctx = await geraet(), p = await wartend(ctx, "eins", "drei"), e = {};
+    await tippe(p, "#neu", "Was ist neu?");
+    e.blatt = (await blattLesen(p)).eintraege.map(x => x[1]);
+    await setze("reise-a", "vier");
+    await nachsehen(p);
+    await p.waitForFunction(() => NEU_ANGEBOTEN.length && NEU_ANGEBOTEN[0].nr === 4, null, FRIST);
+    e.blattUnveraendert = (await blattLesen(p)).eintraege.map(x => x[1]);
+    await tippe(p, "dialog.blatt", "Aktualisieren");
+    await uebernommen(p, 4);
+    e.hinweis = await danach(p);
+    if (e.hinweis) { await tippe(p, "#neu", "Was ist neu?"); e.danach = await blattLesen(p); }
+    await ctx.close(); return e;
+  },
   async tastatur() {
     const ctx = await geraet(), p = await wartend(ctx, "eins", "drei"), e = {};
     await p.focus('#neu button:text-is("Was ist neu?")');

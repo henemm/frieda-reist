@@ -3877,7 +3877,7 @@ TEXTE = {
     "info.bereich.reiseseite.wie.6.titel": "Offline and as an app",
     "info.bereich.reiseseite.wie.6.text": "When first opened, the page stores everything it needs on the device, including the map. Offline it shows “Offline: saved version” at the top; it sends feedback and wishes as soon as there is a connection again. With “Share” and “Add to Home Screen” the trip sits next to your apps with its own icon.",
     "info.bereich.reiseseite.wie.7.titel": "New version",
-    "info.bereich.reiseseite.wie.7.text": "When there is a newer version of the trip, “New: update” appears at the top. Only your tap takes it over, so nothing moves while you are reading.",
+    "info.bereich.reiseseite.wie.7.text": "When there is a newer version of the trip, “New: update” appears at the top. Only your tap takes it over, so nothing moves while you are reading. “What’s new?” shows what has been added to Frieda; the whole list is at the bottom of the page.",
     "info.bereich.reiseseite.gespraech.einleitung": "Claude can look at the trip page itself before telling you where something is or what it looks like.",
     "info.bereich.reiseseite.gespraech.person": "Ida",
     "info.bereich.reiseseite.gespraech.1": "Where on the page do I find the booking for Pension Burgblick?",

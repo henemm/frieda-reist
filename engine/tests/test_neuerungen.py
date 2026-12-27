@@ -362,6 +362,13 @@ def test_ac2_spaeter_laesst_alles_stehen_und_aktualisieren_zeigt_nichts_zweimal(
     assert ohne_lesen["hinweis"] == ohne_lesen["fuss"] == {"danach": None, "wieder": None}
 
 
+def test_ac2_ein_weiterer_stand_bei_offenem_blatt_gilt_nicht_als_gelesen(lauf):
+    e = lauf("noch_ein_stand_bei_offenem_blatt")
+    assert e["blatt"] == e["blattUnveraendert"] == ["Fotos groß ansehen", "Mehr Überblick"]
+    assert e["hinweis"] == STILL
+    assert e["danach"] == {"titel": "Was ist neu", "eintraege": _eintraege(4), "knoepfe": ["Schließen"]}
+
+
 def test_mit_der_tastatur_bedienbar_und_fokus_kehrt_zurueck(lauf):
     e = lauf("tastatur")
     assert e["blatt"] and e["fokusImBlatt"]

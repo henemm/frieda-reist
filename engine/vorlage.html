@@ -7094,7 +7094,7 @@ function neuesFokus(ausHinweis) {
 // Aus dem Hinweis: was er anbietet; aus dem Fuß: alle Neuerungen der laufenden Version
 function neuesOeffnen(ausHinweis) {
   const liste = ausHinweis ? NEU_ANGEBOTEN : NEUERUNGEN;
-  neuesBlatt(liste, swWartet() ? standLaden : null).addEventListener("close", () => neuesFokus(ausHinweis));
+  neuesBlatt(liste, swWartet() ? () => standLaden(liste) : null).addEventListener("close", () => neuesFokus(ausHinweis));
   neuesGesehen(liste);
   neuHinweis();
 }
@@ -7147,8 +7147,9 @@ async function reiseStandFragen(sofort) {
 }
 // „Aktualisieren“: einen wartenden Worker übernehmen; sonst erst beim Server nachsehen (der neue Stand ist vielleicht noch nicht
 // geladen), dann übernehmen oder ohne Worker neu laden
-async function standLaden() {
-  neuesGesehen(NEU_ANGEBOTEN);
+// gezeigt: die Neuerungen, bei denen getippt wurde; nur sie gelten als gesehen (ein weiterer Stand kann inzwischen dazugekommen sein)
+async function standLaden(gezeigt) {
+  neuesGesehen(gezeigt);
   if (swWartet()) return uebernehmen();
   NEU_LAEDT = true;
   neuHinweis();
@@ -7156,7 +7157,7 @@ async function standLaden() {
   if (w) return uebernehmen();
   location.reload();
 }
-$("#neuLaden").addEventListener("click", standLaden);
+$("#neuLaden").addEventListener("click", () => standLaden(NEU_ANGEBOTEN));
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reiseStandFragen(); });
 window.addEventListener("pageshow", () => reiseStandFragen());
 setInterval(() => { if (document.visibilityState === "visible") reiseStandFragen(); }, 5 * 60e3);

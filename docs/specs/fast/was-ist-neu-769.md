@@ -69,3 +69,15 @@ dem Wunsch und ADR-0006. Kein ADR kippt mit dem gewählten Weg.
 - Alle AC belegt, alle Tests grün, Ablauf an beiden Beispielreisen durchgespielt.
 - Baustein an den vier Stellen aus ADR-0002 eingetragen, Pflicht zum Eintrag in `CLAUDE.md` und PR-Vorlage.
 - Ausgeliefert, auf der Instanz geprüft, Issue geschlossen.
+
+## Klarstellungen
+Nach der unabhängigen Prüfung am 27.12.2026, Runde 2 (F001 bis F004):
+- **Gesehen ist nur, was gezeigt wurde (F001):** „Aktualisieren“ im Blatt merkt die Liste, die das Blatt zeigt, nicht eine
+  inzwischen nachgekommene. Behoben, mit Test.
+- **Erstes Ausrollen (F002):** Öffnet ein Gerät ohne gespeicherte Nummer zuerst eine Reise, die es noch nicht kennt, gilt das als
+  erster Besuch (AC-7), auch wenn es eine andere Reise schon kannte. Der Hinweis entfällt dann dieses eine Mal; die Liste steht im Fuß.
+- **Pflicht zum Eintrag (F003):** Maßgeblich ist der deutsche Katalog. Jeder neue Schlüssel steht in allen Sprachen
+  (`test_texte.py`), eine reine Korrektur der Übersetzung ist keine Neuerung.
+- **Zweite Reise mit wartender Version (F004):** Der Hinweis nennt, was das Aktualisieren dieser Seite bringt, auch wenn man es in
+  einer anderen Reise schon gelesen hat (AC-1). „Einmal je Gerät“ gilt für den Wechsel ohne Nachfrage (AC-6).
+- **Hilfeseite:** Der Product Owner hat am 27.12.2026 den Satz zu „Was ist neu?“ unter „Neuer Stand“ und die Regel in `CLAUDE.md` freigegeben.
