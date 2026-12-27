@@ -3781,6 +3781,9 @@ class Dienst(BaseHTTPRequestHandler):
         # Kennung jeder Antwort: nginx ersetzt den Server-Kopf, daran erkennt deploy.sh von außen, dass ein Weg wirklich
         # beim Konnektor ankommt und nicht bei einer 404-Seite von nginx (Kalender-Abo, 1.11.2026)
         self.send_header("X-Frieda", "konnektor")
+        # Schutz vor Einbettung auf jeder Antwort (#779); weitere Richtlinien der Seite gelten zusätzlich
+        self.send_header("Content-Security-Policy", "frame-ancestors 'none'")
+        self.send_header("X-Frame-Options", "DENY")
         super().end_headers()
 
     def _senden(self, code, obj=None, extra=None):

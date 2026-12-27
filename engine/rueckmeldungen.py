@@ -1400,6 +1400,9 @@ class Dienst(BaseHTTPRequestHandler):
     def end_headers(self):
         if self.command in ("POST", "OPTIONS") and self._link_mit_token():
             self.send_header("Access-Control-Allow-Origin", "*")
+        # Schutz vor Einbettung auf jeder Antwort (#779); weitere Richtlinien der Seite gelten zusätzlich
+        self.send_header("Content-Security-Policy", "frame-ancestors 'none'")
+        self.send_header("X-Frame-Options", "DENY")
         super().end_headers()
 
     def do_OPTIONS(self):
