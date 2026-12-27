@@ -1,0 +1,623 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: .
+configfile: pytest.ini
+plugins: xdist-3.8.0
+collected 38 items
+
+engine/tests/test_neuerungen.py FFFFF.......FFEEEEEEEEEEEEEEEEEEEEEEEE   [100%]
+
+==================================== ERRORS ====================================
+_ ERROR at setup of test_ac1_hinweis_und_blatt_nennen_die_wartenden_neuerungen[chromium] _
+engine/tests/test_neuerungen.py:309: in ursprung
+    s = _server(_fassungen_bauen(tmp_path_factory.mktemp("neuerungen"), mp))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:215: in _fassungen_bauen
+    mod = neuerungen()
+          ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+_ ERROR at setup of test_ac2_spaeter_laesst_alles_stehen_und_aktualisieren_zeigt_nichts_zweimal[chromium] _
+engine/tests/test_neuerungen.py:309: in ursprung
+    s = _server(_fassungen_bauen(tmp_path_factory.mktemp("neuerungen"), mp))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:215: in _fassungen_bauen
+    mod = neuerungen()
+          ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+_ ERROR at setup of test_mit_der_tastatur_bedienbar_und_fokus_kehrt_zurueck[chromium] _
+engine/tests/test_neuerungen.py:309: in ursprung
+    s = _server(_fassungen_bauen(tmp_path_factory.mktemp("neuerungen"), mp))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:215: in _fassungen_bauen
+    mod = neuerungen()
+          ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+_ ERROR at setup of test_ac3_ohne_neuerung_bleibt_der_bisherige_hinweis[chromium] _
+engine/tests/test_neuerungen.py:309: in ursprung
+    s = _server(_fassungen_bauen(tmp_path_factory.mktemp("neuerungen"), mp))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:215: in _fassungen_bauen
+    mod = neuerungen()
+          ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+_ ERROR at setup of test_ac4_neuerungen_gehen_vor_reise_stand_in_jeder_reihenfolge[chromium] _
+engine/tests/test_neuerungen.py:309: in ursprung
+    s = _server(_fassungen_bauen(tmp_path_factory.mktemp("neuerungen"), mp))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:215: in _fassungen_bauen
+    mod = neuerungen()
+          ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+_ ERROR at setup of test_ac5_fuss_oeffnet_alle_neuerungen_auch_ohne_netz[chromium] _
+engine/tests/test_neuerungen.py:309: in ursprung
+    s = _server(_fassungen_bauen(tmp_path_factory.mktemp("neuerungen"), mp))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:215: in _fassungen_bauen
+    mod = neuerungen()
+          ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+_ ERROR at setup of test_ac6_wechsel_ohne_nachfrage_meldet_sich_einmal_je_geraet[chromium] _
+engine/tests/test_neuerungen.py:309: in ursprung
+    s = _server(_fassungen_bauen(tmp_path_factory.mktemp("neuerungen"), mp))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:215: in _fassungen_bauen
+    mod = neuerungen()
+          ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+_ ERROR at setup of test_ac6_erstes_ausrollen_auf_ein_bekanntes_geraet[chromium] _
+engine/tests/test_neuerungen.py:309: in ursprung
+    s = _server(_fassungen_bauen(tmp_path_factory.mktemp("neuerungen"), mp))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:215: in _fassungen_bauen
+    mod = neuerungen()
+          ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+_______ ERROR at setup of test_ac7_erster_besuch_ohne_hinweis[chromium] ________
+engine/tests/test_neuerungen.py:309: in ursprung
+    s = _server(_fassungen_bauen(tmp_path_factory.mktemp("neuerungen"), mp))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:215: in _fassungen_bauen
+    mod = neuerungen()
+          ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+________________ ERROR at setup of test_ac8_englisch[chromium] _________________
+engine/tests/test_neuerungen.py:309: in ursprung
+    s = _server(_fassungen_bauen(tmp_path_factory.mktemp("neuerungen"), mp))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:215: in _fassungen_bauen
+    mod = neuerungen()
+          ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+______ ERROR at setup of test_gesperrter_speicher_bricht_nichts[chromium] ______
+engine/tests/test_neuerungen.py:309: in ursprung
+    s = _server(_fassungen_bauen(tmp_path_factory.mktemp("neuerungen"), mp))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:215: in _fassungen_bauen
+    mod = neuerungen()
+          ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+__________ ERROR at setup of test_ac10_lesbar_und_im_rahmen[chromium] __________
+engine/tests/test_neuerungen.py:309: in ursprung
+    s = _server(_fassungen_bauen(tmp_path_factory.mktemp("neuerungen"), mp))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:215: in _fassungen_bauen
+    mod = neuerungen()
+          ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+_ ERROR at setup of test_ac1_hinweis_und_blatt_nennen_die_wartenden_neuerungen[webkit] _
+engine/tests/test_neuerungen.py:309: in ursprung
+    s = _server(_fassungen_bauen(tmp_path_factory.mktemp("neuerungen"), mp))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:215: in _fassungen_bauen
+    mod = neuerungen()
+          ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+_ ERROR at setup of test_ac2_spaeter_laesst_alles_stehen_und_aktualisieren_zeigt_nichts_zweimal[webkit] _
+engine/tests/test_neuerungen.py:309: in ursprung
+    s = _server(_fassungen_bauen(tmp_path_factory.mktemp("neuerungen"), mp))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:215: in _fassungen_bauen
+    mod = neuerungen()
+          ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+_ ERROR at setup of test_mit_der_tastatur_bedienbar_und_fokus_kehrt_zurueck[webkit] _
+engine/tests/test_neuerungen.py:309: in ursprung
+    s = _server(_fassungen_bauen(tmp_path_factory.mktemp("neuerungen"), mp))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:215: in _fassungen_bauen
+    mod = neuerungen()
+          ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+_ ERROR at setup of test_ac3_ohne_neuerung_bleibt_der_bisherige_hinweis[webkit] _
+engine/tests/test_neuerungen.py:309: in ursprung
+    s = _server(_fassungen_bauen(tmp_path_factory.mktemp("neuerungen"), mp))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:215: in _fassungen_bauen
+    mod = neuerungen()
+          ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+_ ERROR at setup of test_ac4_neuerungen_gehen_vor_reise_stand_in_jeder_reihenfolge[webkit] _
+engine/tests/test_neuerungen.py:309: in ursprung
+    s = _server(_fassungen_bauen(tmp_path_factory.mktemp("neuerungen"), mp))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:215: in _fassungen_bauen
+    mod = neuerungen()
+          ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+_ ERROR at setup of test_ac5_fuss_oeffnet_alle_neuerungen_auch_ohne_netz[webkit] _
+engine/tests/test_neuerungen.py:309: in ursprung
+    s = _server(_fassungen_bauen(tmp_path_factory.mktemp("neuerungen"), mp))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:215: in _fassungen_bauen
+    mod = neuerungen()
+          ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+_ ERROR at setup of test_ac6_wechsel_ohne_nachfrage_meldet_sich_einmal_je_geraet[webkit] _
+engine/tests/test_neuerungen.py:309: in ursprung
+    s = _server(_fassungen_bauen(tmp_path_factory.mktemp("neuerungen"), mp))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:215: in _fassungen_bauen
+    mod = neuerungen()
+          ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+_ ERROR at setup of test_ac6_erstes_ausrollen_auf_ein_bekanntes_geraet[webkit] _
+engine/tests/test_neuerungen.py:309: in ursprung
+    s = _server(_fassungen_bauen(tmp_path_factory.mktemp("neuerungen"), mp))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:215: in _fassungen_bauen
+    mod = neuerungen()
+          ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+________ ERROR at setup of test_ac7_erster_besuch_ohne_hinweis[webkit] _________
+engine/tests/test_neuerungen.py:309: in ursprung
+    s = _server(_fassungen_bauen(tmp_path_factory.mktemp("neuerungen"), mp))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:215: in _fassungen_bauen
+    mod = neuerungen()
+          ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+_________________ ERROR at setup of test_ac8_englisch[webkit] __________________
+engine/tests/test_neuerungen.py:309: in ursprung
+    s = _server(_fassungen_bauen(tmp_path_factory.mktemp("neuerungen"), mp))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:215: in _fassungen_bauen
+    mod = neuerungen()
+          ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+_______ ERROR at setup of test_gesperrter_speicher_bricht_nichts[webkit] _______
+engine/tests/test_neuerungen.py:309: in ursprung
+    s = _server(_fassungen_bauen(tmp_path_factory.mktemp("neuerungen"), mp))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:215: in _fassungen_bauen
+    mod = neuerungen()
+          ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+___________ ERROR at setup of test_ac10_lesbar_und_im_rahmen[webkit] ___________
+engine/tests/test_neuerungen.py:309: in ursprung
+    s = _server(_fassungen_bauen(tmp_path_factory.mktemp("neuerungen"), mp))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:215: in _fassungen_bauen
+    mod = neuerungen()
+          ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+=================================== FAILURES ===================================
+______________ test_liste_hat_fortlaufende_nummern_und_ein_datum _______________
+engine/tests/test_neuerungen.py:37: in test_liste_hat_fortlaufende_nummern_und_ein_datum
+    liste = neuerungen().LISTE
+            ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+__________ test_jede_neuerung_hat_titel_und_satz_in_jeder_sprache[de] __________
+engine/tests/test_neuerungen.py:46: in test_jede_neuerung_hat_titel_und_satz_in_jeder_sprache
+    soll = {f"neuerung.{nr}.{teil}" for nr, _ in neuerungen().LISTE for teil in ("titel", "text")}
+                                                 ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+__________ test_jede_neuerung_hat_titel_und_satz_in_jeder_sprache[en] __________
+engine/tests/test_neuerungen.py:46: in test_jede_neuerung_hat_titel_und_satz_in_jeder_sprache
+    soll = {f"neuerung.{nr}.{teil}" for nr, _ in neuerungen().LISTE for teil in ("titel", "text")}
+                                                 ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+______________________ test_wortlaut_der_ersten_eintraege ______________________
+engine/tests/test_neuerungen.py:54: in test_wortlaut_der_ersten_eintraege
+    eintraege = {n["nr"]: (n["datum"], n["texte"]["de"]["titel"], n["texte"]["de"]["text"]) for n in neuerungen().fuer_seite()}
+                                                                                                     ^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:31: in neuerungen
+    return importlib.import_module("neuerungen")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1324: in _find_and_load_unlocked
+    ???
+E   ModuleNotFoundError: No module named 'neuerungen'
+_________________ test_seite_und_worker_tragen_dieselbe_liste __________________
+engine/tests/test_neuerungen.py:63: in test_seite_und_worker_tragen_dieselbe_liste
+    in_seite = json.loads((tmp_path / "s/daten.json").read_text(encoding="utf-8"))["neuerungen"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'neuerungen'
+_____________________ test_dieser_zweig_hat_seine_neuerung _____________________
+engine/tests/test_neuerungen.py:189: in test_dieser_zweig_hat_seine_neuerung
+    meldung = fehlender_eintrag(WURZEL)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:104: in fehlender_eintrag
+    liste_alt, liste_neu = vorher_nachher("engine/neuerungen.py", "LISTE")
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_neuerungen.py:101: in vorher_nachher
+    return _wert(_git(repo, "show", f"{ab}:{datei}"), name), _wert((Path(repo) / datei).read_text(encoding="utf-8"), name)
+                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/pathlib.py:1029: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>/python3.12/pathlib.py:1015: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'engine/neuerungen.py'
+_______ test_ci_holt_die_geschichte_und_die_pr_vorlage_nennt_die_pflicht _______
+engine/tests/test_neuerungen.py:200: in test_ci_holt_die_geschichte_und_die_pr_vorlage_nennt_die_pflicht
+    assert (holen.get("with") or {}).get("fetch-depth") == 0, "ohne Geschichte kann der Test den Zweig nicht vergleichen"
+E   AssertionError: ohne Geschichte kann der Test den Zweig nicht vergleichen
+E   assert None == 0
+E    +  where None = <built-in method get of dict object at 0x7b02acad7000>('fetch-depth')
+E    +    where <built-in method get of dict object at 0x7b02acad7000> = (None or {}).get
+E    +      where None = <built-in method get of dict object at 0x7b02acad5a40>('with')
+E    +        where <built-in method get of dict object at 0x7b02acad5a40> = {'uses': 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'}.get
+=========================== short test summary info ============================
+FAILED engine/tests/test_neuerungen.py::test_liste_hat_fortlaufende_nummern_und_ein_datum
+FAILED engine/tests/test_neuerungen.py::test_jede_neuerung_hat_titel_und_satz_in_jeder_sprache[de]
+FAILED engine/tests/test_neuerungen.py::test_jede_neuerung_hat_titel_und_satz_in_jeder_sprache[en]
+FAILED engine/tests/test_neuerungen.py::test_wortlaut_der_ersten_eintraege - ...
+FAILED engine/tests/test_neuerungen.py::test_seite_und_worker_tragen_dieselbe_liste
+FAILED engine/tests/test_neuerungen.py::test_dieser_zweig_hat_seine_neuerung
+FAILED engine/tests/test_neuerungen.py::test_ci_holt_die_geschichte_und_die_pr_vorlage_nennt_die_pflicht
+ERROR engine/tests/test_neuerungen.py::test_ac1_hinweis_und_blatt_nennen_die_wartenden_neuerungen[chromium]
+ERROR engine/tests/test_neuerungen.py::test_ac2_spaeter_laesst_alles_stehen_und_aktualisieren_zeigt_nichts_zweimal[chromium]
+ERROR engine/tests/test_neuerungen.py::test_mit_der_tastatur_bedienbar_und_fokus_kehrt_zurueck[chromium]
+ERROR engine/tests/test_neuerungen.py::test_ac3_ohne_neuerung_bleibt_der_bisherige_hinweis[chromium]
+ERROR engine/tests/test_neuerungen.py::test_ac4_neuerungen_gehen_vor_reise_stand_in_jeder_reihenfolge[chromium]
+ERROR engine/tests/test_neuerungen.py::test_ac5_fuss_oeffnet_alle_neuerungen_auch_ohne_netz[chromium]
+ERROR engine/tests/test_neuerungen.py::test_ac6_wechsel_ohne_nachfrage_meldet_sich_einmal_je_geraet[chromium]
+ERROR engine/tests/test_neuerungen.py::test_ac6_erstes_ausrollen_auf_ein_bekanntes_geraet[chromium]
+ERROR engine/tests/test_neuerungen.py::test_ac7_erster_besuch_ohne_hinweis[chromium]
+ERROR engine/tests/test_neuerungen.py::test_ac8_englisch[chromium] - ModuleNo...
+ERROR engine/tests/test_neuerungen.py::test_gesperrter_speicher_bricht_nichts[chromium]
+ERROR engine/tests/test_neuerungen.py::test_ac10_lesbar_und_im_rahmen[chromium]
+ERROR engine/tests/test_neuerungen.py::test_ac1_hinweis_und_blatt_nennen_die_wartenden_neuerungen[webkit]
+ERROR engine/tests/test_neuerungen.py::test_ac2_spaeter_laesst_alles_stehen_und_aktualisieren_zeigt_nichts_zweimal[webkit]
+ERROR engine/tests/test_neuerungen.py::test_mit_der_tastatur_bedienbar_und_fokus_kehrt_zurueck[webkit]
+ERROR engine/tests/test_neuerungen.py::test_ac3_ohne_neuerung_bleibt_der_bisherige_hinweis[webkit]
+ERROR engine/tests/test_neuerungen.py::test_ac4_neuerungen_gehen_vor_reise_stand_in_jeder_reihenfolge[webkit]
+ERROR engine/tests/test_neuerungen.py::test_ac5_fuss_oeffnet_alle_neuerungen_auch_ohne_netz[webkit]
+ERROR engine/tests/test_neuerungen.py::test_ac6_wechsel_ohne_nachfrage_meldet_sich_einmal_je_geraet[webkit]
+ERROR engine/tests/test_neuerungen.py::test_ac6_erstes_ausrollen_auf_ein_bekanntes_geraet[webkit]
+ERROR engine/tests/test_neuerungen.py::test_ac7_erster_besuch_ohne_hinweis[webkit]
+ERROR engine/tests/test_neuerungen.py::test_ac8_englisch[webkit] - ModuleNotF...
+ERROR engine/tests/test_neuerungen.py::test_gesperrter_speicher_bricht_nichts[webkit]
+ERROR engine/tests/test_neuerungen.py::test_ac10_lesbar_und_im_rahmen[webkit]
+==================== 7 failed, 7 passed, 24 errors in 1.28s ====================
