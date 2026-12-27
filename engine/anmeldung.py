@@ -97,6 +97,11 @@ button.leise{background:var(--acc2);color:var(--acc)}button.neutral{background:v
 button.gefahr{background:var(--gefahr);color:var(--card)}
 button.link{background:none;color:var(--acc);min-height:2.75rem;margin:0;padding:.5rem .25rem;font-size:1rem}
 button:disabled{background:var(--neutral);color:var(--mut);cursor:default}
+dialog.blatt{border:0;border-radius:18px;padding:0;margin:auto;width:min(520px,calc(100% - 24px));max-width:none;max-height:88vh;box-sizing:border-box;background:var(--card);color:var(--fg);box-shadow:var(--schatten)}
+dialog.blatt::backdrop{background:rgba(0,0,0,.45)}
+.blatt .blatt-inhalt{padding:16px 16px calc(16px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+.blatt h2{margin:0 0 .6rem}.blatt p{margin:0 0 .8rem}
+.blatt .blatt-knoepfe{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}.blatt button{margin:0}
 ol.schritte{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem}
 #push-geraet{display:flex;flex-direction:column;gap:.5rem}#push-geraet>*{margin:0}#push-geraet .aktiv{font-weight:600;color:var(--acc)}
 [hidden]{display:none!important}
@@ -437,6 +442,15 @@ def kalender_karte(k, reise_info, offen=False):
                     f'<div class="kalender-links">{andere}<a href="/konto?kalender=datei">{esc(tx("konto.kalender.datei_link"))}</a>'
                     f"{einstellungen}</div>")
             + "</div>")
+
+
+ABMELDEN_TEXTE = ("titel", "text", "zurueck", "verwerfen")
+
+
+def abmelden_texte():
+    """Texte der Rückfrage vor dem Abmelden (#778): Hat dieses Gerät noch Ungesendetes, fragt engine/app/konto.js vorher nach."""
+    texte_json = json.dumps({n: tx("konto.abmelden." + n) for n in ABMELDEN_TEXTE}, ensure_ascii=False)
+    return f'<div id="abmelden-texte" hidden data-texte="{esc(texte_json)}"></div>'
 
 
 PUSH_GERAET_TEXTE = ("einschalten", "ausschalten", "an", "aus_wo", "blockiert", "nicht_erlaubt", "fehler", "kein_browser",
@@ -1183,7 +1197,7 @@ def konto_seite(k, reise_info, meldung="", hinweis="", adresse_neu="", offen="")
         einstellung("geraete", tx("konto.seite.geraete"), str(len(geraete)), f'<ul class="geraete">{geraete_liste}</ul>', offen == "geraete")))
     kopf = (f'<header class="kopf breit"><span><img src="/favicon.svg" alt="">Frieda</span><nav class="kopf-rechts">'
             f'<a class="kopf-link" href="/info/">{esc(tx("info.link"))}</a>'
-            f'<form method="post" action="/abmelden"><button class="link">{esc(tx("konto.seite.abmelden"))}</button></form></nav></header>')
+            f'<form method="post" action="/abmelden" data-geraet-leeren><button class="link">{esc(tx("konto.seite.abmelden"))}</button></form></nav></header>')
     return seite(tx("konto.seite.titel"),
                  f'<div><h1 style="font-size:1.875rem">{esc(tx("konto.seite.hallo", name=k["name"]))}</h1>'
                  f'<p class="hinweis" style="margin:.1rem 0 0">{esc(k["email"])}</p></div>',
@@ -1201,9 +1215,9 @@ def konto_seite(k, reise_info, meldung="", hinweis="", adresse_neu="", offen="")
                  f'<div class="abschnitt"><h2>{esc(tx("konto.seite.einstellungen"))}</h2><div class="liste">{einstellungen}</div></div>',
                  export_karte(k),
                  '<div class="links" style="flex-direction:column;align-items:center">'
-                 f'<form method="post" action="/konto">{verdeckt(aktion="alle_abmelden")}<button class="link">{esc(tx("konto.seite.ueberall_abmelden"))}</button></form>'
+                 f'<form method="post" action="/konto" data-geraet-leeren>{verdeckt(aktion="alle_abmelden")}<button class="link">{esc(tx("konto.seite.ueberall_abmelden"))}</button></form>'
                  f'<a href="/konto?loeschen=1" style="color:var(--gefahr)">{esc(tx("konto.seite.loeschen_titel"))}</a></div>',
-                 '</div></div>',
+                 '</div></div>', abmelden_texte(),
                  fuss(recht=True), kopf=kopf, skript=True, klasse="konto")
 
 

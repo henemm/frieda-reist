@@ -1008,6 +1008,10 @@ TEXTE = {
     "inhalt.neu.herkunft_auftrag": "Auftrag {id} aus der Claude-App",
     "inhalt.neu.notiz_von": "Notiz von {wer} aus der Claude-App ({datum}):\n\n{notiz}",
     # Konto, Mails und Anmeldeseiten (M7)
+    "konto.abmelden.text": "Auf diesem Gerät warten noch Eingaben darauf, gesendet zu werden. Meldest du dich jetzt ab, gehen sie verloren.",
+    "konto.abmelden.titel": "Noch nicht gesendet",
+    "konto.abmelden.verwerfen": "Abmelden und verwerfen",
+    "konto.abmelden.zurueck": "Noch nicht abmelden",
     "konto.adresse.aendern": "Adresse ändern",
     "konto.adresse.code_an": "Code an {email}",
     "konto.adresse.code_gesendet": "Wir haben einen Code an die neue Adresse geschickt.",
@@ -4349,6 +4353,7 @@ TEXTE = {
     "info.bereich.konto.gut.3": "„Auf allen Geräten abmelden“ beendet auch den Zugriff der Claude-App.",
     "info.bereich.konto.gut.4": "Bist du die einzige Organisator:in einer Reise mit weiteren Mitgliedern, übergib zuerst die Rolle oder lösche die Reise; dann kannst du dein Konto löschen. Reisen, in denen nur du warst, gehen mit Schonfrist mit.",
     "info.bereich.konto.gut.5": "Was gespeichert wird, wer es sieht und wie lange Sicherungen bleiben, steht auf der Datenschutzseite der Instanz. Jede Instanz ist für ihre Daten selbst verantwortlich.",
+    "info.bereich.konto.gut.6": "Beim Abmelden räumt Frieda dieses Gerät auf: gemerkte Einstellungen und gespeicherte Seiten verschwinden. Liegt noch Ungesendetes da, fragt Frieda vorher nach.",
     "info.bereich.sprachen.lead": "Frieda spricht Deutsch und Englisch, und jede Person kann in ihrer Sprache mit Frieda arbeiten. Die Reise selbst bleibt in der Sprache, in der sie geschrieben ist: Frieda übersetzt keine Inhalte.",
     "info.bereich.sprachen.wo": "auf der Reiseseite, unter Mein Konto und im Gespräch",
     "info.bereich.sprachen.wer": "die Sprache der Reise: Organisator:innen; die Sprache des Kontos: jede Person für sich",
@@ -4617,4 +4622,6 @@ TEXTE = {
     "neuerung.2.text": "Einzelheiten starten zugeklappt. Tippe auf eine Überschrift, um sie zu öffnen.",
     "neuerung.3.titel": "Fotos groß ansehen",
     "neuerung.3.text": "Tippe auf ein Foto. Dann kannst du wischen und zoomen.",
+    "neuerung.4.titel": "Abmelden räumt auf",
+    "neuerung.4.text": "Beim Abmelden wird dieses Gerät geleert. Liegt noch etwas Ungesendetes da, fragt Frieda vorher nach.",
 }

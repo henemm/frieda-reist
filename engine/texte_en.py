@@ -1007,6 +1007,10 @@ TEXTE = {
     "inhalt.neu.herkunft_auftrag": "request {id} from the Claude app",
     "inhalt.neu.notiz_von": "Note from {wer} in the Claude app ({datum}):\n\n{notiz}",
     # Konto, Mails und Anmeldeseiten (M7)
+    "konto.abmelden.text": "Some entries on this device are still waiting to be sent. If you sign out now, they are lost.",
+    "konto.abmelden.titel": "Not sent yet",
+    "konto.abmelden.verwerfen": "Sign out and discard",
+    "konto.abmelden.zurueck": "Don't sign out yet",
     "konto.adresse.aendern": "Change address",
     "konto.adresse.code_an": "Code to {email}",
     "konto.adresse.code_gesendet": "We have sent a code to the new address.",
@@ -4347,6 +4351,7 @@ TEXTE = {
     "info.bereich.konto.gut.3": "“Sign out on all devices” also ends the access of the Claude app.",
     "info.bereich.konto.gut.4": "If you are the only organiser of a trip with other members, first hand over the role or delete the trip; then you can delete your account. Trips in which you were the only one go with it, after a grace period.",
     "info.bereich.konto.gut.5": "What is stored, who sees it and how long backups are kept is on the privacy page of the instance. Each instance is responsible for its own data.",
+    "info.bereich.konto.gut.6": "When you sign out, Frieda clears this device: remembered settings and saved pages are removed. If something is still unsent, Frieda asks first.",
     "info.bereich.sprachen.lead": "Frieda speaks German and English, and everyone can work with Frieda in their own language. The trip itself stays in the language it is written in: Frieda does not translate content.",
     "info.bereich.sprachen.wo": "on the trip page, on My account and in the conversation",
     "info.bereich.sprachen.wer": "the language of the trip: organisers; the language of the account: each person for themselves",
@@ -4615,4 +4620,6 @@ TEXTE = {
     "neuerung.2.text": "Details start collapsed. Tap a heading to open it.",
     "neuerung.3.titel": "View photos full size",
     "neuerung.3.text": "Tap a photo. Then you can swipe and zoom.",
+    "neuerung.4.titel": "Signing out tidies up",
+    "neuerung.4.text": "Signing out now clears this device. If something is still unsent, Frieda asks first.",
 }

@@ -32,6 +32,84 @@
   }
   document.querySelectorAll("form[data-aenderung]").forEach(speichernBeobachten);
 
+  // ---------- Abmelden leert das Gerät (#778, PWA-11) ----------
+  // Vor dem Abmelden werden die Daten dieses Geräts geleert (Merker und Ausgang rh-… im Browserspeicher, Vorrat der Reisen,
+  // Worker) und nachgemessen, erst dann geht das Formular ab. Liegt noch Ungesendetes da (Schlüssel …-ausgang), fragt
+  // vorher ein Fenster in der Mitte nach: Abmelden verwirft es. Das Abmelden selbst wird nie blockiert, auch wenn der Browser
+  // eine Schnittstelle verweigert; die Rückfrage gilt nur dem Verlust, nicht dem Abmelden.
+  const ABM_TEXTE = (() => {
+    const o = document.getElementById("abmelden-texte");
+    try { return JSON.parse((o && o.dataset.texte) || "{}"); } catch (e) { return {}; }
+  })();
+  function geraeteSchluessel() {
+    try { return Object.keys(localStorage).filter(k => k.startsWith("rh-")); } catch (e) { return []; }
+  }
+  function hatUngesendetes() {
+    return geraeteSchluessel().some(k => {
+      if (!/-ausgang$/.test(k)) return false;
+      try { const w = JSON.parse(localStorage.getItem(k)); return Array.isArray(w) ? w.length > 0 : !!w; } catch (e) { return true; }
+    });
+  }
+  async function einDurchgang() {
+    for (const k of geraeteSchluessel()) { try { localStorage.removeItem(k); } catch (e) {} }
+    if (SW_DA) {
+      try { for (const r of await navigator.serviceWorker.getRegistrations()) { try { await r.unregister(); } catch (e) {} } } catch (e) {}
+    }
+    if ("caches" in window) {
+      try { for (const n of await caches.keys()) { try { await caches.delete(n); } catch (e) {} } } catch (e) {}
+    }
+  }
+  async function istGeleert() {
+    try {
+      if (geraeteSchluessel().length) return false;
+      if (SW_DA && (await navigator.serviceWorker.getRegistrations()).length) return false;
+      if ("caches" in window && (await caches.keys()).length) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+  // Gemessen am Endzustand, nicht an den Rückgaben: ein Nachzügler (Worker, der seinen Vorrat nachlegt) wird beim nächsten
+  // Durchgang miterfasst; der leere Zustand muss eine kurze Ruhezeit halten, sonst endet die Frist.
+  async function geraetLeeren() {
+    const frist = Date.now() + 5000;
+    let leerSeit = null;
+    for (;;) {
+      await einDurchgang();
+      if (await istGeleert()) { if (leerSeit === null) leerSeit = Date.now(); if (Date.now() - leerSeit >= 500) return true; }
+      else leerSeit = null;
+      if (Date.now() >= frist) return false;
+      await new Promise(r => setTimeout(r, 150));
+    }
+  }
+  function ruecksicht(form) {
+    const knoepfe = form.querySelectorAll("button");
+    knoepfe.forEach(b => { b.disabled = true; });
+    geraetLeeren().finally(() => form.submit());   // submit() löst kein submit-Ereignis aus, die Schleife bleibt aus
+  }
+  function abmeldenFragen(form) {
+    const zurueck = document.createElement("button");
+    zurueck.type = "button"; zurueck.className = "leise"; zurueck.textContent = ABM_TEXTE.zurueck || "";
+    const ja = document.createElement("button");
+    ja.type = "button"; ja.className = "gefahr"; ja.textContent = ABM_TEXTE.verwerfen || "";
+    const h = document.createElement("h2"); h.id = "abmelden-titel"; h.textContent = ABM_TEXTE.titel || "";
+    const p = document.createElement("p"); p.textContent = ABM_TEXTE.text || "";
+    const knoepfe = document.createElement("div"); knoepfe.className = "blatt-knoepfe"; knoepfe.append(zurueck, ja);
+    const innen = document.createElement("div"); innen.className = "blatt-inhalt"; innen.append(h, p, knoepfe);
+    const d = document.createElement("dialog");
+    d.className = "blatt"; d.setAttribute("aria-labelledby", "abmelden-titel"); d.append(innen);
+    d.addEventListener("close", () => d.remove());
+    document.body.append(d);
+    zurueck.addEventListener("click", () => d.close());
+    ja.addEventListener("click", () => { d.close(); ruecksicht(form); });
+    d.showModal();
+    zurueck.focus();   // die sichere Antwort zuerst
+  }
+  document.querySelectorAll("form[data-geraet-leeren]").forEach(form => {
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      if (hatUngesendetes()) abmeldenFragen(form); else ruecksicht(form);
+    });
+  });
+
   // ---------- Frieda-App und Benachrichtigungen ----------
   const ort = document.getElementById("push-geraet");
   const SW_DA = "serviceWorker" in navigator;
