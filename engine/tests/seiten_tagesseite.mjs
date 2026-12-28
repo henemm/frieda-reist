@@ -90,7 +90,7 @@ for (const breite of [390, 1300]) {
   await p.evaluate(() => { RM = []; route(true); });
   // Fuß: Release und Vergleich mit main (GitHub nachgestellt: erst gleich, dann 34 neuere Stände; Beispielwerte)
   let antwort = {status: "identical", ahead_by: 0};
-  await ctx.route("https://api.github.com/**", r => r.fulfill({status: 200, contentType: "application/json", body: JSON.stringify(antwort)}));
+  await ctx.route("**/api/release-vergleich*", r => r.fulfill({status: 200, contentType: "application/json", body: JSON.stringify(antwort)}));
   await p.evaluate(() => { RELEASE = {nummer: 255, kennung: "54f460c", commit: "54f460c" + "0".repeat(33), github: "ida/frieda"}; releaseFuss(); });
   const fuss = () => p.evaluate(() => { const f = document.querySelector("#release"), r = f.getBoundingClientRect();
     return {text: f.textContent, link: (f.querySelector("a") || {}).href, stand: f.querySelector(".fuss-stand").textContent, sichtbar: !f.hidden && r.height > 0}; });

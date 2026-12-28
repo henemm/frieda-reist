@@ -3300,6 +3300,7 @@ TEXTE = {
     "seite.rahmen.push.verweis": "Benachrichtigungen: unter „Mein Konto“",
     "dienst.push.anmelden": "Für Benachrichtigungen bitte anmelden.",
     "dienst.anstoss.recht": "Das Veröffentlichen anstoßen dürfen nur Organisator:innen.",
+    "dienst.release.vergleich": "Der Vergleich mit dem neuesten Stand ist gerade nicht möglich.",
     "konto.fehler.push_abo_ungueltig": "Das Gerät hat kein gültiges Abo für Benachrichtigungen geschickt.",
     "konto.push.titel": "Benachrichtigungen",
     "konto.push.hinweis": "Neues aus deinen Reisen als Nachricht aufs Handy. Einschalten je Gerät hier; was kommt und wann Ruhe ist, gilt für alle Geräte.",

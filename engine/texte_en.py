@@ -3299,6 +3299,7 @@ TEXTE = {
     "seite.rahmen.push.verweis": "Notifications: under “My account”",
     "dienst.push.anmelden": "Please sign in for notifications.",
     "dienst.anstoss.recht": "Only organisers can request publishing.",
+    "dienst.release.vergleich": "Comparing with the latest version is not possible right now.",
     "konto.fehler.push_abo_ungueltig": "The device did not send a valid notification subscription.",
     "konto.push.titel": "Notifications",
     "konto.push.hinweis": "News from your trips as a message on your phone. Switch them on here for each device; what arrives and the quiet hours apply to all devices.",
