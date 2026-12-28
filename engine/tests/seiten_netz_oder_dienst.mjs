@@ -75,7 +75,7 @@ async function start({worker = false, breite = 1000, github = "ok"} = {}) {
   p.setDefaultTimeout(5000);
   p.on("pageerror", e => { if (!/due to access control checks/.test(String(e))) aus.fehler.push(String(e)); });
   p.on("dialog", d => d.accept());
-  await ctx.route("https://api.github.com/**", r => github === "ok" ? r.fulfill({status: 200, json: {}}) : r.abort());
+  await ctx.route("**/api/release-vergleich*", r => github === "ok" ? r.fulfill({status: 200, json: {}}) : r.fulfill({status: 502, json: {fehler: "GitHub nicht erreichbar"}}));
   await p.clock.install();
   await p.goto(SEITE);
   await geladen();
@@ -139,7 +139,7 @@ const ABLAEUFE = {
       await leise(500);
       aus.zeilen[name] = await zeile();
     }
-    await p.evaluate(() => anfrage("https://api.github.com/repos/x/y").catch(() => {})); await leise(300);
+    await p.evaluate(() => anfrage("api/release-vergleich?repo=ida/frieda&commit=" + "0".repeat(40)).catch(() => {})); await leise(300);
     aus.zeilen.github = await zeile();
     wie = nurApi(404);
     await p.reload(); await geladen(); await leise(500);

@@ -1125,6 +1125,44 @@ def anstossen(reise, name):
     return anstoss_stand()
 
 
+# ---------- Vergleich des Stands mit main (PWA-13, #780) ----------
+# Die Seite spricht nur mit ihrem eigenen Server. Wie weit main dem Stand der Seite voraus ist, fragt darum der Dienst bei GitHub
+# (nur der Stand, kein Zugangsschlüssel, nichts Persönliches) und gibt es weiter; ein Ergebnis gilt eine Minute, damit
+# wiederholtes Tippen GitHub nicht belastet.
+VERGLEICH_REPO = re.compile(r"^(?!\.)[A-Za-z0-9_.-]+/(?!\.)[A-Za-z0-9_.-]+$")   # kein „..“ als Teil des Pfads
+VERGLEICH_COMMIT = re.compile(r"^[0-9a-f]{40}$")
+VERGLEICH_GUELTIG = 60
+_vergleiche = {}
+
+
+def _vergleich_holen(url):
+    """GET bei GitHub -> dict. Tests ersetzen diese Funktion; es geht nie ein echter Aufruf hinaus."""
+    import urllib.request
+    anfrage = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "frieda-dienst"})
+    with urllib.request.urlopen(anfrage, timeout=8) as a:
+        return json.loads(a.read().decode("utf-8"))
+
+
+def release_vergleich(repo, commit):
+    """Stand der Seite gegen main -> {"status", "ahead_by"} oder None (ungültige Angabe, GitHub nicht erreichbar)."""
+    if not (VERGLEICH_REPO.match(repo or "") and VERGLEICH_COMMIT.match(commit or "")):
+        return None
+    schluessel, jetzt = (repo, commit), time.monotonic()
+    alt = _vergleiche.get(schluessel)
+    if alt and jetzt - alt[0] < VERGLEICH_GUELTIG:
+        return alt[1]
+    try:
+        # Seite 2 mit einem Commit je Seite: Stand und Abstand ohne die Liste der Dateien
+        d = _vergleich_holen(f"https://api.github.com/repos/{repo}/compare/{commit}...main?per_page=1&page=2")
+        antwort = {"status": str(d["status"]), "ahead_by": int(d.get("ahead_by") or 0)}
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    if len(_vergleiche) > 50:
+        _vergleiche.clear()
+    _vergleiche[schluessel] = (jetzt, antwort)
+    return antwort
+
+
 # ---------- Status der Reise von der Seite (#513) ----------
 # Organisator:innen stellen den Status auf der Reiseseite um (Molekül statusWahl). Der Dienst prüft Anmeldung und Rolle und
 # reicht die Wahl an den Schreibweg weiter wie der Konnektor (reise_status_setzen, Header X-Frieda-Dienst); der prüft noch
@@ -1488,6 +1526,10 @@ class Dienst(BaseHTTPRequestHandler):
             return self._antwort(200, {"schluessel": konten.push_schluessel("vapid_oeffentlich")})
         if was == "aktualisieren":
             return self._antwort(200, {"darf": darf_anstossen(wer_ist(self.headers, o.name, lesen=True)), **anstoss_stand()})
+        if was == "release-vergleich":
+            q = self._query()
+            v = release_vergleich((q.get("repo") or [""])[0], (q.get("commit") or [""])[0])
+            return self._antwort(200, v) if v else self._antwort(502, {"fehler": texte.satz("dienst.release.vergleich")})
         if was == "stand":
             st = reisestand.lesen(o.name)
             ident = wer_ist(self.headers, o.name, lesen=True)

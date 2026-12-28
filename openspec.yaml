@@ -16,3 +16,8 @@ deploy:
 qa_gate:
   test_command: '"$(git rev-parse --path-format=absolute --git-common-dir)/../engine/.venv/bin/python" -m pytest -q -n auto -rfE --tb=short engine/tests'
   timeout: 2400
+
+# Phasen-Ablauf aus (agent-os-openspec Epic #1709, #1710/#1714). Schutz, Kontext-Leeren,
+# Wartet-auf-dich und Leitstand laufen weiter. Zurücknehmen: enabled auf true setzen.
+framework:
+  enabled: false

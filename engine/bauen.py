@@ -151,8 +151,9 @@ def skripte_festlegen(seite):
     seite = re.sub(r'\n<meta http-equiv="Content-Security-Policy" content="[^"]*">', "", seite)   # erneut festlegen (Tests)
     summen = [base64.b64encode(hashlib.sha256(m.encode("utf-8")).digest()).decode()
               for m in re.findall(r"<script>(.*?)</script>", seite, flags=re.S)]
+    # connect-src (PWA-13, #780): Abfragen gehen nur an die eigene Adresse (kein GitHub, keine Zählung)
     # img-src (#581): Bilder nur von der eigenen Adresse und als data: (Ebenen-Symbol der Karte im CSS); kein fremdes Bild lädt
-    regel = "script-src 'self' " + " ".join(f"'sha256-{x}'" for x in summen) + "; object-src 'none'; base-uri 'none'; img-src 'self' data:"
+    regel = "script-src 'self' " + " ".join(f"'sha256-{x}'" for x in summen) + "; object-src 'none'; base-uri 'none'; img-src 'self' data:; connect-src 'self'"
     if seite.count("<head>") != 1:
         raise BauFehler(["vorlage.html must contain <head> exactly once."])
     return seite.replace("<head>", f'<head>\n<meta http-equiv="Content-Security-Policy" content="{regel}">', 1)

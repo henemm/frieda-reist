@@ -7192,8 +7192,9 @@ async function releasePruefen() {
   if (!r.github) return releaseZeige(navigator.onLine ? "seite.rahmen.release.server_aktuell" : "seite.rahmen.release.offline");
   try {
     // Seite 2 mit einem Commit je Seite: Stand und Abstand ohne die Liste der Dateien (die steht nur auf Seite 1)
-    const a = await anfrage(`https://api.github.com/repos/${r.github}/compare/${r.commit}...main?per_page=1&page=2`,
-      {cache: "no-store", headers: {Accept: "application/vnd.github+json"}});
+    // Den Vergleich mit GitHub macht der eigene Dienst (PWA-13, #780): die Seite spricht nur mit ihrem Server
+    const a = await anfrage(`api/release-vergleich?repo=${encodeURIComponent(r.github)}&commit=${encodeURIComponent(r.commit)}`,
+      {cache: "no-store"});
     if (!a.ok) throw 0;
     const d = await a.json();
     if (d.status === "identical") releaseZeige("seite.rahmen.release.aktuell");
