@@ -104,6 +104,8 @@ location = /favicon.svg            { include __SNIPPETS__/__INSTANZ__-konnektor.
 location = /apple-touch-icon.png   { include __SNIPPETS__/__INSTANZ__-konnektor.inc; }
 location = /icon-192.png           { include __SNIPPETS__/__INSTANZ__-konnektor.inc; }
 location = /icon-512.png           { include __SNIPPETS__/__INSTANZ__-konnektor.inc; }
+location = /icon-maskable-192.png  { include __SNIPPETS__/__INSTANZ__-konnektor.inc; }
+location = /icon-maskable-512.png  { include __SNIPPETS__/__INSTANZ__-konnektor.inc; }
 # Frieda-App (#21): Manifest, Worker nur für Push (Scope /, muss an der Wurzel liegen), Skript von Mein Konto
 location = /manifest.webmanifest   { include __SNIPPETS__/__INSTANZ__-konnektor.inc; }
 location = /sw.js                  { include __SNIPPETS__/__INSTANZ__-konnektor.inc; }
