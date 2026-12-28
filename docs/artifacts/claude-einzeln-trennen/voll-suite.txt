@@ -1,0 +1,5 @@
+Volllauf der Suite in CI (Linux, GitHub Actions), Commit 788222e, Prüfungen tests (leer) und tests (instanz) grün, gitleaks grün
+tests (leer):
+======================= 4158 passed in 1365.38s (0:22:45) =======================
+tests (instanz):
+======================= 4158 passed in 1774.71s (0:29:34) =======================
