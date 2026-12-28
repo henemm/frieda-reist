@@ -1575,9 +1575,12 @@ class Bauer:
                                       js_einbetten(json.dumps(self.umzug)) + " + location.pathname + location.search + location.hash)</script>", 1)
         vorlage = vorlage.replace("<!--__GRUNDKARTE__-->", "".join(
             f'<script src="{n}"></script>' for n in VENDOR_GRUNDKARTE.values()) if self.grundkarte or self.grundkarten else "", 1)
-        if any(vorlage.count(p) != 1 for p in ("/*__DATEN__*/null", "/*__TEXTE__*/null", "/*__STARTFEHLER__*/null")):
-            raise BauFehler(["vorlage.html must contain the placeholders /*__DATEN__*/null, /*__TEXTE__*/null and "
-                             "/*__STARTFEHLER__*/null exactly once."])
+        if any(vorlage.count(p) != 1 for p in ("/*__DATEN__*/null", "/*__TEXTE__*/null", "/*__STARTFEHLER__*/null", "/*__GERAETELOG__*/")):
+            raise BauFehler(["vorlage.html must contain the placeholders /*__DATEN__*/null, /*__TEXTE__*/null, "
+                             "/*__STARTFEHLER__*/null and /*__GERAETELOG__*/ exactly once."])
+        # Geräteprotokoll (#784, engine/app/geraetelog.js): technische Ereignisse ohne Inhalte; steht in der Seite, damit es auch
+        # ohne weiteren Abruf mitläuft und die Prüfsumme der Skripte (skripte_festlegen) es mit umfasst
+        vorlage = vorlage.replace("/*__GERAETELOG__*/", 'window.FRIEDA_ANSICHT = "reise";\n' + (Path(__file__).resolve().parent / "app" / "geraetelog.js").read_text(encoding="utf-8"), 1)   # kein „<!--“, „</script“ darin (Test)
         vorlage = re.sub(r'<html lang="[^"]*">', lambda _: f'<html lang="{daten["reise"]["sprache"]}" dir="{texte.sprache(daten["reise"]["sprache"]).RICHTUNG}">', vorlage, count=1)
         katalog = js_einbetten(json.dumps(texte_fuer_seite(), ensure_ascii=False, separators=(",", ":")))
         vorlage = vorlage.replace("/*__TEXTE__*/null", katalog, 1)

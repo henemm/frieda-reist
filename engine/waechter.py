@@ -42,6 +42,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import instanz  # noqa: E402
+import geraetelog  # noqa: E402
 import konten  # noqa: E402
 import reise as rg  # noqa: E402
 import rueckmeldungen as rm  # noqa: E402
@@ -696,6 +697,7 @@ def main(a):
         try:
             loeschungen_ausfuehren()
             bildloeschungen_nachholen()
+            geraetelog.alte_loeschen()
         except Exception as f:   # noqa: BLE001  der Lauf meldet über betrieb/waechter.sh, keine weitere Reise
             print(f"ERROR: {type(f).__name__}: {f}", file=sys.stderr)
             return 1

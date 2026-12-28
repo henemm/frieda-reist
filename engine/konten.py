@@ -189,6 +189,10 @@ CREATE TABLE IF NOT EXISTS betreiber_meldungen (
 CREATE TABLE IF NOT EXISTS profil (
   id INTEGER PRIMARY KEY AUTOINCREMENT, konto TEXT NOT NULL, bereich TEXT NOT NULL, text TEXT NOT NULL,
   herkunft TEXT NOT NULL, datum TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS geraetelog (
+  konto TEXT NOT NULL, geraet TEXT NOT NULL, folge INTEGER NOT NULL, zeit INTEGER NOT NULL, art TEXT NOT NULL,
+  daten TEXT NOT NULL DEFAULT '{}', empfangen INTEGER NOT NULL, PRIMARY KEY (konto, geraet, folge));
+CREATE INDEX IF NOT EXISTS geraetelog_empfangen ON geraetelog (empfangen);
 CREATE INDEX IF NOT EXISTS profil_konto ON profil (konto);
 CREATE INDEX IF NOT EXISTS hochladelinks_konto ON hochladelinks (konto);
 CREATE INDEX IF NOT EXISTS push_abos_konto ON push_abos (konto);
@@ -798,7 +802,7 @@ def loeschen(kid):
         # oauth_clients: Registrierungen der Claude-App ohne Konto, Name oder Adresse; sie bleiben
         for t in ("sitzungen", "oauth_tokens", "oauth_codes", "mitgliedschaften", "anfragen", "kalender_abo", "push_abos",
                   "push_einstellungen", "push_warteschlange", "meldung_gelesen", "angelegte_reisen", "schreibvorgaenge",
-                  "betreiber_meldungen", "profil", "hochladelinks"):
+                  "betreiber_meldungen", "profil", "hochladelinks", "geraetelog"):
             v.execute(f"DELETE FROM {t} WHERE konto = ?", (kid,))
         v.execute("DELETE FROM konten WHERE id = ?", (kid,))
 
@@ -834,6 +838,7 @@ def zusammenfuehren(von, nach):
         v.execute("INSERT OR IGNORE INTO meldung_gelesen (konto, meldung, wann) SELECT ?, meldung, wann FROM meldung_gelesen "
                   "WHERE konto = ?", (nach, von))
         v.execute("DELETE FROM meldung_gelesen WHERE konto = ?", (von,))
+        v.execute("DELETE FROM geraetelog WHERE konto = ?", (von,))        # #784: technisches Geräteprotokoll, nichts zum Mitnehmen
         # Profil (#12): Einträge hängen um, Kennungen bleiben; die Obergrenze gilt hier nicht, nichts geht verloren
         v.execute("UPDATE profil SET konto = ? WHERE konto = ?", (nach, von))
         _widerrufen(v, von)

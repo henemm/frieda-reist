@@ -57,6 +57,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import anmeldung  # noqa: E402
 import entwicklung  # noqa: E402
+import geraetelog  # noqa: E402
 import instanz  # noqa: E402
 import karte  # noqa: E402
 import kalender  # noqa: E402
@@ -472,7 +473,8 @@ SCHRIFT_DATEIEN = {f"/schrift/{n}": (n, "font/woff2") for n in
 APP = Path(__file__).resolve().parent / "app"
 APP_DATEIEN = {"/manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json"),
                "/sw.js": ("sw.js", "text/javascript; charset=utf-8"),
-               "/konto.js": ("konto.js", "text/javascript; charset=utf-8")}
+               "/konto.js": ("konto.js", "text/javascript; charset=utf-8"),
+               "/geraetelog.js": ("geraetelog.js", "text/javascript; charset=utf-8")}
 FESTE_DATEIEN = {**{p: (MARKE, *w) for p, w in MARKE_DATEIEN.items()}, **{p: (SCHRIFT, *w) for p, w in SCHRIFT_DATEIEN.items()},
                  **{p: (APP, *w) for p, w in APP_DATEIEN.items()}}
 
@@ -3927,7 +3929,31 @@ class Dienst(BaseHTTPRequestHandler):
             return self._nicht_erlaubt
         raise AttributeError(name)
 
+    def _geraetelog(self):
+        """POST /geraetelog (#784): technische Ereignisse des Geräts, nur mit Sitzung und eigener Herkunft; 204 ohne Inhalt."""
+        if not anmeldung.herkunft_ok(self.headers):
+            return self._senden(403, {"fehler": "origin"})
+        k = anmeldung.sitzung_aus(self.headers)[1]
+        if not k:
+            return self._senden(401, {"fehler": "login"})
+        try:
+            laenge = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            laenge = 0
+        if laenge <= 0 or laenge > geraetelog.MAX_BYTES:
+            return self._senden(413, {"fehler": "size"})
+        try:
+            geraetelog.annehmen(k["id"], self.rfile.read(laenge))
+            geraetelog.alte_loeschen()
+        except geraetelog.Abgelehnt as f:
+            return self._senden(f.status, {"fehler": "rejected"})
+        self.send_response(204)
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+
     def do_POST(self):
+        if self.path.split("?", 1)[0] == "/geraetelog":
+            return self._geraetelog()
         if anmeldung.ist_unsere(self.path) or oauth.ist_unsere(self.path):
             return self._anmeldung()
         if self.path.split("?", 1)[0] != "/mcp":   # die geheimen Links je Reise sind abgeschafft (#421)

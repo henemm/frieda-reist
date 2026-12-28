@@ -109,6 +109,7 @@ def test_symbol_von_frieda(welt):
                               ("/manifest.webmanifest", "application/manifest+json", b"{"),
                               ("/sw.js", "text/javascript; charset=utf-8", b"/*"),
                               ("/konto.js", "text/javascript; charset=utf-8", b"/*"),
+                              ("/geraetelog.js", "text/javascript; charset=utf-8", b"/*"),
                               # Bild der Infoseite (#436)
                               ("/info/reise-de.webp", "image/webp", b"RIFF")):
         c = http.client.HTTPConnection(t.hostname, t.port, timeout=10)
