@@ -1333,7 +1333,16 @@ async function abruf(url, opts, grenze) {
     return {ok: r.ok, status: r.status, json: async () => JSON.parse(text)};
   } finally { clearTimeout(uhr); }
 }
-async function anfrage(url, opts, grenze = GRENZE) {
+// Zählt abgeschlossene Änderungen und die gerade laufenden (#775): Ein Abruf, währenddessen etwas geändert wurde, bringt einen älteren
+// Stand als den eigenen und wird verworfen (Vorbild event-planer: mindestStand).
+let SCHREIB_NR = 0, SCHREIB_LAEUFT = 0;
+const aelter = nr => nr !== SCHREIB_NR || SCHREIB_LAEUFT > 0;
+function anfrage(url, opts, grenze = GRENZE) {
+  if (!opts || !opts.method || opts.method === "GET") return anfrageEin(url, opts, grenze);
+  SCHREIB_LAEUFT++;
+  return anfrageEin(url, opts, grenze).finally(() => { SCHREIB_LAEUFT--; SCHREIB_NR++; });
+}
+async function anfrageEin(url, opts, grenze = GRENZE) {
   if (!MIT_DIENST || new URL(url, location.href).origin !== location.origin) return abruf(url, opts, grenze);
   const gut = NETZ_GUT;
   let r;
@@ -1377,12 +1386,27 @@ function netzAnzeigen() {
   z.dataset.t = NETZ === "netz" ? "seite.rahmen.offline" : "seite.rahmen.gestoert";
   z.textContent = T(z.dataset.t);
 }
-// Frieda antwortet wieder: neu laden, was die Bereiche zeigen; dabei geht der Ausgang hinaus. Gezeichnet wird nie unter einer Eingabe (#774)
+// Frieda antwortet wieder oder die App ist wieder da: neu laden, was die Bereiche zeigen; dabei geht der Ausgang hinaus. Gezeichnet wird
+// nie unter einer Eingabe (#774) und nur, wenn sich etwas geändert hat (#775)
+let RUECK_ZULETZT = Date.now();
+const datenStand = () => JSON.stringify([RM, AG, PS, BR, BL, API_OK, AG_OK, BL_OK]);
 async function netzWiederDa() {
+  RUECK_ZULETZT = Date.now();
+  const vorher = datenStand();
   await Promise.allSettled([rmLaden(), agLaden(), brLaden(), psLaden(), blLaden()]);
+  if (datenStand() === vorher) return;
   NETZ_NEU = true;
   neuNachholen();
 }
+// Rückkehr in die App (#775, PWA-05; Vorbild event-planer: frisch): kein zweiter Abrufweg, es geht wie nach einer Störung (netzWiederDa),
+// höchstens alle 15 s. Steht eine Störung, fragt netzNachfragen und lädt bei „wieder da“ von selbst. `online` regelt der Handler unten.
+function rueckkehr() {
+  if (document.visibilityState !== "visible" || Date.now() - RUECK_ZULETZT < 15e3) return;
+  if (NETZ === "da") netzWiederDa(); else netzNachfragen();
+}
+document.addEventListener("visibilitychange", rueckkehr);
+window.addEventListener("focus", rueckkehr);
+window.addEventListener("pageshow", rueckkehr);
 const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
 const KENNUNG_GILT = 7 * 864e5;
 let KENNUNGEN = lies("kennungen", []);   // [[Inhalt, Kennung, gemerkt am], …], die letzten 50 nicht Angekommenen, höchstens 7 Tage
@@ -5717,11 +5741,13 @@ function titelZu(id) {
 }
 
 async function rmLaden() {
+  const nr = SCHREIB_NR;
   try {
     const r = await anfrage(API, {cache: "no-store"});
     if (!r.ok) throw 0;
     const d = await r.json();
     if (!Array.isArray(d)) throw 0;
+    if (aelter(nr)) return;
     RM = d; API_OK = true; merke("zwischenstand", RM);
   } catch (e) { API_OK = false; }
   if (API_OK && AUSGANG.length) await ausgangSenden();
@@ -5870,7 +5896,10 @@ async function rmZurueckziehen(rid) {
 }
 
 function rmNeuZeichnen() {
+  const auf = [...document.querySelectorAll("#main details")].map(d => d.open);   // Aufgeklapptes bleibt (#775)
   rmKnopf(); agKnopf(); route(true);
+  const neu = [...document.querySelectorAll("#main details")];
+  if (neu.length === auf.length) neu.forEach((d, i) => { d.open = auf[i]; });
   const dlg = $("#rm");
   if (dlg.open && dlg.dataset.ag) agFormular(dlg.dataset.ag, [], dlg.dataset.ziel);
   else if (dlg.open) rmFormular(dlg.dataset.ziel);
@@ -6411,11 +6440,13 @@ function ansichtPackliste(m) {
 
 async function psLaden() {
   if (!PACKLISTE) return;
+  const nr = SCHREIB_NR;
   try {
     const r = await anfrage(PS_API, {cache: "no-store"});
     if (!r.ok) throw 0;
     const d = await r.json();
     if (!d || typeof d !== "object" || Array.isArray(d)) throw 0;
+    if (aelter(nr)) return;
     PS = d; merke("packstand", PS);
   } catch (e) { return; }
   if (PS_AUSGANG.length) await psSenden();
@@ -6567,11 +6598,13 @@ function agSortierung(a, b) {
 }
 
 async function agLaden() {
+  const nr = SCHREIB_NR;
   try {
     const r = await anfrage(AG_API, {cache: "no-store"});
     if (!r.ok) throw 0;
     const d = await r.json();
     if (!Array.isArray(d)) throw 0;
+    if (aelter(nr)) return;
     AG = d; AG_OK = true; merke("aufgaben", AG);
   } catch (e) { AG_OK = false; }
   agKnopf();
