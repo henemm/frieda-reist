@@ -1084,7 +1084,12 @@ header .konto{position:absolute;top:calc(10px + env(safe-area-inset-top));right:
 .hinweis button{font:inherit;font-weight:600;border:0;border-radius:var(--r-pille);padding:6px 12px;background:var(--acc);color:var(--bg);cursor:pointer}
 .hinweis button.leise{background:none;color:var(--acc);padding:6px 4px;text-decoration:underline;text-underline-offset:2px}
 #neu button{white-space:nowrap}
-#offline{color:var(--warn);padding-right:14px}
+/* ---------- Molekül Netzzeile (.netzzeile, #offline, #777): „Ohne Netz“ oder „Frieda ist gerade gestört“ ----------
+   Schmale Zeile unter der Kopfzeile, beim Scrollen oben, ohne Knopf; den Text setzt netzAnzeigen. Steht sie, beginnen die Karten
+   der Meldungen darunter statt am oberen Rand. Der Behälter bleibt ohne filter und transform, sonst verlören sie diesen Bezug. */
+.kopfmeldungen{position:sticky;top:env(safe-area-inset-top);z-index:11}
+.netzzeile{padding:6px max(16px,calc((100% - var(--breite))/2 + 16px));background:var(--warnbg);color:var(--warn);font-size:var(--t-klein);font-weight:600;line-height:1.35}
+.kopfmeldungen:has(#offline:not([hidden])) .meldungen{position:absolute;top:calc(100% + 8px)}
 #main:focus{outline:none}   /* nimmt nur den Fokus auf, wenn der Hinweis verschwindet (neuesFokus) */
 /* ---------- Molekül Startfehler-Meldung (startfehlerMeldung, #387) ----------
    Bricht das Skript beim Start ab, legt der Fänger vor dem Hauptskript sie als #startfehler in den Rahmen „Meldungen“
@@ -1205,10 +1210,12 @@ nav a.warn .zahl{background:var(--warn)}
 <header>
   <h1 class="t" id="titel"></h1><div class="u" id="untertitel"></div><div id="reiseStatus"></div>
 </header>
+<div class="kopfmeldungen">
+<div id="offline" class="netzzeile" role="status" hidden data-t="seite.rahmen.offline">Ohne Netz: gespeicherter Stand.</div>
 <div class="meldungen">
   <div id="neu" class="hinweis glas" role="status" hidden><span></span> <button type="button" id="neuWas" class="leise" data-t="seite.neues.frage">Was ist neu?</button> <button type="button" id="neuLaden" data-t="seite.rahmen.aktualisieren">Aktualisieren</button> <button type="button" id="neuZu" data-t="seite.nav.schliessen">Schließen</button></div>
   <div id="fuerDich" class="hinweis glas" role="status" hidden></div>
-  <div id="offline" class="hinweis glas" role="status" hidden data-t="seite.rahmen.offline">Ohne Netz: gespeicherter Stand. Rückmeldungen werden nachgereicht, Aufgaben erst wieder mit Netz änderbar.</div>
+</div>
 </div>
 <main id="main" class="pico"></main>
 <footer class="fuss" id="fuss"><div id="release" data-release="__RELEASE__" hidden></div><ol id="aenderungen" class="fuss-aenderungen" hidden></ol><div id="push" hidden></div><div id="sprachen" hidden></div><p class="fuss-recht"><a href="/datenschutz" data-t="seite.rahmen.recht.datenschutz">Datenschutz</a><a href="/impressum" data-t="seite.rahmen.recht.impressum">Impressum</a><a href="/alpha" data-t="seite.rahmen.recht.alpha">Alpha-Hinweis</a></p></footer>
@@ -1319,12 +1326,62 @@ function dienstFehler(o) { return o && o.fehler_code ? T(o.fehler_code, o.werte 
    Weil eine abgebrochene Anfrage trotzdem ankommen kann, trägt jede neue Eingabe eine Kennung (X-Frieda-Kennung); der Dienst
    legt zu einer Kennung nur einen Eintrag an. Derselbe Inhalt behält sie, auch über ein Neuladen, bis er angekommen ist. */
 const GRENZE = 10e3, GRENZE_DATEI = 120e3, GRENZE_LANG = 200e3;
-async function anfrage(url, opts, grenze = GRENZE) {
+async function abruf(url, opts, grenze) {
   const c = new AbortController(), uhr = setTimeout(() => c.abort(), grenze);
   try {
     const r = await fetch(url, {...opts, signal: c.signal}), text = await r.text();
     return {ok: r.ok, status: r.status, json: async () => JSON.parse(text)};
   } finally { clearTimeout(uhr); }
+}
+async function anfrage(url, opts, grenze = GRENZE) {
+  if (!MIT_DIENST || new URL(url, location.href).origin !== location.origin) return abruf(url, opts, grenze);
+  const gut = NETZ_GUT;
+  let r;
+  try { r = await abruf(url, opts, grenze); }
+  catch (e) {   // kam inzwischen eine andere Antwort an oder ist es eine lange Übertragung, entscheidet erst die Nachfrage
+    if (grenze === GRENZE && gut === NETZ_GUT) netzSetzen("netz"); else netzPruefen();
+    throw e;
+  }
+  if (r.status < 500) NETZ_GUT++;
+  if (r.status >= 500 || NETZ !== "da") netzPruefen();
+  return r;
+}
+/* ---------- Netzzustand (#777, docs/specs/fast/fix-777-netz-oder-dienst.md; Vorbild unified-inbox-app: netzWeg, netzDa, pruefen) ----------
+   da; netz: das Gerät meldet kein Netz oder es kommt keine Antwort; dienst: Frieda antwortet mit einem Fehler ab 500. Gespeist aus
+   anfrage(), nur für die eigene Adresse. Ein Fehler ab 500 kann nur diese eine Handlung betreffen, darum entscheidet api/gesund;
+   4xx ist keine Störung. Zurück auf „da“ führt nur eine Antwort auf die Nachfrage, nie das Ereignis online allein. */
+const MIT_DIENST = location.protocol !== "file:";   // lokal geöffnet: kein Dienst, es zählt nur, was das Gerät meldet
+let NETZ = "da";
+let NETZ_GUT = 0;         // Zahl der gelungenen Antworten
+let NETZ_FRAGT = null;    // laufende Nachfrage, höchstens eine zugleich
+let NETZ_NEU = false;     // nachgeladen, aber noch nicht gezeichnet (wartet auf eine angefangene Eingabe)
+function netzPruefen() {
+  if (!MIT_DIENST) return netzSetzen(navigator.onLine ? "da" : "netz");
+  NETZ_FRAGT = NETZ_FRAGT || abruf("api/gesund", {cache: "no-store"}, GRENZE).then(r => r.status >= 500 ? "dienst" : "da", () => "netz").then(z => {
+    NETZ_FRAGT = null;
+    if (z === "da") NETZ_GUT++;
+    netzSetzen(navigator.onLine ? z : "netz");
+  });
+  return NETZ_FRAGT;
+}
+function netzSetzen(z) {
+  if (z === NETZ) return;
+  NETZ = z;
+  netzAnzeigen();
+  if (z === "da") netzWiederDa();
+}
+function netzAnzeigen() {
+  const z = $("#offline");
+  z.hidden = NETZ === "da";
+  if (z.hidden) return;
+  z.dataset.t = NETZ === "netz" ? "seite.rahmen.offline" : "seite.rahmen.gestoert";
+  z.textContent = T(z.dataset.t);
+}
+// Frieda antwortet wieder: neu laden, was die Bereiche zeigen; dabei geht der Ausgang hinaus. Gezeichnet wird nie unter einer Eingabe (#774)
+async function netzWiederDa() {
+  await Promise.allSettled([rmLaden(), agLaden(), brLaden(), psLaden(), blLaden()]);
+  NETZ_NEU = true;
+  neuNachholen();
 }
 const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
 const KENNUNG_GILT = 7 * 864e5;
@@ -1588,7 +1645,7 @@ function zid(id) {
    Liste der Bausteine: docs/design.md nennt dieselben Namen, die Bausteinseite (#bausteine) zeichnet jeden, und
    engine/tests/test_design.py prüft das (ADR-0002, vier Stellen). Was ein Name tut, steht an seiner Funktion.
    Atome: T, zahlText, symbol, chip, etikett (CSS), langtext, merkmalWert, zid, planMarke, webLink, kartenLinks, datumText, datumKurz, zeitText, zahlMarke, nummerChip, bildEl, miniEl, bildNennung, bildEntferntZeilen, leiste (CSS), leistenPunkt, leistenZeit, leistenMarke, leistenZusatz
-   Moleküle: block, kennzahlLeiste, halteLeiste, zeitLeiste, herkunftJeWert, plKlapper, plAlleKnopf, merkmalListe, reiseText, reiterGruppe, ebeneKopf, kapitel, dingEtikett, listenZeile, terminZeile, zeilenKarte, frageZeile, rmEintrag, agEintrag, eintragGruppen, gruppenTitel, kartenLegende, umschalter, kontoKnopf, karteGrossKnopf, nameFeld, fehltZeile, optionChips, standLeiste, lageZeile, reiseEnde, mitreisende, buchungsStand, buchungChip, wahlZustand, belegeListe, einzelheiten, wegTabelle, herkunftZeile, quelleZeilen, heroZeile, ortLiegtIn, packSumme, packAufteilung, packSortKopf, packKategorienWahl, mitnehmenZeile, gegenstandZeile, entscheidung, startfehlerMeldung, statusWahl, galerieEl, kopfBild, bildHinzu, Rechtszeile (HTML im Fuß)
+   Moleküle: block, kennzahlLeiste, halteLeiste, zeitLeiste, herkunftJeWert, plKlapper, plAlleKnopf, merkmalListe, reiseText, reiterGruppe, ebeneKopf, kapitel, dingEtikett, listenZeile, terminZeile, zeilenKarte, frageZeile, rmEintrag, agEintrag, eintragGruppen, gruppenTitel, kartenLegende, umschalter, kontoKnopf, karteGrossKnopf, nameFeld, fehltZeile, optionChips, standLeiste, lageZeile, reiseEnde, mitreisende, buchungsStand, buchungChip, wahlZustand, belegeListe, einzelheiten, wegTabelle, herkunftZeile, quelleZeilen, heroZeile, ortLiegtIn, packSumme, packAufteilung, packSortKopf, packKategorienWahl, mitnehmenZeile, gegenstandZeile, entscheidung, startfehlerMeldung, statusWahl, galerieEl, kopfBild, bildHinzu, Rechtszeile (HTML im Fuß), Netzzeile (HTML unter dem Kopf)
    Organismen: nachtZeile, dingKarte, aufenthaltZeile, haltZeilen, streckeZeile, wahlZeile, buchungBlock, stornierteBuchungen, wahlEinstieg, wahlVergleich, optionBlock, optionEinzelheiten, wahlKarte, tagKarte, wegVerlauf, tagEbenen, tagOrteZeilen, ortEbenen, ortDarin, leseAbschnitt, nachtAbschnitt, tagZeile, uebersichtKarte, tagesKarte, ohneTag, entschieden, dingKurzKarte, zeigeDing, amElement, artUebersicht, zuEntscheiden, zuBuchen, abschnittKarte, steckbrief, wuKarte, packTabelle, packGruppe, grossAnsicht, blatt, hochladenBlatt, bildEntfernenFragen, neuesBlatt
    Vorlagen: tagKachel, rmFormular, agFormular, ansichtTag, ansichtReise, ansichtZuTun, ansichtWissen, ansichtAbschnitt, ansichtOrt, ansichtFragen, ansichtAufgaben, ansichtWuensche, ansichtPackliste, ansichtPlanDetail, ansichtBausteine
    Klappen (#632, Product Owner 23.11.2026): beim Laden zu, offen nur der Kern (das gemerkte Tageskapitel, die Packliste, das
@@ -2769,7 +2826,6 @@ document.addEventListener("click", async e => {
     route(true);
   } catch (x) { alert(typeof x === "string" ? x : T("seite.fehler.keine_verbindung")); }
 }, true);
-window.addEventListener("online", () => blLaden().then(() => route(true)));
 
 // Wert je Datum (wie routen.gilt_am): Eintrag mit passendem „gilt“, sonst der ohne Datum, sonst nichts
 function giltAm(v, datum) {
@@ -5197,6 +5253,8 @@ function ansichtBausteine(m) {
   const sfMuster = startfehlerMeldung({titel: T("seite.fehler.start_titel"), neu_laden: T("seite.fehler.start_neu_laden")});
   sfMuster.querySelector("button").disabled = true;
   teil("Molekül", "Startfehler-Meldung", "Bricht das Skript beim Start ab, steht oben diese Meldung mit „Neu laden“ statt eines leeren Bildschirms (#387). Muster.", sfMuster);
+  teil("Molekül", "Netzzeile", "Schmale Zeile unter der Kopfzeile, solange das Netz fehlt oder Frieda gestört ist (#777). Muster.",
+    el("div", {class: "netzzeile"}, T("seite.rahmen.offline")), el("div", {class: "netzzeile"}, T("seite.rahmen.gestoert")));
   teil("Molekül", "Ebenenkopf", "Titel einer Ebene der Tagesseite, rechts die Kennung.", ebeneKopf("Titel einer Ebene (Muster)", zid("Muster")));
   teil("Molekül", "Namensfeld", "Wer schreibt: aus dem Konto, sonst der Hinweis zum Anmelden.", nameFeld("bs-name"));
   const rmMusterVoll = {ziel: "Muster", status: "neu", art: "Kommentar", name: "Muster", erstellt: "2027-01-02T00:00:00Z", text: "Beispieltext (Muster)."};
@@ -6059,7 +6117,6 @@ document.addEventListener("click", e => {
   const h = e.target.closest("[data-wu-erlebt]");
   if (h) { e.preventDefault(); wuErlebt(h.dataset.wuErlebt); return; }
 }, true);
-window.addEventListener("online", () => brLaden().then(rmNeuZeichnen));
 
 /* ---------- Packliste (ADR-0010, #370) ----------
    Gegenstände (G-…) sind die Grundform „etwas, das mitkommt“; ihre Kategorien sind Arten der Reise (grundform gegenstand), ihre
@@ -6459,7 +6516,6 @@ document.addEventListener("change", e => {
   if (e.target.id === "plGruppe") { PL_GRUPPE = e.target.value; merke("packliste-gruppe", PL_GRUPPE); route(true); }
   if (e.target.id === "plAufteilen") { PL_AUFTEILEN = e.target.value; merke("packliste-aufteilen", PL_AUFTEILEN); route(true); }
 });
-window.addEventListener("online", () => psLaden().then(() => { if (reiter === "packliste") route(true); }));
 
 // Kennung kopieren (Knopf im Rückmeldefenster), um im Gespräch auf eine Stelle zu zeigen
 document.addEventListener("click", e => {
@@ -6482,7 +6538,6 @@ document.addEventListener("click", e => {
 }, true);
 $("#rm").addEventListener("submit", e => { e.preventDefault(); einmalSenden(e.target, e.target.id === "agForm" ? agSpeichern : rmAbschicken); });
 $("#rm").addEventListener("click", e => { if (e.target === $("#rm")) $("#rm").close(); });
-window.addEventListener("online", () => rmLaden().then(rmNeuZeichnen));
 
 /* ---------- Aufgaben (AG-…, 24.10.2026) ----------
    Hängen an einer oder mehreren IDs. Alle dürfen sie sofort anlegen, ändern und abhaken; der Dienst
@@ -6677,7 +6732,6 @@ document.addEventListener("click", e => {
   const f = e.target.closest("[data-ag-filter]");
   if (f) { AG_FILTER = f.dataset.agFilter; route(true); }
 }, true);
-window.addEventListener("online", () => agLaden().then(rmNeuZeichnen));
 
 /* ---------- Heimat eines Elements (Seitenordnung, 28.10.2026; als Regel seit ADR-0007, #332 Schritt B) ----------
    Unterkunft und Wahlstelle haben keine eigene Seite: Ein Link darauf führt zu dem Element, an dem sie hängen (Nacht oder
@@ -7135,18 +7189,20 @@ function eingabeOffen() {
     return f.tagName === "SELECT" ? [...f.options].some(o => o.selected !== o.defaultSelected) : f.value !== f.defaultValue;
   });
 }
-// Ist nichts mehr offen: das Zurückgehaltene nachholen (Neuladen eines von selbst übernommenen Stands, Hinweis, Übernahme aus einer Nachricht)
+// Ist nichts mehr offen: das Zurückgehaltene nachholen (Neuladen eines von selbst übernommenen Stands, Hinweis, Übernahme aus einer Nachricht,
+// Zeichnen nach einer Störung)
 function neuNachholen() {
   if (eingabeOffen()) return neuHinweis();   // blendet einen schon gezeigten Hinweis aus
   if (NEU_SPAETER) { NEU_SPAETER = false; return neuLadenJetzt(); }
   if (AUTO_NEU_WARTET && swWartet()) { AUTO_NEU_WARTET = false; return uebernehmen(); }
+  if (NETZ_NEU) { NETZ_NEU = false; rmNeuZeichnen(); }   // #777
   neuHinweis();
 }
 let NEU_GELADEN = false, AUTO_NEU_WARTET = false;
 function neuLadenJetzt() { if (NEU_GELADEN) return; NEU_GELADEN = true; location.reload(); }
 ["input", "change"].forEach(a => document.addEventListener(a, () => neuNachholen(), true));
 document.addEventListener("close", () => neuNachholen(), true);
-setInterval(() => { if (NEU_SPAETER || AUTO_NEU_WARTET || swWartet() || RS_NEU > 0) neuNachholen(); }, 1000);
+setInterval(() => { if (NEU_SPAETER || AUTO_NEU_WARTET || NETZ_NEU || swWartet() || RS_NEU > 0) neuNachholen(); }, 1000);
 function neuesGesehen(liste) {
   GESEHEN = Math.max(GESEHEN, neuesteNr(liste));
   try { localStorage.setItem(NEUES_SPEICHER, Math.max(GESEHEN, parseInt(localStorage.getItem(NEUES_SPEICHER), 10) || 0)); } catch (e) {}
@@ -7271,10 +7327,18 @@ function pushFuss() {
   f.hidden = !da; fussZeigen();
 }
 
-function netzAnzeigen() { $("#offline").hidden = navigator.onLine; }
-window.addEventListener("online", netzAnzeigen);
-window.addEventListener("offline", netzAnzeigen);
-netzAnzeigen();
+// Netzzustand (#777): Solange die Zeile steht, fragt die sichtbare Seite alle 15 s nach, dazu bei Rückkehr
+const netzNachfragen = () => { if (NETZ !== "da" && navigator.onLine && document.visibilityState === "visible") netzPruefen(); };
+setInterval(netzNachfragen, 15e3);
+document.addEventListener("visibilitychange", netzNachfragen);
+window.addEventListener("pageshow", netzNachfragen);
+window.addEventListener("online", async () => {   // auch ohne Zeile neu laden: Im Ausgang kann noch etwas liegen (etwa nach 429)
+  const war = NETZ;
+  await netzPruefen();
+  if (war === "da" && NETZ === "da") netzWiederDa();
+});
+window.addEventListener("offline", () => netzSetzen("netz"));
+if (!navigator.onLine) netzSetzen("netz");
 // Aus einer Nachricht zu einem neuen Release (engine/push.py): ?aktualisieren=1 übernimmt den neuen Stand, sobald er da ist
 const AUTO_NEU = /[?&]aktualisieren=/.test(location.search);
 if (AUTO_NEU) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {} }

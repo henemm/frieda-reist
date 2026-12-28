@@ -28,6 +28,7 @@ const NEUERUNGEN = __NEUERUNGEN__;  // Neuerungen dieses Stands (#769); der wart
 const DATEIEN = __DATEIEN__;
 const STAND = __STAND__;  // Datei -> Inhalts-Hash; gespeichert wird unter „Datei?v=Hash“
 const BILDER_JETZT = __BILDER__;  // alle Bilddateien der Reise in diesem Stand (medien/bilder/…), auch die erst beim Ansehen geladenen
+const ERSATZ = __ERSATZ__;  // Texte der Ersatzseite in der Sprache der Reise, schon für HTML maskiert (#777)
 const UMZUG_NACH = __UMZUG__;  // null oder neue Adresse (Ursprung), wenn die Seiten umgezogen sind
 const UMZUG = UMZUG_NACH && UMZUG_NACH !== self.location.origin ? UMZUG_NACH : null;  // auf der neuen Adresse selbst gilt der Umzug nicht
 
@@ -154,7 +155,8 @@ async function bereich(req) {
 }
 
 /* Zuerst aus dem Speicher; was fehlt, aus dem Netz (und merken). Ohne Netz: Seite statt Fehler, ebenso wenn ihr Inhalt nach
-   GRENZE_SEITE nicht vollständig da ist. Gibt es keine gespeicherte Seite, wartet der Aufruf ohne Grenze auf das Netz (#776). */
+   GRENZE_SEITE nicht vollständig da ist oder der Webserver mit einem Fehler ab 500 antwortet (#777). Gibt es keine gespeicherte
+   Seite, wartet der Aufruf ohne Grenze auf das Netz (#776); scheitert er, erscheint die Ersatzseite. */
 async function ausSpeicher(req, event) {
   const cache = await caches.open(SPEICHER);
   const treffer = await cache.match(req, {ignoreSearch: true});
@@ -162,10 +164,10 @@ async function ausSpeicher(req, event) {
   let r;
   if (req.mode === "navigate") {
     const seite = await cache.match(scope + "index.html", {ignoreSearch: true}) || await cache.match(scope, {ignoreSearch: true});
-    if (!seite) r = await fetch(req);
-    else try {
-      r = await abrufen(req, {}, GRENZE_SEITE, async a => { await a.clone().arrayBuffer(); return a; });
-    } catch (e) { return seite; }
+    try {
+      r = seite ? await abrufen(req, {}, GRENZE_SEITE, async a => { await a.clone().arrayBuffer(); return a; }) : await fetch(req);
+    } catch (e) { return seite || ersatz("netz"); }
+    if (r.status >= 500) return seite || ersatz("dienst");
   } else r = await abrufen(req, {}, GRENZE_DATEI);
   if (r.ok && r.status !== 206 && r.type === "basic") {
     // Scheitert das Merken, bekommt die Seite trotzdem die gelungene Antwort
@@ -173,6 +175,20 @@ async function ausSpeicher(req, event) {
     try { event.waitUntil(merkt); } catch (e) {}
   }
   return r;
+}
+
+/* Ersatzseite (#777), wenn nichts gespeichert ist: art „netz“ (keine Antwort) oder „dienst“ (Fehler ab 500). Ohne weitere Dateien,
+   hell und dunkel; Farben wie die Tokens der Vorlage. Der Knopf versucht denselben Aufruf noch einmal. */
+function ersatz(art) {
+  const {titel, text} = ERSATZ[art];
+  return new Response(`<!doctype html><html lang="${ERSATZ.lang}" dir="${ERSATZ.dir}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>${titel}</title>
+<style>:root{--bg:#f8f8f5;--fg:#1d2420;--acc:#1f7a57}@media (prefers-color-scheme:dark){:root{--bg:#151816;--fg:#eceee9;--acc:#5cbf86}}
+body{margin:0;background:var(--bg);color:var(--fg);font:1.0625rem/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:30rem;margin:0 auto;padding:20vh 1.25rem 2rem;overflow-wrap:break-word}h1{font-size:1.75rem;line-height:1.1;margin:0 0 .75rem}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 1.25rem;border:0;border-radius:99px;background:var(--acc);color:var(--bg)}</style></head>
+<body><main><h1>${titel}</h1><p>${text}</p><button type="button" onclick="location.reload()">${ERSATZ.nochmal}</button></main></body></html>`,
+    {status: 503, headers: {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store"}});
 }
 
 /* Speichern nach einem Abruf aus dem Netz. Ein Bild, das der zuletzt installierte Stand nicht mehr kennt, kommt gleich wieder

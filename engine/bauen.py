@@ -1653,6 +1653,7 @@ class Bauer:
                .replace("__STAND__", json.dumps(stand, ensure_ascii=False)) \
                .replace("__BILDER__", json.dumps(sorted(f for f in self.bilder.values() if f.startswith("medien/bilder/")), ensure_ascii=False)) \
                .replace("__UMZUG__", json.dumps(self.umzug)) \
+               .replace("__ERSATZ__", json.dumps(ersatz_fuer_worker(self.eck["sprache"]), ensure_ascii=False)) \
                .replace("__NEUERUNGEN__", json.dumps(neuerungen.fuer_seite(), ensure_ascii=False)) \
                .replace("__RELEASE__", json.dumps({k: r[k] for k in ("nummer", "kennung")} if (r := software_release())["kennung"] else {}))
         (ziel / "sw.js").write_text(sw, encoding="utf-8")
@@ -1955,6 +1956,15 @@ def startfehler_fuer_seite():
     der Seite nie geladen wird. Nur diese zwei Schlüssel, alle Sprachen des Katalogs (ADR-0006)."""
     return {k: {"titel": texte.sprache(k).TEXTE["seite.fehler.start_titel"],
                 "neu_laden": texte.sprache(k).TEXTE["seite.fehler.start_neu_laden"]} for k in texte.SPRACHEN}
+
+
+def ersatz_fuer_worker(sprache):
+    """Texte der Ersatzseite des Service Workers (#777) in der Sprache der Reise, für HTML maskiert: Sie erscheint, wenn beim
+    Seitenaufruf keine Seite gespeichert ist und das Netz fehlt oder der Webserver einen Fehler ab 500 liefert."""
+    def tx(k):
+        return htmlmod.escape(texte.t(sprache, "seite.ersatz." + k))
+    return {"lang": sprache, "dir": texte.sprache(sprache).RICHTUNG, "nochmal": tx("nochmal"),
+            **{art: {teil: tx(f"{art}_{teil}") for teil in ("titel", "text")} for art in ("netz", "dienst")}}
 
 
 def bauen(reise_dir, ziel_dir, umzug=None):

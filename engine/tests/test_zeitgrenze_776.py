@@ -35,7 +35,8 @@ from test_pwa import mini_reise  # noqa: E402
 
 KENNUNG = re.compile(r"^[A-Za-z0-9-]{16,64}\Z")
 K_ALT = "11112222-3333-4444-8555-666677778888"
-KEINE_VERBINDUNG = re.compile("keine Verbindung", re.I)
+KEINE_VERBINDUNG = re.compile("keine Verbindung", re.I)   # Hochladeseite der App
+NICHT_ERREICHBAR = "Frieda ist gerade nicht erreichbar"    # Reiseseite und Hochlade-Link, neutral seit #777
 TECHNISCH = re.compile(r"Error|abort|signal|fetch|undefined|\[object", re.I)
 ohne_browser = pytest.mark.skipif(not PLAYWRIGHT.exists() or not shutil.which("node"), reason="Playwright fehlt")
 
@@ -105,7 +106,7 @@ def test_aufgabe_bricht_nach_10_s_ab_und_eingabe_bleibt(seiten, art):
     e = seiten["aufgabe_" + art]
     assert e.get("nach8") == {"abgebrochen": False, "meldungNeu": False}, e
     assert e["abgebrochen"], ("nach 10,5 s noch offen", e)
-    assert KEINE_VERBINDUNG.search(e["meldung"]), e
+    assert NICHT_ERREICHBAR in e["meldung"], e
     assert e["gesperrtDanach"] is False and e["eingabe"] == "Fahrplan prüfen (Beispiel)", e
     ablauf(seiten, "aufgabe_" + art)
 
@@ -169,7 +170,7 @@ def test_foto_erst_nach_200_s_angekommene_nicht_erneut(seiten):
     e = seiten["fotos"]
     assert e.get("nach190") is False, e
     assert e["abgebrochen"], ("nach 201 s noch offen", e)
-    assert KEINE_VERBINDUNG.search(e["meldung"]) and e["gesperrtDanach"] is False, e
+    assert NICHT_ERREICHBAR in e["meldung"] and e["gesperrtDanach"] is False, e
     e = ablauf(seiten, "fotos")
     assert [x[0] for x in e["gesendet"]] == ["a", "b", "b"], ("das angekommene Foto ging noch einmal hinaus", e)
 
@@ -177,7 +178,7 @@ def test_foto_erst_nach_200_s_angekommene_nicht_erneut(seiten):
 def test_foto_entfernen_erst_nach_200_s(seiten):
     e = ablauf(seiten, "foto_entfernen")
     assert e["nach190"] is False and e["abgebrochen"], e
-    assert KEINE_VERBINDUNG.search(e["meldung"]) and e["gesperrtDanach"] is False, e
+    assert NICHT_ERREICHBAR in e["meldung"] and e["gesperrtDanach"] is False, e
 
 
 def test_status_erst_nach_200_s(seiten):
@@ -204,7 +205,7 @@ def test_hochladeseiten_brechen_ab_mit_verstaendlicher_meldung(seiten, seite, ar
     assert e.get("nach190") == 0, e
     assert e["abgebrochen"], ("nach 201 s noch offen", e)
     a, b = (next(z for z in e["zeilen"] if name in z) for name in ("a.jpg", "b.jpg"))
-    assert de("hochladen.fertig") in a and KEINE_VERBINDUNG.search(b), e
+    assert de("hochladen.fertig") in a and (NICHT_ERREICHBAR in b if seite == "link" else KEINE_VERBINDUNG.search(b)), e
     assert not TECHNISCH.search(b) and e["gesperrtDanach"] is False, e
     e = ablauf(seiten, f"{seite}_{art}")
     assert sorted(x[0] for x in e["gesendet"]) == ["a", "b", "b"], e

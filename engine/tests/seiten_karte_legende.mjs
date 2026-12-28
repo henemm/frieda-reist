@@ -7,7 +7,8 @@ const pw = await import(modul);
 const b = await pw[process.env.RH_BROWSER || "chromium"].launch();
 const fehler = [], aus = {};
 const ctx = await b.newContext({viewport: {width: Number(breite), height: 900}, serviceWorkers: "block", hasTouch: Number(breite) < 600, isMobile: Number(breite) < 600});
-await ctx.route("**/api/**", r => r.abort());
+// Der Dienst antwortet ohne Daten: Ein Abbruch hieße „Ohne Netz“, und die Netzzeile (#777) läge dort, wohin Playwright den Knopf rollt
+await ctx.route("**/api/**", r => r.fulfill({status: 404, contentType: "application/json", body: "{}"}));
 const p = await ctx.newPage();
 p.on("pageerror", e => fehler.push(String(e)));
 const imFenster = (sel, ctxSel = "document") => p.evaluate(([s]) => [...document.querySelectorAll(s)].map(x => {

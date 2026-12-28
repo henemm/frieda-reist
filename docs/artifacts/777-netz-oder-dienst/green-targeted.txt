@@ -1,0 +1,31 @@
+Je Datei:
+test_brett: {'passed': 12}
+test_design: {'passed': 20}
+test_netz_oder_dienst_777: {'passed': 28}
+test_neuerungen: {'passed': 44}
+test_packliste: {'passed': 63}
+test_pwa: {'passed': 9}
+test_rueckmeldung_kontext_449: {'passed': 52}
+test_seite: {'passed': 37}
+test_seite_sprachen: {'passed': 18}
+test_stand: {'passed': 17}
+test_startfehler_meldung_387: {'passed': 18}
+test_texte: {'passed': 90}
+test_zeitgrenze_776: {'passed': 96}
+
+============================= test session starts ==============================
+platform darwin -- Python 3.12.15, pytest-9.1.1, pluggy-1.7.0
+rootdir: ~/frieda-reist
+configfile: pytest.ini
+plugins: xdist-3.8.0
+created: 6/6 workers
+6 workers [504 items]
+
+........................................................................ [ 14%]
+........................................................................ [ 28%]
+........................................................................ [ 42%]
+........................................................................ [ 57%]
+........................................................................ [ 71%]
+........................................................................ [ 85%]
+........................................................................ [100%]
+======================= 504 passed in 216.06s (0:03:36) ========================
