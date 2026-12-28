@@ -192,6 +192,11 @@ def tkd(schluessel, /, **werte):
     return texte.t(texte.VORGABE_REISE, schluessel, **werte)
 
 
+def mit_lesehinweis(werkzeuge):
+    """Jedes Werkzeug sagt, ob es nur liest (PWA-19): fehlt readOnlyHint, steht dort false; vorhandene Angaben bleiben."""
+    return [{**w, "annotations": {"readOnlyHint": False, **(w.get("annotations") or {})}} for w in werkzeuge]
+
+
 def lokalisiert(werkzeuge, sprache):
     """Kopie der Werkzeugliste, in der jede Beschreibung der Form "@schlüssel" durch den Text des Katalogs in der Sprache ersetzt ist
     (ADR-0006): Namen, Schemata und Hinweise bleiben gleich, nur die Beschreibungen folgen der Sprache der Person."""
@@ -2783,7 +2788,7 @@ def frieda_antwort(zugang, nid, methode, p, ok):
     if methode == "ping":
         return ok({})
     if methode == "tools/list":
-        return ok({"tools": schnittstelle.aussen(lokalisiert(frieda_werkzeuge(k), k["sprache"]))})
+        return ok({"tools": schnittstelle.aussen(mit_lesehinweis(lokalisiert(frieda_werkzeuge(k), k["sprache"])))})
     if methode == "tools/call":
         name_i, args_i = aufruf_intern(frieda_werkzeuge(k), p.get("name"), p.get("arguments"))
         _gesichert.wert = None
@@ -3634,7 +3639,7 @@ def antwort_auf(zugang, nachricht):
     if methode == "ping":
         return ok({})
     if methode == "tools/list":
-        return ok({"tools": schnittstelle.aussen(lokalisiert(werkzeuge_fuer(zugang), zugang.get("sprache") or texte.VORGABE_REISE))})
+        return ok({"tools": schnittstelle.aussen(mit_lesehinweis(lokalisiert(werkzeuge_fuer(zugang), zugang.get("sprache") or texte.VORGABE_REISE)))})
     if methode == "tools/call":
         name_i, args_i = aufruf_intern(werkzeuge_fuer(zugang), p.get("name"), p.get("arguments"))
         _gesichert.wert = None

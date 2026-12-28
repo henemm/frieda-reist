@@ -1,0 +1,303 @@
+bringing up nodes...
+bringing up nodes...
+
+FFFFFFFFFFFFFF                                                           [100%]
+=================================== FAILURES ===================================
+____________ test_verbindung_von_vor_dem_update_steht_in_der_liste _____________
+[gw1] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_claude_trennen.py:86: in test_verbindung_von_vor_dem_update_steht_in_der_liste
+    liste = konten.claude_verbindungen(k["id"])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'konten' has no attribute 'claude_verbindungen'
+----------------------------- Captured stderr call -----------------------------
+POST 201
+POST 200
+POST 303
+GET 200
+POST 303
+POST 200
+____________ test_kontoseite_ohne_verbindung_verweist_auf_verbinden ____________
+[gw2] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_claude_trennen.py:108: in test_kontoseite_ohne_verbindung_verweist_auf_verbinden
+    assert "Claude-Verbindungen" in t and 'value="claude_trennen"' not in t
+E   assert ('Claude-Verbindungen' in '<!DOCTYPE html><html lang="de" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-widt...tz">Datenschutz</a><a href="/impressum">Impressum</a><a href="/alpha">Alpha-Hinweis</a></p></div></main></body></html>')
+----------------------------- Captured stderr call -----------------------------
+POST 200
+POST 303
+GET 200
+___________ test_eine_verbindung_trennen_die_andere_arbeitet_weiter ____________
+[gw0] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_claude_trennen.py:47: in test_eine_verbindung_trennen_die_andere_arbeitet_weiter
+    liste = konten.claude_verbindungen(k["id"])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'konten' has no attribute 'claude_verbindungen'
+----------------------------- Captured stderr call -----------------------------
+POST 201
+POST 200
+POST 303
+GET 200
+POST 303
+POST 200
+POST 201
+POST 200
+POST 303
+GET 200
+POST 303
+POST 200
+____________________ test_liste_nennt_name_seit_und_zuletzt ____________________
+[gw0] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_claude_trennen.py:73: in test_liste_nennt_name_seit_und_zuletzt
+    liste = konten.claude_verbindungen(k["id"])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'konten' has no attribute 'claude_verbindungen'
+----------------------------- Captured stderr call -----------------------------
+POST 201
+POST 200
+POST 303
+GET 200
+POST 303
+POST 200
+POST 201
+POST 200
+POST 303
+GET 200
+POST 303
+POST 200
+POST 200
+_________________________ test_trennen_ueber_die_seite _________________________
+[gw2] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_claude_trennen.py:117: in test_trennen_ueber_die_seite
+    kennung = konten.claude_verbindungen(k["id"])[0]["id"]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'konten' has no attribute 'claude_verbindungen'
+----------------------------- Captured stderr call -----------------------------
+POST 201
+POST 200
+POST 303
+GET 200
+POST 303
+POST 200
+POST 201
+POST 200
+POST 303
+GET 200
+POST 303
+POST 200
+POST 200
+POST 303
+_____________ test_kontoseite_zeigt_verbindungen_vor_den_geraeten ______________
+[gw1] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_claude_trennen.py:99: in test_kontoseite_zeigt_verbindungen_vor_den_geraeten
+    assert "Claude-Verbindungen" in t and t.index("Claude-Verbindungen") < t.index("Angemeldete Geräte")
+E   assert ('Claude-Verbindungen' in '<!DOCTYPE html><html lang="de" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-widt...tz">Datenschutz</a><a href="/impressum">Impressum</a><a href="/alpha">Alpha-Hinweis</a></p></div></main></body></html>')
+----------------------------- Captured stderr call -----------------------------
+POST 201
+POST 200
+POST 303
+GET 200
+POST 303
+POST 200
+POST 201
+POST 200
+POST 303
+GET 200
+POST 303
+POST 200
+POST 200
+POST 303
+GET 200
+_______________ test_ueberall_abmelden_trennt_alle_verbindungen ________________
+[gw2] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_claude_trennen.py:173: in test_ueberall_abmelden_trennt_alle_verbindungen
+    assert konten.claude_verbindungen(k["id"]) == [] and konten.geraete(k["id"]) == []
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'konten' has no attribute 'claude_verbindungen'
+----------------------------- Captured stderr call -----------------------------
+POST 201
+POST 200
+POST 303
+GET 200
+POST 303
+POST 200
+POST 201
+POST 200
+POST 303
+GET 200
+POST 303
+POST 200
+_________________ test_trennen_laesst_geraete_und_mitteilungen _________________
+[gw0] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_claude_trennen.py:164: in test_trennen_laesst_geraete_und_mitteilungen
+    trennen_per_seite(u, sitzung, konten.claude_verbindungen(k["id"])[0]["id"])
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'konten' has no attribute 'claude_verbindungen'
+----------------------------- Captured stderr call -----------------------------
+POST 201
+POST 200
+POST 303
+GET 200
+POST 303
+POST 200
+POST 201
+POST 200
+POST 303
+GET 200
+POST 303
+POST 200
+POST 200
+POST 303
+_______________ test_fremde_verbindung_weder_sehen_noch_trennen ________________
+[gw1] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_claude_trennen.py:135: in test_fremde_verbindung_weder_sehen_noch_trennen
+    fremd = [v["id"] for v in konten.claude_verbindungen(ka["id"])]
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'konten' has no attribute 'claude_verbindungen'
+----------------------------- Captured stderr call -----------------------------
+POST 201
+POST 200
+POST 303
+GET 200
+POST 303
+POST 200
+POST 201
+POST 200
+POST 303
+GET 200
+POST 303
+POST 200
+POST 201
+POST 200
+POST 303
+GET 200
+POST 303
+POST 200
+_____________________ test_nach_dem_trennen_neu_verbinden ______________________
+[gw0] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_claude_trennen.py:185: in test_nach_dem_trennen_neu_verbinden
+    alt = konten.claude_verbindungen(k["id"])[0]["id"]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'konten' has no attribute 'claude_verbindungen'
+----------------------------- Captured stderr call -----------------------------
+POST 201
+POST 200
+POST 303
+GET 200
+POST 303
+POST 200
+____________ test_konnektor_frieda_jedes_werkzeug_mit_readonlyhint _____________
+[gw2] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_claude_trennen.py:205: in test_konnektor_frieda_jedes_werkzeug_mit_readonlyhint
+    assert not ohne_angabe(a["result"]["tools"]), ohne_angabe(a["result"]["tools"])
+E   AssertionError: ['reisen_anlegen_anfragen', 'kalender', 'sprache_setzen', 'an_frieda_melden', 'profil_eintrag_setzen', 'profil_eintrag_entfernen']
+E   assert not ['reisen_anlegen_anfragen', 'kalender', 'sprache_setzen', 'an_frieda_melden', 'profil_eintrag_setzen', 'profil_eintrag_entfernen']
+E    +  where ['reisen_anlegen_anfragen', 'kalender', 'sprache_setzen', 'an_frieda_melden', 'profil_eintrag_setzen', 'profil_eintrag_entfernen'] = ohne_angabe([{'name': 'meine_reisen', 'description': 'Deine Reisen mit Rolle, Status, Link zur Seite und Link für die Claude-App; ... dieser Reise.', 'inputSchema': {'type': 'object', 'properties': {}}, 'annotations': {'readOnlyHint': True}, ...}, ...])
+----------------------------- Captured stderr call -----------------------------
+POST 201
+POST 200
+POST 303
+GET 200
+POST 303
+POST 200
+POST 200
+___________ test_konnektor_der_reise_jedes_werkzeug_mit_readonlyhint ___________
+[gw1] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_claude_trennen.py:212: in test_konnektor_der_reise_jedes_werkzeug_mit_readonlyhint
+    assert liste and not ohne_angabe(liste), (wer, ohne_angabe(liste))
+E   AssertionError: ('hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh', ['rueckmeldung_geben', 'aufgabe_anlegen', 'aufgabe_aendern', 'wunsch_aendern', 'gegenstand_packen', 'entscheiden', ...])
+E   assert ([{'name': 'ueberblick', 'description': 'Überblick über die Reise: Eckdaten, Tagesplan mit IDs, Anzahl offener Fragen, ... die Aufträge.', 'inputSchema': {'type': 'object', 'properties': {}}, 'annotations': {'readOnlyHint': True}, ...}, ...] and not ['rueckmeldung_geben', 'aufgabe_anlegen', 'aufgabe_aendern', 'wunsch_aendern', 'gegenstand_packen', 'entscheiden', ...])
+E    +  where ['rueckmeldung_geben', 'aufgabe_anlegen', 'aufgabe_aendern', 'wunsch_aendern', 'gegenstand_packen', 'entscheiden', ...] = ohne_angabe([{'name': 'ueberblick', 'description': 'Überblick über die Reise: Eckdaten, Tagesplan mit IDs, Anzahl offener Fragen, ... die Aufträge.', 'inputSchema': {'type': 'object', 'properties': {}}, 'annotations': {'readOnlyHint': True}, ...}, ...])
+________________ test_anzeigen_und_trennen_im_browser[chromium] ________________
+[gw1] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_claude_trennen.py:229: in test_anzeigen_und_trennen_im_browser
+    assert aus.returncode == 0, aus.stderr[-2000:]
+E   AssertionError: node:internal/modules/run_main:111
+E         triggerUncaughtException(
+E         ^
+E     
+E     locator.click: Timeout 30000ms exceeded.
+E     Call log:
+E     [2m  - waiting for locator('details').filter({ has: locator('summary').filter({ hasText: 'Claude-Verbindungen' }) }).locator('summary')[22m
+E     
+E         at engine/tests/seiten_claude_trennen.mjs:29:34 {
+E       name: 'TimeoutError'
+E     }
+E     
+E     Node.js v26.14.0
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['node', 'engine/...laude-einzeln-trennen/engine/tests/seiten_claude_trennen.mjs:29:34 {\n  name: 'TimeoutError'\n}\n\nNode.js v26.14.0\n").returncode
+----------------------------- Captured stderr call -----------------------------
+POST 201
+POST 200
+POST 303
+GET 200
+POST 303
+POST 200
+POST 201
+POST 200
+POST 303
+GET 200
+POST 303
+POST 200
+POST 200
+POST 303
+GET 200
+GET 200
+GET 200
+GET 200
+_________________ test_anzeigen_und_trennen_im_browser[webkit] _________________
+[gw0] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_claude_trennen.py:229: in test_anzeigen_und_trennen_im_browser
+    assert aus.returncode == 0, aus.stderr[-2000:]
+E   AssertionError: node:internal/modules/run_main:111
+E         triggerUncaughtException(
+E         ^
+E     
+E     locator.click: Timeout 30000ms exceeded.
+E     Call log:
+E     [2m  - waiting for locator('details').filter({ has: locator('summary').filter({ hasText: 'Claude-Verbindungen' }) }).locator('summary')[22m
+E     
+E         at engine/tests/seiten_claude_trennen.mjs:29:34 {
+E       name: 'TimeoutError'
+E     }
+E     
+E     Node.js v26.14.0
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['node', 'engine/...laude-einzeln-trennen/engine/tests/seiten_claude_trennen.mjs:29:34 {\n  name: 'TimeoutError'\n}\n\nNode.js v26.14.0\n").returncode
+----------------------------- Captured stderr call -----------------------------
+POST 201
+POST 200
+POST 303
+GET 200
+POST 303
+POST 200
+POST 201
+POST 200
+POST 303
+GET 200
+POST 303
+POST 200
+POST 200
+POST 303
+GET 200
+GET 200
+GET 200
+GET 200
+GET 200
+=========================== short test summary info ============================
+FAILED engine/tests/test_claude_trennen.py::test_verbindung_von_vor_dem_update_steht_in_der_liste
+FAILED engine/tests/test_claude_trennen.py::test_kontoseite_ohne_verbindung_verweist_auf_verbinden
+FAILED engine/tests/test_claude_trennen.py::test_eine_verbindung_trennen_die_andere_arbeitet_weiter
+FAILED engine/tests/test_claude_trennen.py::test_liste_nennt_name_seit_und_zuletzt
+FAILED engine/tests/test_claude_trennen.py::test_trennen_ueber_die_seite - At...
+FAILED engine/tests/test_claude_trennen.py::test_kontoseite_zeigt_verbindungen_vor_den_geraeten
+FAILED engine/tests/test_claude_trennen.py::test_ueberall_abmelden_trennt_alle_verbindungen
+FAILED engine/tests/test_claude_trennen.py::test_trennen_laesst_geraete_und_mitteilungen
+FAILED engine/tests/test_claude_trennen.py::test_fremde_verbindung_weder_sehen_noch_trennen
+FAILED engine/tests/test_claude_trennen.py::test_nach_dem_trennen_neu_verbinden
+FAILED engine/tests/test_claude_trennen.py::test_konnektor_frieda_jedes_werkzeug_mit_readonlyhint
+FAILED engine/tests/test_claude_trennen.py::test_konnektor_der_reise_jedes_werkzeug_mit_readonlyhint
+FAILED engine/tests/test_claude_trennen.py::test_anzeigen_und_trennen_im_browser[chromium]
+FAILED engine/tests/test_claude_trennen.py::test_anzeigen_und_trennen_im_browser[webkit]
+14 failed in 39.34s

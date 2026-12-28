@@ -10,6 +10,8 @@ Mit dem Konnektor lässt sich eine Reise in jedem normalen Claude-Chat nutzen (A
 - **Rückmeldungen** (`rueckmeldung_geben`, `frage_beantworten`, die Formulare der Webseite) sind Eingaben: Sie liegen in der Ablage der Reise, bis eine Organisator:in sie im AI-Client prüft, mit den Schreibwerkzeugen einträgt und mit `rueckmeldung_erledigen` abschließt (Kommentar für die Seite in einfachen Worten).
 - **Aufgaben** (AG-01 …) darf jede:r über die App und über die Webseite sofort anlegen, ändern und abhaken. Eine Aufgabe hängt an einer oder mehreren IDs oder an der Reise allgemein. Sie hat Titel, Zuständig, Priorität, „ab wann möglich“, Frist, Notiz, Status (offen, in Arbeit, erledigt, entfällt) und einen Verlauf. Gelöscht wird nie.
 
+- **Jedes Werkzeug sagt, ob es nur liest** (#782, PWA-19): `tools/list` trägt bei jedem Werkzeug `readOnlyHint`, `true` bei lesenden, `false` bei allen anderen (fehlt die Angabe, setzt der Konnektor `false`). Die Verbindung selbst lässt sich unter Mein Konto einzeln sehen und trennen (siehe `docs/konten.md`, Abschnitt „Claude-App“).
+
 ## Was Claude damit kann
 
 | Werkzeug | Wer | Was |

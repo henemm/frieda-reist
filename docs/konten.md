@@ -134,6 +134,12 @@ erkannt und bekommt darüber jederzeit wieder Zugang.
 - Ein schon benutzter Refresh-Token widerruft die ganze Familie.
 - „Überall abmelden“, Sperren und Löschen beenden auch den Zugriff der Claude-App.
 
+**Verbindungen einzeln sehen und trennen (#782):**
+- Eine Claude-Verbindung ist eine Familie von Tokens (`oauth_tokens`); sie entsteht mit dem Einlösen eines Codes und bleibt über jede Erneuerung dieselbe.
+- Mein Konto zeigt unter „Einstellungen“ vor „Angemeldete Geräte“ die Zeile „Claude-Verbindungen“ mit der Anzahl. Aufgeklappt stehen je Verbindung der Name des Programms, „verbunden seit“, „zuletzt benutzt“ und „Trennen“. Auch Verbindungen, die vor dem Update bestanden, stehen darin (kein neues Feld im Schema).
+- „Trennen“ (`konten.claude_trennen`) wirkt sofort und ohne Rückfrage: Das Access-Token wird abgewiesen, die Erneuerung endet mit `invalid_grant`. Angemeldete Geräte, Mitteilungen und andere Verbindungen bleiben unberührt; neu verbinden geht jederzeit. Eine fremde oder unbekannte Kennung ändert nichts.
+- „Zuletzt benutzt“ schreibt `oauth_konto` höchstens einmal je Stunde je Token.
+
 ## Warteliste (#382, Alpha)
 
 Grundsatz (Product Owner, 6.11.2026): Die freie Anmeldung bleibt offen. Die Warteliste steuert nur, wer Reisen anlegen

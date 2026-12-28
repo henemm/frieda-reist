@@ -11,3 +11,8 @@ deploy:
     - gh run list --branch main --limit 1 --json conclusion,headSha
   rollback:
     - git revert <commit>   # dann wieder als PR über die CI nach main
+# Testlauf der Prüfphase (qa_gate.py --run): ganze Suite parallel, ohne echte Reisen.
+# Die Umgebung liegt im Haupt-Checkout; so findet der Befehl sie auch in jeder Arbeitskopie.
+qa_gate:
+  test_command: '"$(git rev-parse --path-format=absolute --git-common-dir)/../engine/.venv/bin/python" -m pytest -q -n auto -rfE --tb=short engine/tests'
+  timeout: 2400
