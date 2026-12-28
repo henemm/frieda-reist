@@ -1101,6 +1101,12 @@ body > #startfehler{position:fixed;top:calc(10px + env(safe-area-inset-top,0px))
 /* Meldungen an die angemeldete Person in dieser Reise (#21): Hinweis mit den neuesten Meldungen, „Gelesen“ blendet sie aus */
 #fuerDich{align-items:flex-start}#fuerDich .fd-text{flex:1;min-width:0;display:grid;gap:2px;padding:6px 0;overflow-wrap:anywhere}
 #fuerDich a{color:var(--acc)}
+/* ---------- Molekül Installationshinweis (.installhinweis, #installieren, #783, PWA-24) ----------
+   Einmalige Karte „Frieda als App“ fest über der Leiste, auch auf schmalen Bildschirmen im Bild; Text und Knöpfe setzt installHinweis. */
+.installhinweis{position:fixed;z-index:10;left:10px;right:10px;bottom:calc(var(--tabbar-gap) - var(--hoehe-fehlt) + var(--tabbar-h) + 10px);
+  max-width:520px;margin:0 auto;flex-wrap:wrap;justify-content:flex-end;padding:10px 10px 10px 14px}
+.installhinweis .ih-text{flex:1 1 100%;min-width:0;display:grid;gap:2px}
+.installhinweis .ih-text p{margin:0}
 /* ---------- Glas (Liquid Glass: 35 %, Blur 8px, Sättigung 170 %) ----------
    Leitbild: Inhalt läuft bis an die Ränder, Bedienelemente schweben als Glas darüber (iOS 26/27).
    Ohne backdrop-filter bleibt das Glas deckend, sonst stünde Text auf Text. */
@@ -1220,6 +1226,7 @@ nav a.warn .zahl{background:var(--warn)}
 <main id="main" class="pico"></main>
 <footer class="fuss" id="fuss"><div id="release" data-release="__RELEASE__" hidden></div><ol id="aenderungen" class="fuss-aenderungen" hidden></ol><div id="push" hidden></div><div id="sprachen" hidden></div><p class="fuss-recht"><a href="/datenschutz" data-t="seite.rahmen.recht.datenschutz">Datenschutz</a><a href="/impressum" data-t="seite.rahmen.recht.impressum">Impressum</a><a href="/alpha" data-t="seite.rahmen.recht.alpha">Alpha-Hinweis</a></p></footer>
 <dialog id="rm" class="pico"></dialog>
+<div id="installieren" class="hinweis glas installhinweis" role="status" hidden><div class="ih-text"><strong data-t="seite.installhinweis.titel">Frieda als App</strong><p></p></div><button type="button" class="leise" data-ih="spaeter" data-t="seite.installhinweis.spaeter" hidden>Später</button><button type="button" data-ih="installieren" data-t="seite.installhinweis.installieren" hidden>Installieren</button><button type="button" data-ih="verstanden" data-t="seite.installhinweis.verstanden" hidden>Verstanden</button></div>
 <div class="leiste">
   <nav id="nav" aria-label="Kategorien" data-t-attr="aria-label=seite.rahmen.kategorien"></nav>
   <button type="button" id="suchKnopf" aria-label="Suchen (Taste /)" data-t-attr="aria-label=seite.rahmen.suchen_taste" aria-expanded="false" aria-controls="suchfeld"><svg class="sym" aria-hidden="true"><use href="#i-suche"/></svg><span aria-hidden="true" data-t="seite.rahmen.suche">Suche</span></button>
@@ -1670,7 +1677,7 @@ function zid(id) {
    Liste der Bausteine: docs/design.md nennt dieselben Namen, die Bausteinseite (#bausteine) zeichnet jeden, und
    engine/tests/test_design.py prüft das (ADR-0002, vier Stellen). Was ein Name tut, steht an seiner Funktion.
    Atome: T, zahlText, symbol, chip, etikett (CSS), langtext, merkmalWert, zid, planMarke, webLink, kartenLinks, datumText, datumKurz, zeitText, zahlMarke, nummerChip, bildEl, miniEl, bildNennung, bildEntferntZeilen, leiste (CSS), leistenPunkt, leistenZeit, leistenMarke, leistenZusatz
-   Moleküle: block, kennzahlLeiste, halteLeiste, zeitLeiste, herkunftJeWert, plKlapper, plAlleKnopf, merkmalListe, reiseText, reiterGruppe, ebeneKopf, kapitel, dingEtikett, listenZeile, terminZeile, zeilenKarte, frageZeile, rmEintrag, agEintrag, eintragGruppen, gruppenTitel, kartenLegende, umschalter, kontoKnopf, karteGrossKnopf, nameFeld, fehltZeile, optionChips, standLeiste, lageZeile, reiseEnde, mitreisende, buchungsStand, buchungChip, wahlZustand, belegeListe, einzelheiten, wegTabelle, herkunftZeile, quelleZeilen, heroZeile, ortLiegtIn, packSumme, packAufteilung, packSortKopf, packKategorienWahl, mitnehmenZeile, gegenstandZeile, entscheidung, startfehlerMeldung, statusWahl, galerieEl, kopfBild, bildHinzu, Rechtszeile (HTML im Fuß), Netzzeile (HTML unter dem Kopf)
+   Moleküle: block, kennzahlLeiste, halteLeiste, zeitLeiste, herkunftJeWert, plKlapper, plAlleKnopf, merkmalListe, reiseText, reiterGruppe, ebeneKopf, kapitel, dingEtikett, listenZeile, terminZeile, zeilenKarte, frageZeile, rmEintrag, agEintrag, eintragGruppen, gruppenTitel, kartenLegende, umschalter, kontoKnopf, karteGrossKnopf, nameFeld, fehltZeile, optionChips, standLeiste, lageZeile, reiseEnde, mitreisende, buchungsStand, buchungChip, wahlZustand, belegeListe, einzelheiten, wegTabelle, herkunftZeile, quelleZeilen, heroZeile, ortLiegtIn, packSumme, packAufteilung, packSortKopf, packKategorienWahl, mitnehmenZeile, gegenstandZeile, entscheidung, startfehlerMeldung, statusWahl, galerieEl, kopfBild, bildHinzu, Rechtszeile (HTML im Fuß), Netzzeile (HTML unter dem Kopf), Installationshinweis (HTML über der Leiste)
    Organismen: nachtZeile, dingKarte, aufenthaltZeile, haltZeilen, streckeZeile, wahlZeile, buchungBlock, stornierteBuchungen, wahlEinstieg, wahlVergleich, optionBlock, optionEinzelheiten, wahlKarte, tagKarte, wegVerlauf, tagEbenen, tagOrteZeilen, ortEbenen, ortDarin, leseAbschnitt, nachtAbschnitt, tagZeile, uebersichtKarte, tagesKarte, ohneTag, entschieden, dingKurzKarte, zeigeDing, amElement, artUebersicht, zuEntscheiden, zuBuchen, abschnittKarte, steckbrief, wuKarte, packTabelle, packGruppe, grossAnsicht, blatt, hochladenBlatt, bildEntfernenFragen, neuesBlatt
    Vorlagen: tagKachel, rmFormular, agFormular, ansichtTag, ansichtReise, ansichtZuTun, ansichtWissen, ansichtAbschnitt, ansichtOrt, ansichtFragen, ansichtAufgaben, ansichtWuensche, ansichtPackliste, ansichtPlanDetail, ansichtBausteine
    Klappen (#632, Product Owner 23.11.2026): beim Laden zu, offen nur der Kern (das gemerkte Tageskapitel, die Packliste, das
@@ -5280,6 +5287,9 @@ function ansichtBausteine(m) {
   teil("Molekül", "Startfehler-Meldung", "Bricht das Skript beim Start ab, steht oben diese Meldung mit „Neu laden“ statt eines leeren Bildschirms (#387). Muster.", sfMuster);
   teil("Molekül", "Netzzeile", "Schmale Zeile unter der Kopfzeile, solange das Netz fehlt oder Frieda gestört ist (#777). Muster.",
     el("div", {class: "netzzeile"}, T("seite.rahmen.offline")), el("div", {class: "netzzeile"}, T("seite.rahmen.gestoert")));
+  const ihMuster = el("div", {class: "hinweis glas"}, el("div", {class: "ih-text"}, el("strong", {}, T("seite.installhinweis.titel")),
+    el("p", {}, T("seite.installhinweis.iphone"))), el("button", {type: "button", disabled: ""}, T("seite.installhinweis.verstanden")));
+  teil("Molekül", "Installationshinweis", "Einmalige Karte über der Leiste: wie man Frieda als App installiert (#783). Muster.", ihMuster);
   teil("Molekül", "Ebenenkopf", "Titel einer Ebene der Tagesseite, rechts die Kennung.", ebeneKopf("Titel einer Ebene (Muster)", zid("Muster")));
   teil("Molekül", "Namensfeld", "Wer schreibt: aus dem Konto, sonst der Hinweis zum Anmelden.", nameFeld("bs-name"));
   const rmMusterVoll = {ziel: "Muster", status: "neu", art: "Kommentar", name: "Muster", erstellt: "2027-01-02T00:00:00Z", text: "Beispieltext (Muster)."};
@@ -7311,8 +7321,11 @@ function neuerStandHinweis() {
   RS_NEU = v.nummer;
   neuHinweis();
 }
-let RS_ZULETZT = 0;
+let RS_ZULETZT = 0, RS_GEFRAGT = false;   // RS_GEFRAGT: die erste Nachfrage ist beantwortet (oder entfiel), wartet der Installationshinweis ab
 async function reiseStandFragen(sofort) {
+  try { await reiseStandHolen(sofort); } finally { RS_GEFRAGT = true; }
+}
+async function reiseStandHolen(sofort) {
   if (!RS || !navigator.onLine || (!sofort && Date.now() - RS_ZULETZT < 60e3)) return;
   RS_ZULETZT = Date.now();
   try {
@@ -7350,6 +7363,52 @@ document.addEventListener("click", e => {
 releaseFuss();
 neuHinweis();
 reiseStandFragen(true);
+
+/* ---------- Installationshinweis (installHinweis, #783, PWA-24; Vorbild event-planer:paula/web/app.js#tippFaellig) ----------
+   Einmalige Karte „Frieda als App“ auf der Reiseseite im Browser. iPhone und iPad (Safari): der Weg über „Teilen“ mit „Verstanden“.
+   Android: nur, wenn der Browser die Installation anbietet (beforeinstallprompt), mit „Später“ und „Installieren“ (ruft das Angebot).
+   Jedes Wegtippen merkt sich das Gerät (rh-installhinweis), danach nie wieder. Nie in der installierten App, nie bei offener Eingabe
+   oder offenem Fenster, nie zugleich mit „Neue Version“, „Neu für dich“ oder den Neuerungen; erst, wenn der Service Worker
+   angemeldet ist und die erste Nachfrage nach dem Reise-Stand beantwortet ist. Die Schritte im Einzelnen stehen unter Mein Konto. */
+const IH_SPEICHER = "rh-installhinweis";
+const IH_APPLE = (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1))
+  && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
+let IH_ANGEBOT = null;   // das zurückgehaltene Angebot des Browsers (Android)
+const ihGemerkt = () => { try { return localStorage.getItem(IH_SPEICHER) === "1"; } catch (e) { return true; } };
+const ihAlsApp = () => navigator.standalone === true || !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+const ihGrob = () => !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+function installHinweis() {
+  const k = $("#installieren");
+  if (!k) return;
+  const art = IH_APPLE ? "iphone" : IH_ANGEBOT && ihGrob() ? "android" : null;
+  const sichtbar = id => { const x = $(id); return !!x && !x.hidden; };
+  const zeigen = !!art && MIT_DIENST && !ihGemerkt() && !ihAlsApp() && !!SW_REG && RS_GEFRAGT && !eingabeOffen()
+    && !sichtbar("#neu") && !sichtbar("#fuerDich") && !swWartet() && !(RS_NEU > 0) && !NEU_ANGEBOTEN.length;
+  if (zeigen) {
+    const titel = k.querySelector("strong"), text = k.querySelector("p"), tt = T("seite.installhinweis.titel"), tx = T(`seite.installhinweis.${art}`);
+    if (titel.textContent !== tt) titel.textContent = tt;
+    if (text.textContent !== tx) text.textContent = tx;
+    k.querySelectorAll("[data-ih]").forEach(b => {
+      const da = art === "iphone" ? b.dataset.ih === "verstanden" : b.dataset.ih !== "verstanden";
+      if (b.hidden === da) b.hidden = !da;
+    });
+  }
+  if (k.hidden === zeigen) k.hidden = !zeigen;
+}
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); IH_ANGEBOT = e; installHinweis(); });
+window.addEventListener("appinstalled", () => { IH_ANGEBOT = null; installHinweis(); });
+$("#installieren").addEventListener("click", e => {
+  const b = e.target.closest("[data-ih]");
+  if (!b) return;
+  try { localStorage.setItem(IH_SPEICHER, "1"); } catch (x) {}
+  if (b.dataset.ih === "installieren" && IH_ANGEBOT) { const a = IH_ANGEBOT; IH_ANGEBOT = null; Promise.resolve(a.prompt()).catch(() => {}); }
+  installHinweis();
+});
+["input", "change"].forEach(a => document.addEventListener(a, () => installHinweis(), true));
+document.addEventListener("close", () => installHinweis(), true);
+// Erscheint ein Hinweis oben, geht die Karte sofort weg, nicht erst bei der nächsten Prüfung
+new MutationObserver(() => installHinweis()).observe($(".meldungen"), {attributes: true, attributeFilter: ["hidden"], subtree: true});
+setInterval(installHinweis, 1000);
 
 /* ---------- Benachrichtigungen (Push, Issue #21): Heimat ist „Mein Konto“ (Entscheidung A vom 2.11.2026) ----------
    Ein- und ausgeschaltet wird je Gerät auf „Mein Konto“ (pushSchalter, Worker der Frieda-App an der Wurzel); der Fuß

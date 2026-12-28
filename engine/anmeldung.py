@@ -454,13 +454,14 @@ def abmelden_texte():
 
 
 PUSH_GERAET_TEXTE = ("einschalten", "ausschalten", "an", "aus_wo", "blockiert", "nicht_erlaubt", "fehler", "kein_browser",
-                     "installieren", "schritt1", "schritt2", "schritt3")
+                     "installieren")
 
 
 def push_geraet():
     """Platz für den Schalter dieses Geräts (Baustein pushSchalter): Den Zustand kennt nur der Browser, darum füllt
     engine/app/konto.js ihn; Texte und den öffentlichen Schlüssel bringt die Seite mit. Ohne Skript bleibt er leer."""
-    texte_json = json.dumps({n: tx("konto.push.geraet." + n) for n in PUSH_GERAET_TEXTE}, ensure_ascii=False)
+    texte_json = json.dumps({**{n: tx("konto.push.geraet." + n) for n in PUSH_GERAET_TEXTE},
+                             **{f"schritt{i}": tx(f"app.installieren.iphone.schritt{i}") for i in (1, 2, 3)}}, ensure_ascii=False)
     return (f'<div id="push-geraet" hidden data-schluessel="{esc(konten.push_schluessel("vapid_oeffentlich") or "")}" '
             f'data-texte="{esc(texte_json)}"></div>')
 
@@ -543,6 +544,15 @@ def kalender_formular(k, f):
             "nur_meine_aufgaben": f.get("nur_meine_aufgaben") == "ja",
             "erinnerung_fristen": f.get("erinnerung_fristen", ""), "erinnerung_termine": f.get("erinnerung_termine", ""),
             "reisen_aus": [r for r in reisen if f.get("reise_" + r) != "ja"]}
+
+
+def als_app_zeile():
+    """Punkt „Als App installieren“ der Einstellungen (#783, BED-09): die Schritte für iPhone/iPad und Android, dieselben Texte wie
+    bei den Benachrichtigungen. In der installierten App blendet engine/app/konto.js ihn aus."""
+    def weg(wer, n):
+        return (f'<h3>{esc(tx(f"app.installieren.{wer}.titel"))}</h3><ol class="schritte">'
+                + "".join(f'<li>{esc(tx(f"app.installieren.{wer}.schritt{i}"))}</li>' for i in range(1, n + 1)) + "</ol>")
+    return einstellung("als-app", tx("app.installieren.titel"), "", weg("iphone", 3) + weg("android", 2))
 
 
 def rolle_marke(rolle):
@@ -1208,7 +1218,8 @@ def konto_seite(k, reise_info, meldung="", hinweis="", adresse_neu="", offen="")
                              f'<select id="sprache" name="sprache">{sprachen}</select>', tx("konto.seite.speichern"), "leise"),
                     offen == "sprache"),
         claude_zeile(k, offen == "claude"),
-        einstellung("geraete", tx("konto.seite.geraete"), str(len(geraete)), f'<ul class="geraete">{geraete_liste}</ul>', offen == "geraete")))
+        einstellung("geraete", tx("konto.seite.geraete"), str(len(geraete)), f'<ul class="geraete">{geraete_liste}</ul>', offen == "geraete"),
+        als_app_zeile()))
     kopf = (f'<header class="kopf breit"><span><img src="/favicon.svg" alt="">Frieda</span><nav class="kopf-rechts">'
             f'<a class="kopf-link" href="/info/">{esc(tx("info.link"))}</a>'
             f'<form method="post" action="/abmelden" data-geraet-leeren><button class="link">{esc(tx("konto.seite.abmelden"))}</button></form></nav></header>')

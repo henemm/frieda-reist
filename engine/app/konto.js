@@ -114,6 +114,9 @@
   const ort = document.getElementById("push-geraet");
   const SW_DA = "serviceWorker" in navigator;
   if (SW_DA) navigator.serviceWorker.register("/sw.js", {scope: "/"}).catch(() => {});
+  const ALS_APP = navigator.standalone === true || !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  const alsAppPunkt = document.getElementById("als-app");   // #783: in der installierten App ist der Punkt „Als App installieren“ überflüssig
+  if (alsAppPunkt && ALS_APP) alsAppPunkt.hidden = true;
   if (!ort) return;
   const ausOrt = document.getElementById("push-geraet-aus");
 
@@ -123,7 +126,6 @@
   const SCHLUESSEL = ort.dataset.schluessel || "";
   const PUSH_DA = SW_DA && "PushManager" in window && "Notification" in window;
   const APPLE_MOBIL = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const ALS_APP = navigator.standalone === true || !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches);
 
   function el(tag, attr, ...kinder) {
     const e = document.createElement(tag);
