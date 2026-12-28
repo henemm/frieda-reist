@@ -1,0 +1,249 @@
+bringing up nodes...
+bringing up nodes...
+
+.FFFFFF.FFFFFFF.FFF.FFFFFFFF                                             [100%]
+=================================== FAILURES ===================================
+_ test_zeile_beim_oeffnen_aus_dem_speicher[chromium-weg-Ohne Netz: gespeicherter Stand.] _
+[gw0] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_netz_oder_dienst_777.py:60: in test_zeile_beim_oeffnen_aus_dem_speicher
+    assert e["zeile"] == satz and e["bleibt"] == satz and e["danach"] == "", e
+E   AssertionError: {'fehler': [], 'vorher': '', 'titel': 'Beispielreise – Malerweg in vier Tagen', 'zeile': '', ...}
+E   assert ('' == 'Ohne Netz: g...herter Stand.'
+E     
+E     - Ohne Netz: gespeicherter Stand.)
+_______________ test_haengende_antwort_erst_nach_10_s[chromium] ________________
+[gw1] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_netz_oder_dienst_777.py:65: in test_haengende_antwort_erst_nach_10_s
+    assert e["nach9"] == "" and e["nach10"] == OHNE_NETZ, e
+E   AssertionError: {'fehler': [], 'nach9': '', 'nach10': ''}
+E   assert ('' == '' and '' == 'Ohne Netz: g...herter Stand.'
+E     
+E     - Ohne Netz: gespeicherter Stand.)
+______________ test_wieder_netz_heisst_nicht_wieder_da[chromium] _______________
+[gw1] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_netz_oder_dienst_777.py:70: in test_wieder_netz_heisst_nicht_wieder_da
+    assert e["zeile"] == e["bleibt"] == OHNE_NETZ, e
+E   AssertionError: {'fehler': [], 'zeile': 'Ohne Netz: gespeicherter Stand. Rückmeldungen werden nachgereicht, Aufgaben erst wieder mit N... gespeicherter Stand. Rückmeldungen werden nachgereicht, Aufgaben erst wieder mit Netz änderbar.', 'gestoert': '', ...}
+E   assert 'Ohne Netz: g...etz änderbar.' == 'Ohne Netz: g...herter Stand.'
+E     
+E     - Ohne Netz: gespeicherter Stand.
+E     + Ohne Netz: gespeicherter Stand. Rückmeldungen werden nachgereicht, Aufgaben erst wieder mit Netz änderbar.
+_ test_zeile_beim_oeffnen_aus_dem_speicher[chromium-502-Frieda ist gerade gest\xf6rt: gespeicherter Stand.] _
+[gw0] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_netz_oder_dienst_777.py:60: in test_zeile_beim_oeffnen_aus_dem_speicher
+    assert e["zeile"] == satz and e["bleibt"] == satz and e["danach"] == "", e
+E   AssertionError: {'fehler': [], 'vorher': '', 'titel': 'Beispielreise – Malerweg in vier Tagen', 'zeile': '', ...}
+E   assert ('' == 'Frieda ist g...herter Stand.'
+E     
+E     - Frieda ist gerade gestört: gespeicherter Stand.)
+___________ test_ausgang_geht_ohne_ereignis_online_hinaus[chromium] ____________
+[gw2] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_netz_oder_dienst_777.py:76: in test_ausgang_geht_ohne_ereignis_online_hinaus
+    assert e["zeile"] == GESTOERT and e["wartet"] == 1, e
+E   AssertionError: {'fehler': [], 'zeile': '', 'wartet': 1, 'danach': '', ...}
+E   assert ('' == 'Frieda ist g...herter Stand.'
+E     
+E     - Frieda ist gerade gestört: gespeicherter Stand.)
+_ test_ersatzseite_ohne_gespeicherten_stand[chromium-502-Frieda ist gerade gest\xf6rt-Versuch es in ein paar Minuten noch einmal.] _
+[gw0] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_netz_oder_dienst_777.py:102: in test_ersatzseite_ohne_gespeicherten_stand
+    assert s["titel"] == titel and satz in s["text"] and "auf deinem Gerät noch nicht gespeichert" in s["text"], e
+E   AssertionError: {'fehler': [], 'seite': {'titel': '502 Bad Gateway', 'text': '502 Bad Gateway', 'knopf': '', 'lang': '', ...}}
+E   assert ('502 Bad Gateway' == 'Frieda ist gerade gestört'
+E     
+E     - Frieda ist gerade gestört
+E     + 502 Bad Gateway)
+______ test_bereiche_sagen_bei_stoerung_nicht_keine_verbindung[chromium] _______
+[gw1] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_netz_oder_dienst_777.py:112: in test_bereiche_sagen_bei_stoerung_nicht_keine_verbindung
+    assert not KEINE_VERBINDUNG.search(text) and "mit Netz" not in text, (ort, KEINE_VERBINDUNG.findall(text))
+E   AssertionError: ('rueckmeldungen', ['keine Verbindung', 'keine Verbindung'])
+E   assert (not <re.Match object; span=(1153, 1169), match='keine Verbindung'>)
+E    +  where <re.Match object; span=(1153, 1169), match='keine Verbindung'> = <built-in method search of re.Pattern object at 0x10cc2f4d0>('Beispielreise – Malerweg in vier Tagen\nDresden und Sächsische Schweiz, 13.–16.5.2027 · erfundenes Beispiel\nPlanung\...che\nDeutsch\nEnglish\n\nDatenschutz\nImpressum\nAlpha-Hinweis\n\nVarianten\nZu tun\nWissen\nWünsche\nPackliste\nSuche')
+E    +    where <built-in method search of re.Pattern object at 0x10cc2f4d0> = re.compile('keine Verbindung|no connection', re.IGNORECASE).search
+__________ test_seitenaufruf_zeigt_gespeicherten_stand[chromium-502] ___________
+[gw3] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_netz_oder_dienst_777.py:93: in test_seitenaufruf_zeigt_gespeicherten_stand
+    assert ablauf(seiten, "seite_mit_stand_" + fall)["titel"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_netz_oder_dienst_777.py:50: in ablauf
+    assert "abbruch" not in e and e["fehler"] == [], (name, e)
+E   AssertionError: ('seite_mit_stand_502', {'fehler': [], 'abbruch': "TimeoutError: page.waitForSelector: Timeout 20000ms exceeded.
+E     Call log:
+E     \x1b[2m  - waiting for locator('html[data-geladen]')\x1b[22m
+E     "})
+E   assert ('abbruch' not in {'fehler': [], 'abbruch': "TimeoutError: page.waitForSelector: Timeout 20000ms exceeded.\nCall log:\n\x1b[2m  - waiting for locator('html[data-geladen]')\x1b[22m\n"})
+_ test_ersatzseite_ohne_gespeicherten_stand[chromium-weg-Kein Netz-Sobald du wieder Netz hast, versuch es noch einmal.] _
+[gw3] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_netz_oder_dienst_777.py:100: in test_ersatzseite_ohne_gespeicherten_stand
+    e = ablauf(seiten, "seite_ohne_stand_" + fall)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_netz_oder_dienst_777.py:50: in ablauf
+    assert "abbruch" not in e and e["fehler"] == [], (name, e)
+E   AssertionError: ('seite_ohne_stand_weg', {'fehler': [], 'abbruch': 'Error: page.goto: net::ERR_FAILED at http://localhost:53884/beispiel/?neu=1
+E     Call log:
+E     \x1b[2m  - navigating to "http://localhost:53884/beispiel/?neu=1", waiting until "load"\x1b[22m
+E     '})
+E   assert ('abbruch' not in {'fehler': [], 'abbruch': 'Error: page.goto: net::ERR_FAILED at http://localhost:53884/beispiel/?neu=1\nCall log:\n\x1b[2m  - navigating to "http://localhost:53884/beispiel/?neu=1", waiting until "load"\x1b[22m\n'})
+_____________________ test_zeile_verdeckt_nichts[chromium] _____________________
+[gw1] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_netz_oder_dienst_777.py:129: in test_zeile_verdeckt_nichts
+    assert e["zeile"] == GESTOERT, e
+E   AssertionError: {'fehler': [], 'zeile': ''}
+E   assert '' == 'Frieda ist g...herter Stand.'
+E     
+E     - Frieda ist gerade gestört: gespeicherter Stand.
+_ test_zeile_beim_oeffnen_aus_dem_speicher[webkit-weg-Ohne Netz: gespeicherter Stand.] _
+[gw2] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_netz_oder_dienst_777.py:60: in test_zeile_beim_oeffnen_aus_dem_speicher
+    assert e["zeile"] == satz and e["bleibt"] == satz and e["danach"] == "", e
+E   AssertionError: {'fehler': [], 'vorher': '', 'titel': 'Beispielreise – Malerweg in vier Tagen', 'zeile': '', ...}
+E   assert ('' == 'Ohne Netz: g...herter Stand.'
+E     
+E     - Ohne Netz: gespeicherter Stand.)
+_______________ test_wieder_netz_heisst_nicht_wieder_da[webkit] ________________
+[gw1] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_netz_oder_dienst_777.py:70: in test_wieder_netz_heisst_nicht_wieder_da
+    assert e["zeile"] == e["bleibt"] == OHNE_NETZ, e
+E   AssertionError: {'fehler': [], 'zeile': 'Ohne Netz: gespeicherter Stand. Rückmeldungen werden nachgereicht, Aufgaben erst wieder mit N... gespeicherter Stand. Rückmeldungen werden nachgereicht, Aufgaben erst wieder mit Netz änderbar.', 'gestoert': '', ...}
+E   assert 'Ohne Netz: g...etz änderbar.' == 'Ohne Netz: g...herter Stand.'
+E     
+E     - Ohne Netz: gespeicherter Stand.
+E     + Ohne Netz: gespeicherter Stand. Rückmeldungen werden nachgereicht, Aufgaben erst wieder mit Netz änderbar.
+________________ test_haengende_antwort_erst_nach_10_s[webkit] _________________
+[gw2] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_netz_oder_dienst_777.py:65: in test_haengende_antwort_erst_nach_10_s
+    assert e["nach9"] == "" and e["nach10"] == OHNE_NETZ, e
+E   AssertionError: {'fehler': [], 'nach9': '', 'nach10': ''}
+E   assert ('' == '' and '' == 'Ohne Netz: g...herter Stand.'
+E     
+E     - Ohne Netz: gespeicherter Stand.)
+_ test_ersatzseite_ohne_gespeicherten_stand[webkit-weg-Kein Netz-Sobald du wieder Netz hast, versuch es noch einmal.] _
+[gw1] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_netz_oder_dienst_777.py:100: in test_ersatzseite_ohne_gespeicherten_stand
+    e = ablauf(seiten, "seite_ohne_stand_" + fall)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_netz_oder_dienst_777.py:50: in ablauf
+    assert "abbruch" not in e and e["fehler"] == [], (name, e)
+E   AssertionError: ('seite_ohne_stand_weg', {'fehler': ['FetchEvent.respondWith received an error: TypeError: Load failed', 'Cannot load ...failed
+E     Call log:
+E     \x1b[2m  - navigating to "http://localhost:53953/beispiel/?neu=1", waiting until "load"\x1b[22m
+E     '})
+E   assert ('abbruch' not in {'fehler': ['FetchEvent.respondWith received an error: TypeError: Load failed', 'Cannot load http: /localhost:53953/be... failed\nCall log:\n\x1b[2m  - navigating to "http://localhost:53953/beispiel/?neu=1", waiting until "load"\x1b[22m\n'})
+__________________ test_angefangene_eingabe_bleibt[chromium] ___________________
+[gw0] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_netz_oder_dienst_777.py:141: in test_angefangene_eingabe_bleibt
+    assert w == {"zeilen": [OHNE_NETZ, GESTOERT, ""], "wert": "Angefangen (Beispiel)"}, name
+E   AssertionError: rueckmeldung
+E   assert {'zeilen': ['...n (Beispiel)'} == {'zeilen': ['...n (Beispiel)'}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'zeilen': ['', '', '']} != {'zeilen': ['Ohne Netz: gespeicherter Stand.', 'Frieda ist gerade gestört: gespeicherter Stand.', '']}
+E     Use -v to get more diff
+____________ test_ausgang_geht_ohne_ereignis_online_hinaus[webkit] _____________
+[gw3] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_netz_oder_dienst_777.py:76: in test_ausgang_geht_ohne_ereignis_online_hinaus
+    assert e["zeile"] == GESTOERT and e["wartet"] == 1, e
+E   AssertionError: {'fehler': [], 'zeile': '', 'wartet': 1, 'danach': '', ...}
+E   assert ('' == 'Frieda ist g...herter Stand.'
+E     
+E     - Frieda ist gerade gestört: gespeicherter Stand.)
+_______________________ test_texte_in_jeder_sprache[de] ________________________
+[gw3] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_netz_oder_dienst_777.py:121: in test_texte_in_jeder_sprache
+    assert t.get(k), k
+E   AssertionError: seite.rahmen.gestoert
+E   assert None
+E    +  where None = <built-in method get of dict object at 0x1082d69c0>('seite.rahmen.gestoert')
+E    +    where <built-in method get of dict object at 0x1082d69c0> = {'seite.kreis.hinweis': '„{titel}“ verweist im Kreis oder zu tief auf andere Dinge und hat hier keinen Platz. Bitte in...us.vorgeschlagen': 'vorgeschlagen', 'seite.status.favorisiert': 'favorisiert', 'seite.status.gewaehlt': 'gewählt', ...}.get
+_______________________ test_texte_in_jeder_sprache[en] ________________________
+[gw3] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_netz_oder_dienst_777.py:121: in test_texte_in_jeder_sprache
+    assert t.get(k), k
+E   AssertionError: seite.rahmen.gestoert
+E   assert None
+E    +  where None = <built-in method get of dict object at 0x1082d4780>('seite.rahmen.gestoert')
+E    +    where <built-in method get of dict object at 0x1082d4780> = {'seite.kreis.hinweis': '“{titel}” points around in a circle or too deeply at other things and has no place here. Plea...ite.status.vorgeschlagen': 'proposed', 'seite.status.favorisiert': 'favourite', 'seite.status.gewaehlt': 'chosen', ...}.get
+_______ test_bereiche_sagen_bei_stoerung_nicht_keine_verbindung[webkit] ________
+[gw1] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_netz_oder_dienst_777.py:112: in test_bereiche_sagen_bei_stoerung_nicht_keine_verbindung
+    assert not KEINE_VERBINDUNG.search(text) and "mit Netz" not in text, (ort, KEINE_VERBINDUNG.findall(text))
+E   AssertionError: ('rueckmeldungen', ['keine Verbindung', 'keine Verbindung'])
+E   assert (not <re.Match object; span=(1154, 1170), match='keine Verbindung'>)
+E    +  where <re.Match object; span=(1154, 1170), match='keine Verbindung'> = <built-in method search of re.Pattern object at 0x10cc2f4d0>('Beispielreise – Malerweg in vier Tagen\nDresden und Sächsische Schweiz, 13.–16.5.2027 · erfundenes Beispiel\nPlanung\...e: \nDeutsch\n\nEnglish\nDatenschutz\nImpressum\nAlpha-Hinweis\nVarianten\nZu tun\nWissen\nWünsche\nPackliste\n\nSuche')
+E    +    where <built-in method search of re.Pattern object at 0x10cc2f4d0> = re.compile('keine Verbindung|no connection', re.IGNORECASE).search
+_ test_zeile_beim_oeffnen_aus_dem_speicher[webkit-502-Frieda ist gerade gest\xf6rt: gespeicherter Stand.] _
+[gw0] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_netz_oder_dienst_777.py:60: in test_zeile_beim_oeffnen_aus_dem_speicher
+    assert e["zeile"] == satz and e["bleibt"] == satz and e["danach"] == "", e
+E   AssertionError: {'fehler': [], 'vorher': '', 'titel': 'Beispielreise – Malerweg in vier Tagen', 'zeile': '', ...}
+E   assert ('' == 'Frieda ist g...herter Stand.'
+E     
+E     - Frieda ist gerade gestört: gespeicherter Stand.)
+______________________ test_zeile_verdeckt_nichts[webkit] ______________________
+[gw1] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_netz_oder_dienst_777.py:129: in test_zeile_verdeckt_nichts
+    assert e["zeile"] == GESTOERT, e
+E   AssertionError: {'fehler': [], 'zeile': ''}
+E   assert '' == 'Frieda ist g...herter Stand.'
+E     
+E     - Frieda ist gerade gestört: gespeicherter Stand.
+___________ test_seitenaufruf_zeigt_gespeicherten_stand[webkit-502] ____________
+[gw2] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_netz_oder_dienst_777.py:93: in test_seitenaufruf_zeigt_gespeicherten_stand
+    assert ablauf(seiten, "seite_mit_stand_" + fall)["titel"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_netz_oder_dienst_777.py:50: in ablauf
+    assert "abbruch" not in e and e["fehler"] == [], (name, e)
+E   AssertionError: ('seite_mit_stand_502', {'fehler': [], 'abbruch': "TimeoutError: page.waitForSelector: Timeout 20000ms exceeded.
+E     Call log:
+E     \x1b[2m  - waiting for locator('html[data-geladen]')\x1b[22m
+E     "})
+E   assert ('abbruch' not in {'fehler': [], 'abbruch': "TimeoutError: page.waitForSelector: Timeout 20000ms exceeded.\nCall log:\n\x1b[2m  - waiting for locator('html[data-geladen]')\x1b[22m\n"})
+_ test_ersatzseite_ohne_gespeicherten_stand[webkit-502-Frieda ist gerade gest\xf6rt-Versuch es in ein paar Minuten noch einmal.] _
+[gw2] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_netz_oder_dienst_777.py:102: in test_ersatzseite_ohne_gespeicherten_stand
+    assert s["titel"] == titel and satz in s["text"] and "auf deinem Gerät noch nicht gespeichert" in s["text"], e
+E   AssertionError: {'fehler': [], 'seite': {'titel': '502 Bad Gateway', 'text': '502 Bad Gateway', 'knopf': '', 'lang': '', ...}}
+E   assert ('502 Bad Gateway' == 'Frieda ist gerade gestört'
+E     
+E     - Frieda ist gerade gestört
+E     + 502 Bad Gateway)
+___________________ test_angefangene_eingabe_bleibt[webkit] ____________________
+[gw0] darwin -- Python 3.12.15 ~/Developer/frieda-reist/engine/.venv/bin/python
+engine/tests/test_netz_oder_dienst_777.py:141: in test_angefangene_eingabe_bleibt
+    assert w == {"zeilen": [OHNE_NETZ, GESTOERT, ""], "wert": "Angefangen (Beispiel)"}, name
+E   AssertionError: rueckmeldung
+E   assert {'zeilen': ['...n (Beispiel)'} == {'zeilen': ['...n (Beispiel)'}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'zeilen': ['', '', '']} != {'zeilen': ['Ohne Netz: gespeicherter Stand.', 'Frieda ist gerade gestört: gespeicherter Stand.', '']}
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED engine/tests/test_netz_oder_dienst_777.py::test_zeile_beim_oeffnen_aus_dem_speicher[chromium-weg-Ohne Netz: gespeicherter Stand.]
+FAILED engine/tests/test_netz_oder_dienst_777.py::test_haengende_antwort_erst_nach_10_s[chromium]
+FAILED engine/tests/test_netz_oder_dienst_777.py::test_wieder_netz_heisst_nicht_wieder_da[chromium]
+FAILED engine/tests/test_netz_oder_dienst_777.py::test_zeile_beim_oeffnen_aus_dem_speicher[chromium-502-Frieda ist gerade gest\xf6rt: gespeicherter Stand.]
+FAILED engine/tests/test_netz_oder_dienst_777.py::test_ausgang_geht_ohne_ereignis_online_hinaus[chromium]
+FAILED engine/tests/test_netz_oder_dienst_777.py::test_ersatzseite_ohne_gespeicherten_stand[chromium-502-Frieda ist gerade gest\xf6rt-Versuch es in ein paar Minuten noch einmal.]
+FAILED engine/tests/test_netz_oder_dienst_777.py::test_bereiche_sagen_bei_stoerung_nicht_keine_verbindung[chromium]
+FAILED engine/tests/test_netz_oder_dienst_777.py::test_seitenaufruf_zeigt_gespeicherten_stand[chromium-502]
+FAILED engine/tests/test_netz_oder_dienst_777.py::test_ersatzseite_ohne_gespeicherten_stand[chromium-weg-Kein Netz-Sobald du wieder Netz hast, versuch es noch einmal.]
+FAILED engine/tests/test_netz_oder_dienst_777.py::test_zeile_verdeckt_nichts[chromium]
+FAILED engine/tests/test_netz_oder_dienst_777.py::test_zeile_beim_oeffnen_aus_dem_speicher[webkit-weg-Ohne Netz: gespeicherter Stand.]
+FAILED engine/tests/test_netz_oder_dienst_777.py::test_wieder_netz_heisst_nicht_wieder_da[webkit]
+FAILED engine/tests/test_netz_oder_dienst_777.py::test_haengende_antwort_erst_nach_10_s[webkit]
+FAILED engine/tests/test_netz_oder_dienst_777.py::test_ersatzseite_ohne_gespeicherten_stand[webkit-weg-Kein Netz-Sobald du wieder Netz hast, versuch es noch einmal.]
+FAILED engine/tests/test_netz_oder_dienst_777.py::test_angefangene_eingabe_bleibt[chromium]
+FAILED engine/tests/test_netz_oder_dienst_777.py::test_ausgang_geht_ohne_ereignis_online_hinaus[webkit]
+FAILED engine/tests/test_netz_oder_dienst_777.py::test_texte_in_jeder_sprache[de]
+FAILED engine/tests/test_netz_oder_dienst_777.py::test_texte_in_jeder_sprache[en]
+FAILED engine/tests/test_netz_oder_dienst_777.py::test_bereiche_sagen_bei_stoerung_nicht_keine_verbindung[webkit]
+FAILED engine/tests/test_netz_oder_dienst_777.py::test_zeile_beim_oeffnen_aus_dem_speicher[webkit-502-Frieda ist gerade gest\xf6rt: gespeicherter Stand.]
+FAILED engine/tests/test_netz_oder_dienst_777.py::test_zeile_verdeckt_nichts[webkit]
+FAILED engine/tests/test_netz_oder_dienst_777.py::test_seitenaufruf_zeigt_gespeicherten_stand[webkit-502]
+FAILED engine/tests/test_netz_oder_dienst_777.py::test_ersatzseite_ohne_gespeicherten_stand[webkit-502-Frieda ist gerade gest\xf6rt-Versuch es in ein paar Minuten noch einmal.]
+FAILED engine/tests/test_netz_oder_dienst_777.py::test_angefangene_eingabe_bleibt[webkit]
+24 failed, 4 passed in 62.32s (0:01:02)
