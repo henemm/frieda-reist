@@ -290,7 +290,7 @@ details.entscheidung>.etikett{margin:4px 0 6px}
   width:max-content;max-width:100%;scrollbar-width:none}
 .pico .reiterleiste button{flex:none;width:auto;margin:0;min-height:40px;padding:0 16px;border:0;border-radius:var(--r-pille);background:none;box-shadow:none;transition:none;
   color:var(--mut);--pico-color:var(--mut);--pico-background-color:transparent;font:600 var(--t-text)/1 var(--font-text);white-space:nowrap;cursor:pointer}
-.pico .reiterleiste button[aria-selected="true"]{background:var(--card);color:var(--fg);--pico-color:var(--fg);box-shadow:var(--schatten-klein)}
+.pico .reiterleiste button[aria-selected="true"],.pico .reiterleiste button[aria-pressed="true"]{background:var(--card);color:var(--fg);--pico-color:var(--fg);box-shadow:var(--schatten-klein)}
 @media (hover:hover){.pico .reiterleiste button:hover{color:var(--fg);--pico-color:var(--fg)}}
 /* ---------- Ebenenkopf: Titel einer Ebene, rechts die Kennung ---------- */
 .ebene-kopf{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
@@ -1222,7 +1222,7 @@ nav a.warn .zahl{background:var(--warn)}
 <dialog id="rm" class="pico"></dialog>
 <div class="leiste">
   <nav id="nav" aria-label="Kategorien" data-t-attr="aria-label=seite.rahmen.kategorien"></nav>
-  <button type="button" id="suchKnopf" aria-label="Suchen (Taste /)" data-t-attr="aria-label=seite.rahmen.suchen_taste" aria-expanded="false" aria-controls="suchfeld"><svg class="sym" aria-hidden="true"><use href="#i-suche"/></svg><span aria-hidden="true" data-t="seite.rahmen.suche">Suche</span></button>
+  <button type="button" id="suchKnopf" aria-label="Suche (Taste /)" data-t-attr="aria-label=seite.rahmen.suchen_taste" aria-expanded="false" aria-controls="suchfeld"><svg class="sym" aria-hidden="true"><use href="#i-suche"/></svg><span aria-hidden="true" data-t="seite.rahmen.suche">Suche</span></button>
   <form id="suchfeld" role="search" hidden>
     <svg class="sym" aria-hidden="true"><use href="#i-suche"/></svg>
     <input id="suche" type="search" placeholder="Ort, Stichwort, ID …" aria-label="Im Handbuch suchen" data-t-attr="placeholder=seite.rahmen.suche_platzhalter;aria-label=seite.rahmen.suche_label" autocomplete="off" autocapitalize="off" enterkeyhint="search">
@@ -2050,7 +2050,7 @@ function abschnittInhalt(a, ohneTitel, kennzahlen) {
     if (a.nach) s.append(el("div", {html: a.nach}));
   }
   // Tage und Unterkünfte stehen an ihrer Heimat (Zeitachse, Tagesseite, Zu tun; ADR-0003, #214); hier nur der Text
-  if (a.typ === "ort") { const e = ortEbenen(einmal(a.bloecke), kennzahlen); if (e) s.append(e); }
+  if (a.typ === "ort") { const e = ortEbenen(einmal(a.bloecke), kennzahlen, true); if (e) s.append(e); }
   else einmal(a.bloecke).forEach(b => s.append(block(b, false, kennzahlen)));
   return s;
 }
@@ -3092,8 +3092,8 @@ function wahlVergleich(w, liste, datum) {
     el("thead", {}, el("tr", {}, spaltenKopf("_titel", T("seite.vergleich.moeglichkeit")), zeilen.map(k => spaltenKopf(k.id, k.name)))),
     el("tbody", {}, reihe.flatMap(o => { const auf = z.auf.includes(o.id), hero = heroZeile(w, werte(o), datum);
       return [el("tr", {class: ["wm-zeile", an(o), auf ? "auf" : ""].filter(Boolean).join(" "), id: o.id, "data-ziel": o.id, tabindex: "0",
-          "aria-expanded": String(auf), "data-vgl-zeile": s + "|" + o.id},
-        el("th", {scope: "row"}, el("span", {class: "wm-titel"}, el("span", {class: "wm-pfeil", "aria-hidden": "true"}, "›"), o.titel),
+          "data-vgl-zeile": s + "|" + o.id},
+        el("th", {scope: "row", "aria-expanded": String(auf)}, el("span", {class: "wm-titel"}, el("span", {class: "wm-pfeil", "aria-hidden": "true"}, "›"), o.titel),
           el("span", {class: "wm-unter"}, imPlan(o)), (o.orte || []).length ? ortChips(o.orte) : null),
         zeilen.map(k => el("td", {}, zelle(k, werte(o)[k.id])))),
         // Hero (#343): eine Zeile über alle Spalten direkt unter der Möglichkeit; wandert beim Sortieren mit, klappt nichts auf
@@ -4654,11 +4654,11 @@ function wegKurz(inhalt) {
   return rahmen;
 }
 // Organismus Leseabschnitt: Titel mit Sprechblase, Text ohne Rahmen; Orte und Karte des Abschnitts, wenn es sie gibt
-const leseAbschnitt = (b, kz) => el("div", {class: "lese-abschnitt ziel", id: b.id, "data-ziel": b.id},
-  el("div", {class: "lese-kopf"}, el("h4", {}, b.titel), zid(b.id)), b.orte ? ortChips(b.orte) : null, wissenKarte(b.id), reiseText(b.html, kz));
+const leseAbschnitt = (b, kz, direktUnterH2) => el("div", {class: "lese-abschnitt ziel", id: b.id, "data-ziel": b.id},
+  el("div", {class: "lese-kopf"}, el("h4", direktUnterH2 ? {"aria-level": "3"} : {}, b.titel), zid(b.id)), b.orte ? ortChips(b.orte) : null, wissenKarte(b.id), reiseText(b.html, kz));
 // Abschnitte eines Orts als Ebenen ohne Kasten, alle offen, in einer Lesespalte (B2-Regel 3, #58). Eine Spalte gilt für
 // jede Reise: welche Abschnitte zum Nachschlagen gehören, weiß nur die Reise (ADR-0001).
-const ortEbenen = (bloecke, kz) => bloecke.length ? el("div", {class: "lese-spalte"}, bloecke.map(b => leseAbschnitt(b, kz))) : null;
+const ortEbenen = (bloecke, kz, direktUnterH2) => bloecke.length ? el("div", {class: "lese-spalte"}, bloecke.map(b => leseAbschnitt(b, kz, direktUnterH2))) : null;
 // Organismus Ebenen einer Etappe am Tag -> {weg, unterwegs, hintergrund, quellen} (fehlende Ebenen: null)
 function tagEbenen(t, etappen) {
   const teile = {weg: [], unterwegs: [], hintergrund: [], quellen: []};
@@ -5556,6 +5556,7 @@ function ansichtBausteine(m) {
       box.childNodes.length ? box : el("p", {class: "meldung"}, "An keinem Ort dieser Reise hängt etwas (Muster entfällt).")); }
   // Kennungen sind auf dieser Seite nur Beispiele: keine Sprungziele, damit sie den echten Stellen nicht im Weg stehen
   m.querySelectorAll("[id]").forEach(x => { x.removeAttribute("id"); x.removeAttribute("data-ziel"); });
+  m.querySelectorAll("[aria-controls], [aria-labelledby]").forEach(x => { x.removeAttribute("aria-controls"); x.removeAttribute("aria-labelledby"); });   // zeigten auf die entfernten Kennungen
 }
 /* ENTWICKLERSEITE-ENDE */
 function ansichtSuche(m, q) {
@@ -6742,7 +6743,7 @@ function ansichtAufgaben(m) {
   const f = el("div", {class: "agfilter reiterleiste", role: "toolbar", "aria-label": T("seite.aufgabe.filtern")});
   const filter = [["alle", T("seite.aufgabe.filter_alle")], ...(NAME ? [["meine", T("seite.aufgabe.filter_meine")]] : []), ["ohne", T("seite.aufgabe.filter_ohne_zustaendige")]];
   if (!filter.some(([k]) => k === AG_FILTER)) AG_FILTER = "alle";
-  for (const [k, t] of filter) f.append(el("button", {type: "button", "aria-pressed": String(AG_FILTER === k), "aria-selected": String(AG_FILTER === k), "data-ag-filter": k}, t));
+  for (const [k, t] of filter) f.append(el("button", {type: "button", "aria-pressed": String(AG_FILTER === k), "data-ag-filter": k}, t));
   m.append(el("div", {class: "ag-leiste"}, f, KANN_AG ? el("button", {type: "button", class: "neu-knopf", "data-ag-neu": ""}, T("seite.aufgabe.neue")) : null));
   const passt = a => AG_FILTER === "alle" || (AG_FILTER === "meine" ? (a.zustaendig || "").toLowerCase() === NAME.toLowerCase() : !a.zustaendig);
   const l = AG.filter(passt).sort(agSortierung);
