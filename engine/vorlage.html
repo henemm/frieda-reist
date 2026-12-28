@@ -1410,6 +1410,7 @@ window.addEventListener("pageshow", rueckkehr);
 const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
 const KENNUNG_GILT = 7 * 864e5;
 let KENNUNGEN = lies("kennungen", []);   // [[Inhalt, Kennung, gemerkt am], …], die letzten 50 nicht Angekommenen, höchstens 7 Tage
+const neueKennung = () => hex(crypto.getRandomValues(new Uint8Array(16)));
 function kennungFuer(inhalt) {
   KENNUNGEN = KENNUNGEN.filter(([, , seit]) => Date.now() - seit < KENNUNG_GILT);
   const s = JSON.stringify(inhalt), da = KENNUNGEN.find(([i]) => i === s);
@@ -5577,6 +5578,8 @@ function ansichtSuche(m, q) {
 const API = "api/rueckmeldungen";
 let RM = lies("zwischenstand", []);   // letzte Antwort des Dienstes (offline lesbar)
 let AUSGANG = lies("ausgang", []);    // noch nicht angekommen
+// Einträge aus einer älteren Fassung tragen keine Kennung: sie bekommen sie jetzt und behalten sie bei jedem Senden (#781)
+if (AUSGANG.some(e => !e.kennung)) { AUSGANG.forEach(e => { e.kennung = e.kennung || neueKennung(); }); merke("ausgang", AUSGANG); }
 let MEINE = new Set(lies("meine", [])); // in diesem Browser geschrieben (zurückziehen erlaubt)
 let NAME = (() => { try { return localStorage.getItem("rh-name") || ""; } catch (e) { return ""; } })();
 let API_OK = null;
@@ -5754,14 +5757,12 @@ async function rmLaden() {
   rmKnopf();
 }
 
-const rmInhalt = e => ["rueckmeldung", e.name, e.art, e.ziel, e.text, e.quelle];
-async function senden(e) {   // Einträge von vor #776 liegen ohne Kennung im Ausgang und gehen so hinaus
-  const r = await anfrage(API, {method: "POST", headers: {"Content-Type": "application/json", ...(e.kennung ? {"X-Frieda-Kennung": e.kennung} : {})},
+async function senden(e) {   // jeder Eintrag trägt seine Kennung seit dem Vormerken; sie ist bei jedem Senden dieselbe (#781)
+  const r = await anfrage(API, {method: "POST", headers: {"Content-Type": "application/json", "X-Frieda-Kennung": e.kennung},
     body: JSON.stringify({name: e.name, art: e.art, ziel: e.ziel, text: e.text, quelle: e.quelle || "", ...(e.kontext ? {kontext: e.kontext} : {})})});
   if (r.status === 401) throw {anmelden: true};
   if (r.status === 400 || r.status === 403 || r.status === 413) { const f = await r.json().catch(() => ({})); throw {abgelehnt: dienstFehler(f) || T("seite.fehler.abgelehnt")}; }
   if (!r.ok) throw {netz: true};
-  kennungErledigt(rmInhalt(e));
   return r.json();
 }
 
@@ -5857,7 +5858,7 @@ function rmFormular(id, kontext) {
 async function rmSpeichern(name, art, ziel, text, quelle, kontext) {
   const e = {name, art, ziel, text, quelle, ...(kontext ? {kontext} : {}),
     erstellt: new Date().toISOString(), lokal: Date.now() + "-" + Math.random().toString(16).slice(2, 6)};
-  e.kennung = kennungFuer(rmInhalt(e));
+  e.kennung = neueKennung();   // eine je Vormerken, nie aus dem Text: gleicher Text zweimal sind zwei Eingaben (#781)
   try {
     const neu = await senden(e);
     MEINE.add(neu.id); RM = [neu, ...RM.filter(x => x.id !== neu.id)];

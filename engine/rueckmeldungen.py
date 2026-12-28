@@ -1921,7 +1921,9 @@ class Dienst(BaseHTTPRequestHandler):
                 return self._antwort(200, alt)
             grenze = (datetime.datetime.now(datetime.timezone.utc)
                       - datetime.timedelta(seconds=DOPPELT_SEKUNDEN)).isoformat(timespec="seconds")
-            for alt in eintraege(o):
+            # Schutz nach Inhalt nur für Seiten ohne Kennung (von vor #776): Wer eine Kennung trägt, ist eine eigene Eingabe, auch mit
+            # gleichem Text wie die davor (#781)
+            for alt in eintraege(o) if not kennung else ():
                 if alt.get("erstellt", "") < grenze:
                     break
                 if all(alt.get(k, "") == e.get(k, "") for k in INHALT):
