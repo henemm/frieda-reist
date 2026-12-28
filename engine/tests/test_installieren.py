@@ -130,3 +130,14 @@ await b.close(); console.log(JSON.stringify(aus));"""
         s.shutdown()
     assert aus.returncode == 0, aus.stderr[-1500:]
     assert json.loads(aus.stdout.strip().splitlines()[-1]) == {"browser": True, "app": False}
+
+
+def test_iphone_wortlaut_folgt_apples_handbuch_in_beiden_sprachen():
+    """#783: „Teilen“ liegt in Safari standardmäßig hinter „…“; Menüzeile und Schalter heißen wie bei Apple."""
+    for sprache, menue, schalter in (("de", "Zu Home-Bildschirm hinzufügen", "Als Web-App öffnen"),
+                                     ("en", "Add to Home Screen", "Open as Web App")):
+        s1, s2, karte = (texte.t(sprache, k) for k in ("app.installieren.iphone.schritt1", "app.installieren.iphone.schritt2",
+                                                       "seite.installhinweis.iphone"))
+        assert "„…“" in s1 or "“…”" in s1
+        assert menue in s2 and schalter in s2 and menue in karte
+        assert "…" in karte and ("unten" not in karte.lower() and "bottom" not in karte.lower())

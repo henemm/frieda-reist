@@ -328,7 +328,7 @@ def test_kontoseite_schalter_der_frieda_app(welt):
     platz = re.search(r'<div id="push-geraet" hidden data-schluessel="([^"]*)" data-texte="([^"]*)">', t)
     assert platz and platz.group(1) == oeffentlich
     texte_js = json.loads(html.unescape(platz.group(2)))
-    assert texte_js["einschalten"] == "Auf diesem Gerät einschalten" and texte_js["schritt2"].startswith("„Zum Home-Bildschirm“")
+    assert texte_js["einschalten"] == "Auf diesem Gerät einschalten" and texte_js["schritt2"].startswith("„Zu Home-Bildschirm hinzufügen“")
     # Einstellungen merken Änderungen, Handlungen (alle aus) nicht
     assert t.count("data-aenderung") == 2 and 'action="/konto" data-aenderung autocomplete="off"><input type="hidden" name="aktion" value="push_einstellungen">' in t
     csp = dict((k.lower(), v) for k, v in h).get("content-security-policy", "")

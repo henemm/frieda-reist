@@ -303,7 +303,7 @@ Im Software-Klon (#454) stößt das nur einen Lauf an: Der nächste Lauf von `ve
 - **Kontakt:** `FR_BASIS` aus `konten.env` steht als Absender in der VAPID-Unterschrift.
 - **Probe:** `FR_KONTEN=… RM_ABLAGE=… engine/.venv/bin/python <FR_DIENST>/push.py probe <email>` schickt eine Nachricht an alle Geräte eines Kontos. Protokoll: `journalctl -u <instanz>-push`.
 - **Frieda-App (Entscheidung A, 2.11.2026):** Ein- und ausgeschaltet wird je Gerät auf „Mein Konto“ (`engine/app/konto.js`, POST `/konto` mit `aktion=push_an` oder `push_ab`, Sitzung und Origin wie jede Änderung; Antwort 204). Das Abo gehört zu keiner Reise (`reise` leer, `seite` = `<FR_BASIS>/konto`) und bekommt die Nachrichten aller Reisen; gezeigt werden sie vom Worker `/sw.js` der Frieda-App (Scope `/`, nur Push, kein Abfangen, kein Speichern). Manifest, Worker und Skript liefert der Konnektor aus `<FR_DIENST>/app/` (`deploy.sh` kopiert `engine/app/`); der server-Block braucht dafür die Orte `/manifest.webmanifest`, `/sw.js` und `/konto.js` (Baustein `<instanz>-konnektor-orte.inc`, `wege_pruefen` prüft sie). Der Fuß der Reiseseite verweist nur auf „Mein Konto“; `api/push` der Reiseseite bleibt für ältere Abos.
-- **iPhone und iPad:** Push gibt es nur in der App vom Home-Bildschirm (iOS 16.4 und neuer). Im Browser zeigt „Mein Konto“ die drei Schritte: Teilen, „Zum Home-Bildschirm“, Frieda öffnen und dort einmal anmelden (die App hat eigene Cookies).
+- **iPhone und iPad:** Push gibt es nur in der App vom Home-Bildschirm (iOS 16.4 und neuer). Im Browser zeigt „Mein Konto“ die drei Schritte: „…“ und Teilen, „Zu Home-Bildschirm hinzufügen“ (Schalter „Als Web-App öffnen“ eingeschaltet lassen), Frieda öffnen und dort einmal anmelden (die App hat eigene Cookies).
 
 ## Wächter
 
