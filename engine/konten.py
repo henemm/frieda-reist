@@ -1841,6 +1841,7 @@ def einladen(reise, schluessel, roh, rolle, name, von, titel=None, seite=None, s
 OAUTH_CODE_SEKUNDEN = 300
 ACCESS_SEKUNDEN = 3600
 REFRESH_TAGE = 90
+BENUTZT_MERKEN_SEKUNDEN = 3600   # die Benutzung eines Access-Tokens wird höchstens einmal je Stunde geschrieben
 
 
 def oauth_client(client_id):
@@ -1930,11 +1931,46 @@ def oauth_konto(access):
     if not isinstance(access, str) or not 20 <= len(access) <= 200:
         return None
     with closing(db()) as v:
-        z = v.execute("SELECT t.ablauf AS t_ablauf, k.* FROM oauth_tokens t JOIN konten k ON k.id = t.konto "
-                      "WHERE t.hash = ? AND t.art = 'access'", (_hash("access", access),)).fetchone()
+        h = _hash("access", access)
+        z = v.execute("SELECT t.ablauf AS t_ablauf, t.benutzt AS t_benutzt, k.* FROM oauth_tokens t JOIN konten k "
+                      "ON k.id = t.konto WHERE t.hash = ? AND t.art = 'access'", (h,)).fetchone()
         if not z or z["t_ablauf"] < _jetzt() or z["gesperrt"]:
             return None
+        if z["t_benutzt"] is None or z["t_benutzt"] < _jetzt() - BENUTZT_MERKEN_SEKUNDEN:   # für „zuletzt benutzt“
+            with v:
+                v.execute("UPDATE oauth_tokens SET benutzt = ? WHERE hash = ?", (_jetzt(), h))
         return _konto_dict(z)
+
+
+def claude_verbindungen(kid):
+    """Claude-Verbindungen des Kontos (#782): je Familie mit gültigem Refresh-Token Kennung, Name des Programms (Host
+    des Client-Dokuments, sonst der selbst angegebene Name), seit (Zustimmung, sonst früheste Ausstellung) und zuletzt
+    (letzte Benutzung, Erneuerung oder Ausstellung). Bei Access-Tokens hält „benutzt“ die letzte Benutzung, bei
+    Refresh-Tokens die Erneuerung; ausgestellt ist ein Token, Laufzeit vor seinem Ablauf."""
+    laufzeit = {"access": ACCESS_SEKUNDEN, "refresh": REFRESH_TAGE * 86400}
+    with closing(db()) as v:
+        familien = [z["familie"] for z in v.execute(
+            "SELECT DISTINCT familie FROM oauth_tokens WHERE konto = ? AND art = 'refresh' AND benutzt IS NULL "
+            "AND ablauf > ?", (kid, _jetzt()))]
+        aus = []
+        for f in familien:
+            tokens = v.execute("SELECT * FROM oauth_tokens WHERE konto = ? AND familie = ?", (kid, f)).fetchall()
+            ausgestellt = [t["ablauf"] - laufzeit.get(t["art"], 0) for t in tokens]
+            zustimmung = v.execute("SELECT MIN(benutzt) FROM oauth_codes WHERE konto = ? AND familie = ?",
+                                   (kid, f)).fetchone()[0]
+            c = oauth_client(next(t["client_id"] for t in tokens if t["art"] == "refresh"))
+            name = (urllib.parse.urlsplit(c["client_id"]).hostname if c["art"] == "cimd" else c["name"]) if c else ""
+            aus.append({"id": f, "name": name or "", "seit": _datum(zustimmung or min(ausgestellt)),
+                        "zuletzt": _datum(max(ausgestellt + [t["benutzt"] for t in tokens if t["benutzt"]]))})
+        return sorted(aus, key=lambda x: (x["seit"], x["id"]))
+
+
+def claude_trennen(kid, familie):
+    """Trennt eine Claude-Verbindung: löscht Tokens und Codes dieser Familie dieses Kontos. -> True, wenn es sie gab."""
+    with closing(db()) as v, v:
+        n = v.execute("DELETE FROM oauth_tokens WHERE konto = ? AND familie = ?", (kid, familie or "")).rowcount
+        v.execute("DELETE FROM oauth_codes WHERE konto = ? AND familie = ?", (kid, familie or ""))
+        return n > 0
 
 
 def mit_claude_verbunden(kid):

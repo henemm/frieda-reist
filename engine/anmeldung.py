@@ -1126,6 +1126,19 @@ def reise_kachel(reise, info, p, unten):
     return f'<div class="kachel">{kopf}{unten}</div>'
 
 
+def claude_zeile(k, offen=False):
+    """Zeile „Claude-Verbindungen“ der Einstellungen (#782): je Verbindung Name, seit wann, zuletzt benutzt und „Trennen“;
+    ohne Verbindung ein Verweis auf „Mit Claude verbinden“."""
+    verbindungen = konten.claude_verbindungen(k["id"])
+    liste = "".join(
+        f'<li>{esc(v["name"] or tx("konto.claude.ohne_name"))} <span class="klein">'
+        f'{esc(tx("konto.claude.seit", datum=v["seit"][:10]))} · {esc(tx("konto.claude.zuletzt", datum=v["zuletzt"][:10]))}'
+        f'</span>{formular("/konto", verdeckt(aktion="claude_trennen", verbindung=v["id"]), tx("konto.claude.trennen"), "neutral")}</li>'
+        for v in verbindungen)
+    inhalt = f'<ul class="geraete">{liste}</ul>' if liste else f'<p class="hinweis">{esc(tx("konto.claude.keine"))}</p>'
+    return einstellung("claude", tx("konto.claude.titel"), str(len(verbindungen)), inhalt, offen)
+
+
 def konto_seite(k, reise_info, meldung="", hinweis="", adresse_neu="", offen=""):
     """Mein Konto (Gestalt #60), zugleich die Startseite (#41): Meldungen, Reisen, dann Kalender, Freischaltungen
     (Betreiber), Einstellungen als Liste, unten Abmelden auf allen Geräten und Konto löschen. offen: Einstellung, die
@@ -1194,6 +1207,7 @@ def konto_seite(k, reise_info, meldung="", hinweis="", adresse_neu="", offen="")
                     formular("/konto", verdeckt(aktion="sprache") + f'<label for="sprache">{esc(tx("konto.sprache.label"))}</label>'
                              f'<select id="sprache" name="sprache">{sprachen}</select>', tx("konto.seite.speichern"), "leise"),
                     offen == "sprache"),
+        claude_zeile(k, offen == "claude"),
         einstellung("geraete", tx("konto.seite.geraete"), str(len(geraete)), f'<ul class="geraete">{geraete_liste}</ul>', offen == "geraete")))
     kopf = (f'<header class="kopf breit"><span><img src="/favicon.svg" alt="">Frieda</span><nav class="kopf-rechts">'
             f'<a class="kopf-link" href="/info/">{esc(tx("info.link"))}</a>'
@@ -1908,6 +1922,12 @@ def bearbeiten(methode, pfad, headers, body, ip, reise_info):
             if a == "profil_loeschen":
                 konten.profil_entfernen(k["id"], f.get("id"))
                 return antwort(200, konto_seite(k, reise_info, hinweis=tx("konto.profil.geloescht")))
+            if a == "claude_trennen":     # sofort, ohne Rückfrage: neu verbinden geht jederzeit (#782)
+                verb = next((x for x in konten.claude_verbindungen(k["id"]) if x["id"] == f.get("verbindung")), None)
+                getrennt = verb is not None and konten.claude_trennen(k["id"], verb["id"])
+                hinweis = (tx("konto.claude.getrennt", name=verb["name"] or tx("konto.claude.ohne_name")) if getrennt
+                           else tx("konto.claude.unbekannt"))
+                return antwort(200, konto_seite(k, reise_info, hinweis=hinweis, offen="claude"))
             if a == "alle_abmelden":
                 konten.alle_abmelden(k["id"])
                 return weiter("/anmelden", [cookie_loeschen()])
