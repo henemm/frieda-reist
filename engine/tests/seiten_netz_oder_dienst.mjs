@@ -20,6 +20,9 @@ const FEHLERSEITE = "<html><head><title>502 Bad Gateway</title></head><body><h1>
 let wie = () => "ok", anfragen = [], nr = 0;
 const LISTEN = ["rueckmeldungen", "aufgaben", "belege/"];
 const dienst = http.createServer((q, a) => {
+  // Jede Anfrage bekommt ihre eigene Verbindung: Nach einer abgerissenen („weg“) scheitert in WebKit unter Linux sonst manchmal auch
+  // die nächste („WebKit encountered an internal error“) oder hängt, ohne hier anzukommen; der Ablauf wäre dann zufällig rot.
+  a.setHeader("Connection", "close");
   const pfad = decodeURIComponent(q.url.split("?")[0]), api = /\/api\/(.*)$/.exec(pfad), stuecke = [];
   q.on("data", s => stuecke.push(s));
   q.on("end", () => {
