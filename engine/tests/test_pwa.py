@@ -81,7 +81,7 @@ def test_eigenes_app_symbol(tmp_path):
         assert im.size == (g, g) and im.mode == "RGB" and im.getpixel((g // 2, g // 2)) == (0xd2, 0x3a, 0x2c)
     assert (ziel / "icon-192.png").read_bytes() != text_icon
     m = json.loads((ziel / "manifest.json").read_text(encoding="utf-8"))
-    assert all(i["purpose"] == "any maskable" for i in m["icons"])
+    assert {i["purpose"] for i in m["icons"]} == {"any", "maskable"}
 
 
 def test_version_folgt_dem_inhalt(tmp_path):
@@ -294,3 +294,68 @@ def test_reise_stand_im_browser(tmp_path, browser):
     assert e["apiStand"] == 2 and e["seiteNochAlt"] == 1
     assert e["fussNeu"].startswith("Reise-Stand 2 · veröffentlicht"), e["fussNeu"]
     assert e["fehler"] == []
+
+
+# ---------- Manifest vollständig (#773, PWA-01) ----------
+
+def _auf_adresse(basis, ref):
+    from urllib.parse import urljoin
+    return urljoin(basis, ref)
+
+
+def test_manifest_der_reise_vollstaendig_und_id_gleich_bisheriger_startadresse(tmp_path):
+    """id = die Startadresse, unter der die App bisher installiert wurde (ohne id gilt die Startadresse als Kennung): Eine
+    schon installierte App wird durch das neue Feld nicht zu einer zweiten App. Der Pfad ist erfunden."""
+    from urllib.parse import urlsplit
+    ziel = tmp_path / "dist"
+    bauen.bauen(mini_reise(tmp_path), ziel, pfad="/testreise-0123456789abcdef/")
+    m = json.loads((ziel / "manifest.json").read_text(encoding="utf-8"))
+    manifest_url = "https://beispiel.example/testreise-0123456789abcdef/manifest.json"
+    start = _auf_adresse(manifest_url, m["start_url"])
+    kennung = _auf_adresse(start, m["id"])           # id wird gegen den Ursprung der Startadresse aufgelöst
+    assert urlsplit(kennung).path == urlsplit(start).path and urlsplit(kennung).netloc == urlsplit(start).netloc
+    assert m["lang"] and m["name"] and m["short_name"] and m["display"] == "standalone" and m["scope"] and m["background_color"] and m["theme_color"]
+    zweck = {(i["sizes"], i["purpose"]) for i in m["icons"]}
+    assert {("192x192", "any"), ("512x512", "any"), ("192x192", "maskable"), ("512x512", "maskable")} <= zweck
+    for i in m["icons"]:
+        assert (ziel / i["src"]).stat().st_size > 0
+    _, dateien = sw_daten(ziel)
+    assert {"icon-maskable-192.png", "icon-maskable-512.png"} <= set(dateien)
+
+
+def test_maskierbares_symbol_traegt_dasselbe_motiv_mit_sicherheitsrand(tmp_path):
+    from PIL import Image
+    reise, ziel = mini_reise(tmp_path), tmp_path / "dist"
+    (reise / "medien/icon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">'
+                                           '<rect width="10" height="10" fill="#d23a2c"/></svg>', encoding="utf-8")
+    bauen.bauen(reise, ziel, pfad="/testreise-0123456789abcdef/")
+    for g in (192, 512):
+        im = Image.open(ziel / f"icon-maskable-{g}.png")
+        assert im.size == (g, g) and im.getpixel((g // 2, g // 2)) == (0xd2, 0x3a, 0x2c)
+        assert im.getpixel((2, 2)) == (0xd2, 0x3a, 0x2c)      # Rand gefüllt, nie durchsichtig
+
+
+def test_ohne_bekannten_pfad_kein_erfundenes_id_feld(tmp_path):
+    ziel = tmp_path / "dist"
+    bauen.bauen(mini_reise(tmp_path), ziel)
+    assert "id" not in json.loads((ziel / "manifest.json").read_text(encoding="utf-8"))
+
+
+def test_deploy_reicht_den_pfad_der_seite_an_den_bau(tmp_path):
+    deploy = (Path(__file__).resolve().parent.parent.parent / "betrieb/deploy.sh").read_text(encoding="utf-8")
+    assert "FR_SEITEN_PFAD" in deploy and "bauen.py" in deploy
+
+
+def test_manifest_des_kontos_vollstaendig():
+    from PIL import Image
+    app = Path(__file__).resolve().parent.parent / "app"
+    marke = Path(__file__).resolve().parent.parent / "marke"
+    m = json.loads((app / "manifest.webmanifest").read_text(encoding="utf-8"))
+    assert m["id"] == m["start_url"] == "/konto" and m["lang"]
+    assert {("192x192", "maskable"), ("512x512", "maskable"), ("192x192", "any"), ("512x512", "any")} <= \
+        {(i["sizes"], i.get("purpose", "any")) for i in m["icons"]}
+    import konnektor
+    for i in m["icons"]:
+        assert i["src"] in konnektor.FESTE_DATEIEN
+    for g in (192, 512):
+        assert Image.open(marke / f"icon-maskable-{g}.png").size == (g, g)

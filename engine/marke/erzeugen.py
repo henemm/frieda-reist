@@ -18,4 +18,10 @@ def png(groesse):
 if __name__ == "__main__":
     for g, name in ((32, "icon-32.png"), (180, "apple-touch-icon.png"), (192, "icon-192.png"), (512, "icon-512.png")):
         png(g).save(HIER / name, optimize=True)
+    for g in (192, 512):  # maskierbar (#773): dasselbe Motiv, 70 % groß, Rand in der Farbe der Ecke (wie bauen.icon_maskierbar)
+        voll = png(g)
+        rand = Image.new("RGB", (g, g), voll.getpixel((1, 1)))
+        klein = int(g * 0.7)
+        rand.paste(voll.resize((klein, klein), Image.LANCZOS), ((g - klein) // 2, (g - klein) // 2))
+        rand.save(HIER / f"icon-maskable-{g}.png", optimize=True)
     png(48).save(HIER / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])

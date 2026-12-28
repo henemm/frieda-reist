@@ -50,6 +50,10 @@ fi
 # veroeffentlichen.sh macht dann mit den anderen Reisen weiter, die Seite bleibt auf ihrem letzten guten Stand.
 # Warnungen im Plan sperren nie (bauen.py endet dann mit 0).
 if [ -z "$NUR_DIENSTE" ]; then
+# Pfad der Seite (erstes location im nginx-Baustein der Reise, <reise>-<token>): daraus macht der Bau die id des Manifests,
+# gleich der bisherigen Startadresse, damit schon installierte Apps dieselbe App bleiben (#773). Ohne lesbaren Baustein: keine id.
+FR_SEITEN_PFAD="$(sed -n 's|^location \^~ /\([^/ ]*\)/ {.*|\1|p' "${FR_NGINX_SNIPPETS:-/etc/nginx/snippets}/${FR_INSTANZ:-}-$REISE.conf" 2>/dev/null | head -1)" || FR_SEITEN_PFAD=""
+export FR_SEITEN_PFAD
 "$FR_PYTHON" "$WURZEL/engine/bauen.py" --reisen "$REISEN" --ziel "$WURZEL/dist" "$REISE" \
   || { echo "ERROR: build of $REISE failed, the page stays at the last good state."; exit 2; }
 fi
