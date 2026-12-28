@@ -818,7 +818,7 @@ TEXTE = {
     "seite.rahmen.suche_label": "Im Handbuch suchen",
     "seite.rahmen.suche_platzhalter": "Ort, Stichwort, ID …",
     "seite.rahmen.suche_schliessen": "Suche schließen",
-    "seite.rahmen.suchen_taste": "Suchen (Taste /)",
+    "seite.rahmen.suchen_taste": "Suche (Taste /)",
     "seite.wahl.zustand_entschieden": "entschieden",
     "seite.wahl.zustand_offen": "offen",
     "seite.wahl.zustand_unterwegs": "unterwegs entscheiden",
