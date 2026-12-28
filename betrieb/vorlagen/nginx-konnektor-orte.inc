@@ -110,6 +110,13 @@ location = /icon-maskable-512.png  { include __SNIPPETS__/__INSTANZ__-konnektor.
 location = /manifest.webmanifest   { include __SNIPPETS__/__INSTANZ__-konnektor.inc; }
 location = /sw.js                  { include __SNIPPETS__/__INSTANZ__-konnektor.inc; }
 location = /konto.js               { include __SNIPPETS__/__INSTANZ__-konnektor.inc; }
+# Geräteprotokoll (#784): Skript und Annahme technischer Ereignisse (nur POST mit Sitzung, gedrosselt wie Konto)
+location = /geraetelog.js          { include __SNIPPETS__/__INSTANZ__-konnektor.inc; }
+location = /geraetelog {
+    limit_req zone=__ZONE_KONTO__ burst=20 nodelay;
+    limit_req_status 429;
+    include __SNIPPETS__/__INSTANZ__-konnektor.inc;
+}
 
 # Die Links je Reise und Person aus der Zeit vor den Konten (am Anfang der Adresse und unter dem früheren Pfad der Instanz) sind abgeschaltet
 # (Frist 1.11.2026, auf dem Server 404): Die Vorlage öffnet sie nicht wieder.

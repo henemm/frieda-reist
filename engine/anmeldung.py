@@ -228,6 +228,7 @@ def seite(titel, *teile, kopf=None, skript=False, breit=False, klasse="", galeri
             f'<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48">'
             f'<link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">'
             f'<meta name="apple-mobile-web-app-title" content="Frieda"><meta name="theme-color" content="#f8f8f5">'
+            + '<script src="/geraetelog.js" defer></script>'      # #784: technische Ereignisse des Geräts, ohne Inhalte
             + ('<script src="/konto.js" defer></script>' if skript else "")
             + ('<script src="/info/galerie.js" defer></script>' if galerie else "")
             + f'<title>{esc(titel)} – Frieda</title><style>{CSS}{galerie_stile() if galerie else ""}</style></head><body>'
@@ -1290,7 +1291,7 @@ RECHT = ("/datenschutz", "/impressum", "/alpha")
 BETREIBER = (("FR_BETREIBER_NAME", "name"), ("FR_BETREIBER_ANSCHRIFT", "anschrift"), ("FR_BETREIBER_KONTAKT", "kontakt"))
 # Profil (#12) direkt nach dem Konto; sein Absatz heißt recht.datenschutz.profil (Art. 9 DSGVO, ausdrückliche Einwilligung)
 DATENSCHUTZ_TEXT = {"profil": "recht.datenschutz.profil"}
-DATENSCHUTZ_ABSCHNITTE = ("konto", "profil", "warteliste", "reise", "verlauf", "fotos", "belege", "betreiber_meldungen", "sicherungen", "weitergabe", "cookie")
+DATENSCHUTZ_ABSCHNITTE = ("konto", "profil", "warteliste", "reise", "verlauf", "fotos", "belege", "betreiber_meldungen", "sicherungen", "weitergabe", "cookie", "geraetelog")
 ALPHA_PUNKTE = ("fehler", "datenverlust", "aenderungen", "claude_konto")
 
 
