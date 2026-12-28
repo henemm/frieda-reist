@@ -1,0 +1,11 @@
+{
+  "fassung": 3,
+  "merkmale": [
+    "lesen-ohne-netz",
+    "schreiben-ohne-netz",
+    "mitteilungen",
+    "claude",
+    "mehrere-nutzer"
+  ],
+  "ausnahmen": []
+}

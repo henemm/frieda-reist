@@ -153,5 +153,10 @@ jobs:
           name: bausteine
           path: bilder/
           if-no-files-found: ignore
+      # Nur Hinweis (frieda-reist#786): hält nichts auf; Ausgabe in der Zusammenfassung des Laufs. --streng erst, wenn die Muss-Lücken zu sind.
+      - name: PWA-Standard (nur Hinweis)
+        if: always() && matrix.umgebung == 'leer'
+        continue-on-error: true
+        run: python3 docs/pwa_pruefen.py . | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Browser-Prüfung darf nicht übersprungen worden sein
         run: python -m pytest -q engine/tests/test_pwa.py -k offline_im_browser -rs | tee /tmp/pwa.txt; ! grep -qi skipped /tmp/pwa.txt
