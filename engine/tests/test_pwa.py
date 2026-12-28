@@ -359,3 +359,12 @@ def test_manifest_des_kontos_vollstaendig():
         assert i["src"] in konnektor.FESTE_DATEIEN
     for g in (192, 512):
         assert Image.open(marke / f"icon-maskable-{g}.png").size == (g, g)
+
+
+def test_jedes_symbol_des_konto_manifests_hat_seine_nginx_weiche():
+    """Auf dem Server gelangt nur an den Dienst, was in nginx-konnektor-orte.inc steht (#773: sonst 404 für das neue Symbol)."""
+    app = Path(__file__).resolve().parent.parent / "app"
+    orte = (Path(__file__).resolve().parent.parent.parent / "betrieb/vorlagen/nginx-konnektor-orte.inc").read_text(encoding="utf-8")
+    m = json.loads((app / "manifest.webmanifest").read_text(encoding="utf-8"))
+    for i in m["icons"]:
+        assert f"location = {i['src']} " in orte, i["src"]
