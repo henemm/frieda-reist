@@ -460,7 +460,8 @@ def daten(reise):
 MARKE = Path(__file__).resolve().parent / "marke"
 MARKE_DATEIEN = {"/favicon.ico": ("favicon.ico", "image/x-icon"), "/favicon.svg": ("frieda.svg", "image/svg+xml"),
                  "/apple-touch-icon.png": ("apple-touch-icon.png", "image/png"),
-                 "/icon-192.png": ("icon-192.png", "image/png"), "/icon-512.png": ("icon-512.png", "image/png")}
+                 "/icon-192.png": ("icon-192.png", "image/png"), "/icon-512.png": ("icon-512.png", "image/png"),
+                 "/icon-maskable-192.png": ("icon-maskable-192.png", "image/png"), "/icon-maskable-512.png": ("icon-maskable-512.png", "image/png")}
 # Schrift der Anmelde- und Kontoseiten (Source Sans 3, engine/vendor/fonts/; im Dienst neben den Modulen in schrift/)
 SCHRIFT = next((d for d in (Path(__file__).resolve().parent / "schrift", Path(__file__).resolve().parent / "vendor" / "fonts")
                 if d.is_dir()), Path(__file__).resolve().parent / "schrift")

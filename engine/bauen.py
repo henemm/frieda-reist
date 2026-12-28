@@ -340,8 +340,10 @@ def warnungen_in_reisesprache(daten):
     return {**daten, "route": {**route, "warnungen": neu}}
 
 class Bauer:
-    def __init__(self, reise_dir, ziel_dir, umzug=None):
+    def __init__(self, reise_dir, ziel_dir, umzug=None, pfad=None):
         self.reise_dir = Path(reise_dir)
+        # Pfad der Seite auf dem Server (z. B. /<reise>-<token>/): daraus entsteht die id des Manifests (#773); ohne Pfad keine id
+        self.pfad = (pfad or os.environ.get("FR_SEITEN_PFAD") or "").strip() or None
         self.umzug = (umzug or os.environ.get("FR_UMZUG_NACH") or "").rstrip("/") or None  # neue Adresse (Ursprung), siehe sw.vorlage.js
         self.ziel_dir = Path(ziel_dir)
         self.fehler = []
@@ -1594,14 +1596,18 @@ class Bauer:
         c, ziel = self.eck, self.ziel_dir
         kurz = c.get("kurz") or c["titel"].split(" – ")[0]
         motiv = symbol_motiv(self.reise_dir)  # eigenes App-Symbol der Reise (SVG oder PNG), sonst Kurzname
-        (ziel / "manifest.json").write_text(json.dumps({
+        manifest = {
             "name": c["titel"], "short_name": kurz, "lang": c["sprache"], "dir": texte.sprache(c["sprache"]).RICHTUNG,
             "start_url": "./", "scope": "./", "display": "standalone",
             "background_color": PWA_HINTERGRUND, "theme_color": PWA_FARBE,
-            # eigenes Motiv ist für Android-Masken gezeichnet (Motiv im inneren 80 %)
-            "icons": [{"src": f"icon-{g}.png", "sizes": f"{g}x{g}", "type": "image/png",
-                       "purpose": "any maskable" if motiv else "any"} for g in (192, 512)],
-        }, ensure_ascii=False, indent=1), encoding="utf-8")
+            "icons": [{"src": f"icon-{g}.png", "sizes": f"{g}x{g}", "type": "image/png", "purpose": "any"} for g in (192, 512)]
+                     + [{"src": f"icon-maskable-{g}.png", "sizes": f"{g}x{g}", "type": "image/png", "purpose": "maskable"}
+                        for g in (192, 512)],
+        }
+        if self.pfad:
+            # id = bisherige Startadresse: Ohne id gilt sie als Kennung, eine schon installierte App bleibt dieselbe App
+            manifest = {"id": "/" + self.pfad.strip("/") + "/", **manifest}
+        (ziel / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
         # Fremdbibliotheken aus engine/vendor (lokal statt CDN: offline und keine Anfragen vom geheimen Pfad)
         mit_karte = bool(self.grundkarte or self.grundkarten)
         mit_bildern = any(r.startswith(bildliste.ORDNER + "/") for r in self.bilder.values())
@@ -1613,6 +1619,8 @@ class Bauer:
                 (ziel / name).unlink()
         for g in ICON_GROESSEN:
             (icon_aus_motiv(motiv, g) if motiv else icon_zeichnen(kurz, g)).save(ziel / f"icon-{g}.png", optimize=True)
+        for g in (192, 512):
+            icon_maskierbar(Image.open(ziel / f"icon-{g}.png")).save(ziel / f"icon-maskable-{g}.png", optimize=True)
         symbol_quelle_schreiben(motiv, ziel)
         # Bilder, die keine Quelle mehr haben, nicht ausliefern und nicht vorab laden
         # Offline-Grundkarte: wird wie die Bilder bei der Installation vorab gespeichert
@@ -1640,6 +1648,7 @@ class Bauer:
         vorab = sorted(set(self.bilder.values()) - (self.spaeter - self.im_text))
         self.bilder_offline_pruefen(vorab)
         dateien = ["", "index.html", "manifest.json", *vendor.values(), *(f"icon-{g}.png" for g in ICON_GROESSEN),
+                   *(f"icon-maskable-{g}.png" for g in (192, 512)),
                    *vorab, *(["grundkarte.pmtiles"] if self.grundkarte else []), *sorted(self.grundkarten)]
         # Je Datei ein Inhalts-Hash: Eine neue Version übernimmt unveränderte Dateien (vor allem die großen
         # Grundkarten) aus dem bisherigen Speicher, statt sie neu zu laden (Issue #64).
@@ -1922,6 +1931,17 @@ def symbol_quelle_schreiben(motiv, ziel):
             (ziel / n).unlink()
 
 
+def icon_maskierbar(im, anteil=0.7):
+    """Maskierbare Fassung eines Symbols (#773): dasselbe Motiv, verkleinert auf `anteil` mit gefülltem Rand in der Farbe der
+    Ecke, damit keine Maske (Kreis, Rundung) das Motiv anschneidet. Gleiche Größe wie die Vorlage."""
+    g = im.size[0]
+    im = im.convert("RGB")
+    klein = int(g * anteil)
+    ziel = Image.new("RGB", (g, g), im.getpixel((1, 1)))
+    ziel.paste(im.resize((klein, klein), Image.LANCZOS), ((g - klein) // 2, (g - klein) // 2))
+    return ziel
+
+
 def icon_zeichnen(text, groesse):
     """Schlichtes Icon: Kurzname weiß auf Akzentfarbe, Wörter untereinander. iOS rundet selbst ab."""
     from PIL import ImageDraw, ImageFont
@@ -1967,8 +1987,8 @@ def ersatz_fuer_worker(sprache):
             **{art: {teil: tx(f"{art}_{teil}") for teil in ("titel", "text")} for art in ("netz", "dienst")}}
 
 
-def bauen(reise_dir, ziel_dir, umzug=None):
-    b = Bauer(reise_dir, ziel_dir, umzug)
+def bauen(reise_dir, ziel_dir, umzug=None, pfad=None):
+    b = Bauer(reise_dir, ziel_dir, umzug, pfad)
     daten = b.daten()
     b.schreiben(daten)
     for h in b.hinweise:
@@ -1984,10 +2004,12 @@ def main(argv):
     ap.add_argument("--ziel", type=Path, default=Path.cwd() / "dist", help="output folder (default ./dist)")
     ap.add_argument("--umzug-nach", default=None, help="new address of the pages (e.g. https://frieda.example): the service worker "
                     "cleans up and sends open pages there (default: environment FR_UMZUG_NACH)")
+    ap.add_argument("--pfad", default=None, help="path of the page on the server (e.g. /trip-token/): becomes the id of the manifest "
+                    "(default: environment FR_SEITEN_PFAD)")
     a = ap.parse_args(argv[1:])
     reise = a.reise
     try:
-        daten = bauen(a.reisen / reise, a.ziel / reise, a.umzug_nach)
+        daten = bauen(a.reisen / reise, a.ziel / reise, a.umzug_nach, a.pfad)
     except BauFehler as e:
         print("The page was NOT built. This has to be fixed first:")
         for m in e.meldungen:
