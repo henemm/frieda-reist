@@ -143,7 +143,7 @@ def test_haken_waehrend_des_sendens_geht_nicht_verloren(seiten, liste):
 @pytest.mark.parametrize("art", ["nie", "kopf"])
 def test_alle_abfragen_beim_start_enden_nach_10_s(seiten, art):
     e = ablauf(seiten, "start_" + art)
-    assert e["anzahl"] >= 5 and e["nach9"] == 0, e
+    assert e["anzahl"] >= 5 and e["frueh"] == 0, e
     assert e["haengen"] == [] and e["geladen"], e
 
 

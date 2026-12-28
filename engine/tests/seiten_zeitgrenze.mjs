@@ -381,13 +381,14 @@ for (const art of ["nie", "warten"]) await ablauf("status_" + art, async (o, mer
 for (const art of ["nie", "kopf"]) await ablauf("start_" + art, async (o, merke) => {
   const k = merke(await kontext()), {p, vor} = k;
   modus = () => art;
+  await p.clock.pauseAt(Date.now() + 1000);   // Uhr angehalten: nur vor() zählt, die Laufzeit des Rechners nicht
   await p.goto(basis + "/beispiel/", {waitUntil: "commit"});   // hängende Abfragen belegen alle Verbindungen: „load“ kommt nie
-  await bis(() => anfragen.length > 4, 6000); await leise(500);
+  await bis(() => anfragen.length > 4, 6000); await leise(1500);   // wie auf einem langsamen Rechner
   const erste = anfragen.slice();
   o.anzahl = erste.length;
-  await vor(9000);
-  o.nach9 = erste.filter(e => e.abgebrochen).length;
-  await vor(1500);
+  await vor(9900);
+  o.frueh = erste.filter(e => e.abgebrochen).length;
+  await vor(200);
   await bis(() => erste.every(e => e.abgebrochen));
   o.haengen = erste.filter(e => !e.abgebrochen).map(e => e.ort);
   o.geladen = await bis(() => p.evaluate(() => document.documentElement.dataset.geladen === "1"));

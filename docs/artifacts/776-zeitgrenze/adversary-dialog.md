@@ -195,3 +195,44 @@ AC-1 bis AC-7, AC-9, AC-10 bewiesen; AC-8 nachgelagert. Gesamtlauf 4086 passed, 
 - fp:394e155dd46fe3add3218e6f3ac4084feb5604fe37eb58b393452a3258da5a91  engine/sw.vorlage.js
 - fp:e8c7d17242895b5f8004956e8b7f5c3cfa3a6e592f8283bd6bb7801cf3e1b261  engine/tests/test_zeitgrenze_776.py
 - fp:9e2e9031ee58ca0f7e805be882f37a865a3acc8ead232ea896fa38a08614ff47  engine/vorlage.html
+
+## Nachprüfung der Teständerung (2026-12-28, CI)
+
+Anlass: In der CI brachen die Anfragen beim Start schon vor der Messung ab, weil die vorgestellte Uhr auch in echter Zeit weiterläuft.
+
+Gegenprüfung (implementation-validator) der ersten Korrektur (Messung nach 8 s): VERIFIED mit Einschränkung, F001 (MEDIUM): eine um 1 bis 2 s zu kurze Grenze blieb unbemerkt.
+
+Danach von der Hauptsitzung geschärft (nicht erneut vom Prüfer gesehen): Uhr angehalten, Messung bei 9,9 s und 10,1 s. Mutationsprobe: Grenze 10 s grün (4 passed), 9,8 s rot (4 failed), 10,3 s rot (4 failed). F001 behoben. App-Code unverändert.
+
+Code reference: engine/tests/seiten_zeitgrenze.mjs, engine/tests/test_zeitgrenze_776.py
+
+## Geprüfte Dateien
+
+- sha256:7a55f446c2278d61f2149cde8e17b60ca1a94ee9238fa2299f1351226042609c  engine/app/konto.js
+- sha256:c2c732f3d28c44a882835c9e901e48d80f3c617d9baa3ab8980ec7c842c14d50  engine/belege.py
+- sha256:1c7e60bee9bed549760aebc3a40c1368b3e36587250f22cbfc95b19b8d1edebc  engine/hochladen_app.html
+- sha256:0ca79a4e95d9f4f256875ee5f9e146874df37c2cddce6179b182d894e2694f1b  engine/rueckmeldungen.py
+- sha256:adf17c48e2a5f3aa0949f254ee3b9e7cc9b7be0a64cfeb8dfced1334c661620b  engine/schreiben.py
+- sha256:9635b0ac21cfddc106c43325a362161497dc308fe78500808eccf5bc952b4794  engine/sw.vorlage.js
+- sha256:1dff27bd40c7a17ded3426e4297573adde3e46d8f92156d021d054c59a276709  engine/tests/test_zeitgrenze_776.py
+- sha256:f5a35d354bd8b01ad4b79702490aeceec2be79aab94e56b899afba2c72c00625  engine/vorlage.html
+
+## Prüfbasis
+
+- base: 59d322e5001ae8588304920861d5dd8fec9ed76f
+- blob:a17e12de689c470c2087de7c2096cb2c85925f0f  engine/app/konto.js
+- blob:3d61203d58f8caae4552fc7d937388d496c5b2f3  engine/belege.py
+- blob:009c26f007393489e0620456b9fc388cdd245596  engine/hochladen_app.html
+- blob:2b5544e888d90c8ea28f6ee3b02668455fa10e3c  engine/rueckmeldungen.py
+- blob:48688d42e7e89424d17c52a65266bedaa0df222e  engine/schreiben.py
+- blob:94987cdc846f8cd1867aacbf90017cd789cdf492  engine/sw.vorlage.js
+- blob:6f1768fe5e7060740f7efff012602b2cd73b7394  engine/tests/test_zeitgrenze_776.py
+- blob:1c935a6297422a267aaaad69a965904ef99f7f97  engine/vorlage.html
+- fp:b7feb9a5b4000e1d08e7db25fee9c9d42a53d8103c78bb06b1abfc2194fd7702  engine/app/konto.js
+- fp:e395592abef262d360e4b229c32a855d703482c865047d349dcd054004fa5a01  engine/belege.py
+- fp:9d104e6ca36ac4c24b5379c58f72723777dc1aefaa062269842c9df3bec4d58e  engine/hochladen_app.html
+- fp:f4008627d37735b4ddc56904db390e9ac50d5f5dd66ffa909b82951d8fb3bd0c  engine/rueckmeldungen.py
+- fp:5d5f33469c52694256b168e337856744fa1daf83dd4afc3fe4c9c59221d78cf0  engine/schreiben.py
+- fp:394e155dd46fe3add3218e6f3ac4084feb5604fe37eb58b393452a3258da5a91  engine/sw.vorlage.js
+- fp:c7ae8df5520e188de7197194c0252efb2ffe4209df212ecdbd2e54b49052b6ca  engine/tests/test_zeitgrenze_776.py
+- fp:9e2e9031ee58ca0f7e805be882f37a865a3acc8ead232ea896fa38a08614ff47  engine/vorlage.html
