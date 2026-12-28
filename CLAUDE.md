@@ -32,6 +32,8 @@ Dieses Repo enthält nur die Software (Generator, Vorlage, Service Worker, Rück
 5. Issue schließen, eigene Reste wegräumen, Ergebnis in Alltagssprache melden.
 <!-- /vorlage:rollen -->
 
+**PWA-Standard:** Vor jeder Arbeit an der Web-App `docs/pwa-standard.md` lesen (Kopie aus henemm-infra, hier nicht ändern) und die Vorbilder daraus übernehmen. Merkmale und bewusste Ausnahmen stehen in `docs/pwa-standard.json`.
+
 ## Projekt
 - **Technik:** Python (Generator, Rückmeldedienst, Konnektor/MCP), HTML-Vorlage mit Service Worker, Betrieb per systemd und nginx. Reisen sucht der Generator in `./reisen/` des aktuellen Ordners (`--reisen`, `--ziel`).
 - **Aufbau:** `engine/` (Generator `bauen.py`, Routenmodell, Konten und Anmeldung ADR-0005, Reisespeicher ADR-0009, Packliste ADR-0010, Textkatalog `texte_<kürzel>.py`, Schreibweg `schreiben.py`, Wächter `waechter.py`, `neu.py`, `vendor/`, `tests/`), `betrieb/` (Betrieb einer Instanz, keine KI auf dem Server), `werkzeuge/` (Grundkarte, OSM-Punkte, Wasserstellen), `beispiel/reisen/` (erfundene Beispielreisen), `docs/` (Startseite `docs/README.md`, ADRs unter `docs/adr/`, ADR-0001 ist der Kern und die Prüfstelle).

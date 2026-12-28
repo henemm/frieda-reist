@@ -5,6 +5,7 @@ import functools
 import http.server
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -20,12 +21,16 @@ from test_b2_ansichten import nacht_offen  # noqa: E402
 from test_tagesseite import WURZEL, plan_fest  # noqa: E402
 
 AXE = PLAYWRIGHT.parent.parent / "axe-core" / "axe.min.js"
-# Ausnahmen je Regel, jede mit Grund (Sichtbares umzugestalten ist Sache des Product Owners, nicht dieses Tests).
-AUSNAHMEN = {
-    # In der Überschriftenzeile jedes aufklappbaren Abschnitts (summary) sitzt die Sprechblase zum Anmerken (Knopf). Sie aus der Zeile
-    # herauszulösen verändert den Aufbau aller Abschnitte sichtbar; der Leitstand entscheidet (frieda-reist#785).
-    "nested-interactive": "Knopf „Anmerken“ in der Überschriftenzeile aufklappbarer Abschnitte",
-}
+# Bewusste Ausnahme (frieda-reist#785, Leitstand): In der Überschriftenzeile jedes aufklappbaren Abschnitts (summary) sitzt die
+# Sprechblase zum Anmerken (Knopf, Baustein zid). Sie aus der Zeile herauszulösen verändert den Aufbau aller Abschnitte sichtbar.
+# Erlaubt ist genau dieser Knopf, nicht die ganze Regel „nested-interactive“: jeder andere verschachtelte Knopf bleibt ein Verstoß.
+ANMERKEN_KNOPF = re.compile(r'^<button\b(?=[^>]*\btype="button")(?=[^>]*\bclass="zid\b)(?=[^>]*\bdata-rm=")')
+
+
+def ist_anmerken_ausnahme(v):
+    """Verstoß nested-interactive, dessen verschachtelte Bedienelemente alle der Anmerken-Knopf sind (mindestens einer)."""
+    inner = v.get("verschachtelt") or []
+    return v["regel"] == "nested-interactive" and bool(inner) and all(ANMERKEN_KNOPF.match(r["html"]) for r in inner)
 
 
 @pytest.fixture(scope="module")
@@ -58,7 +63,7 @@ def test_hauptansichten_ohne_axe_verstoesse(basis):
     e = json.loads(aus.stdout.strip().splitlines()[-1])
     assert e["fehler"] == []
     assert {g[0] for g in e["gesehen"]} == {"light", "dark"}
-    offen = [v for v in e["verstoesse"] if v["regel"] not in AUSNAHMEN]
+    offen = [v for v in e["verstoesse"] if not ist_anmerken_ausnahme(v)]
     # Gleiche Befunde (Regel, Knoten) aus mehreren Ansichten und Farbschemas werden zusammengefasst, damit die Meldung lesbar bleibt
     kurz = {}
     for v in offen:

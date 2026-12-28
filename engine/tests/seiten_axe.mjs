@@ -26,7 +26,10 @@ for (const schema of ["light", "dark"]) {
       await p.evaluate(axe);
       const e = await p.evaluate(() => axe.run(document, {resultTypes: ["violations"]}));
       for (const v of e.violations) verstoesse.push({schema, breite, ansicht: a, regel: v.id, wirkung: v.impact, hilfe: v.help,
-        knoten: v.nodes.slice(0, 4).map(n => n.target.join(" ") + " :: " + (n.any[0] || n.all[0] || n.none[0] || {message: ""}).message.slice(0, 140))});
+        knoten: v.nodes.slice(0, 4).map(n => n.target.join(" ") + " :: " + (n.any[0] || n.all[0] || n.none[0] || {message: ""}).message.slice(0, 140)),
+        // Verschachtelte Bedienelemente: jeder verschachtelte Knopf mit Kopf seines Quelltexts (test_axe.py erlaubt nur „Anmerken“), ohne Kürzung auf vier Knoten
+        verschachtelt: v.id !== "nested-interactive" ? undefined : v.nodes.flatMap(n => (n.any[0] || n.all[0] || n.none[0] || {relatedNodes: []}).relatedNodes
+          .map(r => ({html: r.html.slice(0, 300), ziel: r.target.join(" ")})))});
     }
     await ctx.close();
   }
