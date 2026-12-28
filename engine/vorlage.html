@@ -1313,6 +1313,44 @@ function T(schluessel, werte) {
 }
 // Fehler des Dienstes: Schlüssel und Werte (fehler_code, werte) in der Sprache der Hülle; ältere Antworten tragen nur den Satz
 function dienstFehler(o) { return o && o.fehler_code ? T(o.fehler_code, o.werte || {}) : o && o.fehler; }
+/* ---------- Anfragen mit Zeitgrenze und Kennung (#776, docs/specs/fast/fix-776-zeitgrenze.md) ----------
+   Jede Anfrage der Seite läuft über anfrage(): Nach der Grenze bricht sie ab und wirft wie ohne Netz; die Grenze gilt bis zum
+   Ende des Inhalts. GRENZE_LANG, wo der Dienst selbst bis 180 s auf den Schreibweg wartet: nie vor ihm aufgeben.
+   Weil eine abgebrochene Anfrage trotzdem ankommen kann, trägt jede neue Eingabe eine Kennung (X-Frieda-Kennung); der Dienst
+   legt zu einer Kennung nur einen Eintrag an. Derselbe Inhalt behält sie, auch über ein Neuladen, bis er angekommen ist. */
+const GRENZE = 10e3, GRENZE_DATEI = 120e3, GRENZE_LANG = 200e3;
+async function anfrage(url, opts, grenze = GRENZE) {
+  const c = new AbortController(), uhr = setTimeout(() => c.abort(), grenze);
+  try {
+    const r = await fetch(url, {...opts, signal: c.signal}), text = await r.text();
+    return {ok: r.ok, status: r.status, json: async () => JSON.parse(text)};
+  } finally { clearTimeout(uhr); }
+}
+const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+const KENNUNG_GILT = 7 * 864e5;
+let KENNUNGEN = lies("kennungen", []);   // [[Inhalt, Kennung, gemerkt am], …], die letzten 50 nicht Angekommenen, höchstens 7 Tage
+function kennungFuer(inhalt) {
+  KENNUNGEN = KENNUNGEN.filter(([, , seit]) => Date.now() - seit < KENNUNG_GILT);
+  const s = JSON.stringify(inhalt), da = KENNUNGEN.find(([i]) => i === s);
+  if (da) return da[1];
+  const neu = hex(crypto.getRandomValues(new Uint8Array(16)));
+  KENNUNGEN = [...KENNUNGEN, [s, neu, Date.now()]].slice(-50); merke("kennungen", KENNUNGEN);
+  return neu;
+}
+function kennungErledigt(inhalt) { const s = JSON.stringify(inhalt); KENNUNGEN = KENNUNGEN.filter(([i]) => i !== s); merke("kennungen", KENNUNGEN); }
+// Datei zum Senden: die Bytes statt des File-Objekts (WebKit reicht einen File-Rumpf nicht verlässlich weiter; höchstens 12 MB im
+// Speicher) und woran derselbe Inhalt zu erkennen ist (Prüfsumme; ohne sichere Verbindung Name, Größe und Zeit)
+async function dateiLesen(f) {
+  const bytes = await f.arrayBuffer();
+  return {bytes, inhalt: crypto.subtle ? hex(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))) : [f.name, f.size, f.lastModified].join("|")};
+}
+// Formular senden: Der Knopf ist gesperrt, solange die Anfrage läuft
+async function einmalSenden(form, senden) {
+  const k = form.querySelector("button[type=submit]");
+  if (k.disabled) return;
+  k.disabled = true;
+  try { await senden(); } finally { k.disabled = false; }
+}
 // Alle Texte unter einem Präfix als Wörterbuch (Rest des Schlüssels -> Text); Englisch füllt, was die Sprache nicht hat
 function gruppe(praefix) {
   const aus = {}, p = praefix + ".";
@@ -1678,12 +1716,14 @@ function hochladenBlatt(id, dateien, fertig, muster = false) {   // muster: Baus
     los.disabled = ab.disabled = true;
     b.meldung.textContent = T("seite.bild.hochladen_laeuft");
     try {
-      for (const f of dateien) {
-        const r = await fetch(BILD_API + "?zu=" + encodeURIComponent(id),
-          // die Bytes statt des File-Objekts: WebKit reicht einen File-Rumpf nicht verlässlich weiter (höchstens 12 MB im Speicher)
-          {method: "POST", body: await f.arrayBuffer(), headers: {"Content-Type": f.type || "application/octet-stream"}});
+      while (dateien.length) {   // was angekommen ist, fällt heraus: „Nochmal“ sendet nur den Rest
+        const f = dateien[0], {bytes, inhalt} = await dateiLesen(f), was = ["foto", id, inhalt];
+        const r = await anfrage(BILD_API + "?zu=" + encodeURIComponent(id), {method: "POST", body: bytes,
+          headers: {"Content-Type": f.type || "application/octet-stream", "X-Frieda-Kennung": kennungFuer(was)}}, GRENZE_LANG);
         const a = await r.json().catch(() => ({}));
         if (!r.ok) throw dienstFehler(a) || T("seite.fehler.abgelehnt");
+        kennungErledigt(was);
+        dateien.shift();
       }
       if (fertig) fertig.textContent = T("seite.bild.hochladen_fertig");
       b.d.close();
@@ -1713,7 +1753,7 @@ function bildEntfernenFragen(bild, muster = false) {   // muster: Bausteinseite,
     if (muster) return b.d.close();
     ja.disabled = nein.disabled = true;
     try {
-      const r = await fetch(BILD_API + "/" + encodeURIComponent(bild.id), {method: "DELETE"});
+      const r = await anfrage(BILD_API + "/" + encodeURIComponent(bild.id), {method: "DELETE"}, GRENZE_LANG);
       const a = await r.json().catch(() => ({}));
       if (!r.ok) throw dienstFehler(a) || T("seite.fehler.abgelehnt");
       b.meldung.textContent = T("seite.bild.entfernen_fertig");
@@ -2549,7 +2589,7 @@ let BL = lies("belege", []);
 let BL_OK = null;
 async function blLaden() {
   try {
-    const r = await fetch(BL_API + "/", {cache: "no-store"});   // mit Schrägstrich: der nginx-Block api/belege/ antwortet direkt
+    const r = await anfrage(BL_API + "/", {cache: "no-store"});   // mit Schrägstrich: der nginx-Block api/belege/ antwortet direkt
     if (!r.ok) throw 0;
     const d = await r.json();
     if (!Array.isArray(d)) throw 0;
@@ -2686,6 +2726,9 @@ function belegeListe(b, muster) {
   return box.childNodes.length ? box : null;
 }
 // „+ Beleg anhängen“: nach der Wahl einer Datei gleich hochladen (das Formular hat keinen eigenen Knopf mehr)
+document.addEventListener("click", e => {   // dieselbe Datei noch einmal: Der Browser meldet sie nur, wenn das Feld leer ist
+  if (e.target.matches("form[data-bl-form] input[type=file]")) e.target.value = "";
+});
 document.addEventListener("change", e => {
   const i = e.target.closest("form[data-bl-form] input[type=file]");
   if (i && i.files[0]) i.form.requestSubmit();
@@ -2694,18 +2737,22 @@ document.addEventListener("submit", async e => {
   const f = e.target.closest("form[data-bl-form]");
   if (!f) return;
   e.preventDefault();
-  const datei = f.querySelector("input[type=file]").files[0], m = f.querySelector(".bl-meldung");
-  if (!datei) return;
+  const feld = f.querySelector("input[type=file]"), datei = feld.files[0], m = f.querySelector(".bl-meldung");
+  if (!datei || feld.disabled) return;   // gesperrt: die vorige Datei ist noch unterwegs
   if (!MIT_KONTO()) { m.textContent = T("seite.beleg.bitte_anmelden"); return; }
   m.textContent = T("seite.beleg.wird_hochgeladen_sichtbar");
+  feld.disabled = true;
   try {
-    const r = await fetch(BL_API + "/" + f.dataset.blForm,
-      {method: "POST", body: datei, headers: {"Content-Type": datei.type || "application/octet-stream", "X-Frieda-Datei": encodeURIComponent(datei.name)}});
+    const {bytes, inhalt} = await dateiLesen(datei), was = ["beleg", f.dataset.blForm, datei.name, inhalt];
+    const r = await anfrage(BL_API + "/" + f.dataset.blForm, {method: "POST", body: bytes, headers: {"Content-Type": datei.type || "application/octet-stream",
+      "X-Frieda-Datei": encodeURIComponent(datei.name), "X-Frieda-Kennung": kennungFuer(was)}}, GRENZE_DATEI);
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw dienstFehler(d) || T("seite.fehler.abgelehnt");
+    kennungErledigt(was);
     await blLaden();
     route(true);
   } catch (x) { m.textContent = typeof x === "string" ? x : T("seite.beleg.keine_verbindung"); }
+  finally { feld.disabled = false; }
 });
 document.addEventListener("click", async e => {
   const s = e.target.closest("[data-bl-sichtbar]"), w = e.target.closest("[data-bl-weg]");
@@ -2714,7 +2761,7 @@ document.addEventListener("click", async e => {
   const id = s ? s.dataset.blSichtbar : w.dataset.blWeg;
   if (w && !confirm(T("seite.beleg.zurueckziehen_frage"))) return;
   try {
-    const r = await fetch(BL_API + "/" + id, {method: "PATCH", headers: {"Content-Type": "application/json"},
+    const r = await anfrage(BL_API + "/" + id, {method: "PATCH", headers: {"Content-Type": "application/json"},
       body: JSON.stringify(s ? {sichtbar: s.dataset.wert} : {zurueckziehen: true})});
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw dienstFehler(d) || T("seite.fehler.abgelehnt");
@@ -5460,7 +5507,7 @@ const KONTO_HIER = () => !!(ICH && ICH.basis && ICH.basis === location.origin);
 const MIT_KONTO = () => !!(ICH && ICH.person);
 async function ichLaden() {
   let geladen = false;
-  try { const r = await fetch("api/ich", {cache: "no-store"}); if (r.ok) { ICH = await r.json(); geladen = true; } } catch (e) {}
+  try { const r = await anfrage("api/ich", {cache: "no-store"}); if (r.ok) { ICH = await r.json(); geladen = true; } } catch (e) {}
   if (MIT_KONTO()) NAME = ICH.person.name;
   // Meldungen an die Person (#21): der letzte Stand bleibt im Browser, damit der Hinweis auch ohne Netz steht; abgemeldet leer
   if (geladen) merke("fuer-dich", MIT_KONTO() ? ICH.meldungen || [] : []);
@@ -5490,7 +5537,7 @@ let FUER_DICH = [];
 const FD_ZEIGEN = 3;
 function gelesenSenden(ids) {
   if (!ids.length) return;
-  fetch("api/gelesen", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ids})}).catch(() => {});
+  anfrage("api/gelesen", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ids})}).catch(() => {});
 }
 function fuerDich() {
   const box = $("#fuerDich"), gelesen = new Set(lies("gelesen", []));
@@ -5558,7 +5605,7 @@ function statusWahl(offen, vorwahl, muster, nachricht) {
     ja.disabled = nein.disabled = true;
     meldung.textContent = T("seite.reise_status.wird_umgestellt");
     let o = null, ok = false;
-    try { const r = await fetch("api/status", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({status: w})});
+    try { const r = await anfrage("api/status", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({status: w})}, GRENZE_LANG);
       ok = r.ok; o = await r.json(); } catch (e) {}
     ja.disabled = nein.disabled = false;
     if (!ok) { meldung.textContent = dienstFehler(o) || T("seite.reise_status.nur_mit_netz"); return; }
@@ -5613,7 +5660,7 @@ function titelZu(id) {
 
 async function rmLaden() {
   try {
-    const r = await fetch(API, {cache: "no-store"});
+    const r = await anfrage(API, {cache: "no-store"});
     if (!r.ok) throw 0;
     const d = await r.json();
     if (!Array.isArray(d)) throw 0;
@@ -5623,26 +5670,34 @@ async function rmLaden() {
   rmKnopf();
 }
 
-async function senden(e) {
-  const r = await fetch(API, {method: "POST", headers: {"Content-Type": "application/json"},
+const rmInhalt = e => ["rueckmeldung", e.name, e.art, e.ziel, e.text, e.quelle];
+async function senden(e) {   // Einträge von vor #776 liegen ohne Kennung im Ausgang und gehen so hinaus
+  const r = await anfrage(API, {method: "POST", headers: {"Content-Type": "application/json", ...(e.kennung ? {"X-Frieda-Kennung": e.kennung} : {})},
     body: JSON.stringify({name: e.name, art: e.art, ziel: e.ziel, text: e.text, quelle: e.quelle || "", ...(e.kontext ? {kontext: e.kontext} : {})})});
   if (r.status === 401) throw {anmelden: true};
   if (r.status === 400 || r.status === 403 || r.status === 413) { const f = await r.json().catch(() => ({})); throw {abgelehnt: dienstFehler(f) || T("seite.fehler.abgelehnt")}; }
   if (!r.ok) throw {netz: true};
+  kennungErledigt(rmInhalt(e));
   return r.json();
 }
 
-async function ausgangSenden() {
-  const rest = [];
-  for (const e of AUSGANG) {
+// Läuft höchstens einmal zugleich. Nur was erledigt ist, verlässt den Ausgang: Was währenddessen dazukommt, bleibt darin (#776)
+let AUSGANG_LAEUFT = null;
+function ausgangSenden() {
+  AUSGANG_LAEUFT = AUSGANG_LAEUFT || ausgangAbarbeiten().finally(() => { AUSGANG_LAEUFT = null; });
+  return AUSGANG_LAEUFT;
+}
+async function ausgangAbarbeiten() {
+  for (const e of AUSGANG.slice()) {
     try { const neu = await senden(e); MEINE.add(neu.id); RM = [neu, ...RM.filter(x => x.id !== neu.id)]; }
     catch (f) {
-      if (f && f.abgelehnt) continue;
-      rest.push(e);
-      if (f && f.anmelden) ANMELDEN_FEHLT = true; else API_OK = false;
+      if (!(f && f.abgelehnt)) {
+        if (f && f.anmelden) ANMELDEN_FEHLT = true; else API_OK = false;
+        continue;
+      }
     }
+    AUSGANG = AUSGANG.filter(x => x !== e); merke("ausgang", AUSGANG); merke("meine", [...MEINE]); merke("zwischenstand", RM);
   }
-  AUSGANG = rest; merke("ausgang", AUSGANG); merke("meine", [...MEINE]); merke("zwischenstand", RM);
 }
 
 function rmKnopf() { offenZahl(); }
@@ -5718,6 +5773,7 @@ function rmFormular(id, kontext) {
 async function rmSpeichern(name, art, ziel, text, quelle, kontext) {
   const e = {name, art, ziel, text, quelle, ...(kontext ? {kontext} : {}),
     erstellt: new Date().toISOString(), lokal: Date.now() + "-" + Math.random().toString(16).slice(2, 6)};
+  e.kennung = kennungFuer(rmInhalt(e));
   try {
     const neu = await senden(e);
     MEINE.add(neu.id); RM = [neu, ...RM.filter(x => x.id !== neu.id)];
@@ -5747,7 +5803,7 @@ async function rmAbschicken() {
 async function rmZurueckziehen(rid) {
   if (!confirm(T("seite.rueckmeldung.zurueckziehen_frage"))) return;
   try {
-    const r = await fetch(API + "/" + encodeURIComponent(rid), {method: "DELETE"});
+    const r = await anfrage(API + "/" + encodeURIComponent(rid), {method: "DELETE"});
     if (r.status === 409) { alert(T("seite.rueckmeldung.schon_bearbeitet")); return; }
     if (!r.ok && r.status !== 404) throw 0;
     RM = RM.filter(e => e.id !== rid); merke("zwischenstand", RM);
@@ -5806,7 +5862,7 @@ const gleicherName = (a, b) => (a || "").trim().toLowerCase() === (b || "").trim
 async function brLaden() {
   if (!WUENSCHE) return;
   try {
-    const r = await fetch(BR_API, {cache: "no-store"});
+    const r = await anfrage(BR_API, {cache: "no-store"});
     if (!r.ok) throw 0;
     const d = await r.json();
     if (!d || !Array.isArray(d.wuensche)) throw 0;
@@ -5818,7 +5874,7 @@ async function brLaden() {
 // Ein Wunsch auf dem Brett ändern (PATCH). -> Antwort; wirft {netz} oder {abgelehnt: Text}
 async function brAendern(rid, body) {
   let r;
-  try { r = await fetch(API + "/" + encodeURIComponent(rid), {method: "PATCH", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}); }
+  try { r = await anfrage(API + "/" + encodeURIComponent(rid), {method: "PATCH", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}); }
   catch (e) { throw {netz: true}; }
   const d = await r.json().catch(() => ({}));
   if (r.status >= 500 || r.status === 429 || (r.status === 404 && !d.fehler)) throw {netz: true};   // 429: kurz zu viele, später noch einmal
@@ -5829,14 +5885,12 @@ async function brAendern(rid, body) {
 }
 
 async function brAusgangSenden() {
-  const rest = [];
-  for (const a of BR_AUSGANG) {
-    if (rest.length) { rest.push(a); continue; }   // nach dem ersten Fehlschlag später weiter, in derselben Reihenfolge
+  for (const a of BR_AUSGANG.slice()) {
     try { await brAendern(a.rid, {name: a.name, erlebt: true}); }
-    catch (f) { if (!(f && f.abgelehnt) || f.anmelden) rest.push(a); }
+    catch (f) { if (!(f && f.abgelehnt) || f.anmelden) break; }   // nach dem ersten Fehlschlag später weiter, in derselben Reihenfolge
+    BR_AUSGANG = BR_AUSGANG.filter(x => x !== a); merke("brett-ausgang", BR_AUSGANG);
   }
-  BR_AUSGANG = rest; merke("brett-ausgang", BR_AUSGANG);
-  if (!rest.length) await brLaden();
+  if (!BR_AUSGANG.length) await brLaden();
 }
 
 // Spalte wie im Dienst (rueckmeldungen.spalte): passt nicht, erlebt, eingeplant, geprüft, eingebracht
@@ -5994,7 +6048,7 @@ async function wuErlebt(rid) {
   route(true);
 }
 
-document.addEventListener("submit", e => { if (e.target.id === "wuForm") { e.preventDefault(); wuAbschicken(); } });
+document.addEventListener("submit", e => { if (e.target.id === "wuForm") { e.preventDefault(); einmalSenden(e.target, wuAbschicken); } });
 document.addEventListener("input", e => {
   if (e.target.id === "wuText") WU_ENTWURF.text = e.target.value;
   if (e.target.id === "wuQuelle") WU_ENTWURF.quelle = e.target.value;
@@ -6301,7 +6355,7 @@ function ansichtPackliste(m) {
 async function psLaden() {
   if (!PACKLISTE) return;
   try {
-    const r = await fetch(PS_API, {cache: "no-store"});
+    const r = await anfrage(PS_API, {cache: "no-store"});
     if (!r.ok) throw 0;
     const d = await r.json();
     if (!d || typeof d !== "object" || Array.isArray(d)) throw 0;
@@ -6315,17 +6369,17 @@ async function psSenden() {
   if (!PS_AUSGANG.length) return;
   const je = new Map();
   for (const a of PS_AUSGANG) { if (!je.has(a.name)) je.set(a.name, {}); je.get(a.name)[a.gid] = a.gepackt; }
-  let rest = PS_AUSGANG.slice(), abgelehnt = "", gesendet = false;
+  let abgelehnt = "", gesendet = false;
   for (const [name, haken] of je) {
     let r, d;
-    try { r = await fetch(PS_API, {method: "PATCH", headers: {"Content-Type": "application/json"}, body: JSON.stringify({name, gepackt: haken})}); d = await r.json().catch(() => ({})); }
+    try { r = await anfrage(PS_API, {method: "PATCH", headers: {"Content-Type": "application/json"}, body: JSON.stringify({name, gepackt: haken})}); d = await r.json().catch(() => ({})); }
     catch (e) { break; }
     if (r.status >= 500 || r.status === 429 || (r.status === 404 && !d.fehler)) break;
     if (!r.ok) abgelehnt = dienstFehler(d) || T("seite.fehler.abgelehnt");
     else gesendet = true;
-    rest = rest.filter(a => !(a.name === name && a.gid in haken && a.gepackt === haken[a.gid]));
+    // aus dem jetzigen Ausgang: Was währenddessen abgehakt wurde, bleibt darin (#776)
+    PS_AUSGANG = PS_AUSGANG.filter(a => !(a.name === name && a.gid in haken && a.gepackt === haken[a.gid])); merke("packstand-ausgang", PS_AUSGANG);
   }
-  PS_AUSGANG = rest; merke("packstand-ausgang", PS_AUSGANG);
   if (gesendet) await psLaden();
   if (abgelehnt) alert(T("seite.fehler.nicht_gespeichert") + abgelehnt);
 }
@@ -6423,9 +6477,10 @@ document.addEventListener("click", e => {
   if (z) { rmZurueckziehen(z.dataset.zurueck); return; }
   const v = e.target.closest("[data-verwerfen]");
   if (v) { if (confirm(T("seite.rueckmeldung.nicht_senden_frage"))) { AUSGANG = AUSGANG.filter(x => x.lokal !== v.dataset.verwerfen); merke("ausgang", AUSGANG); rmNeuZeichnen(); } return; }
-  if (e.target.closest("[data-nachreichen]")) { ausgangSenden().then(rmNeuZeichnen); return; }
+  const j = e.target.closest("[data-nachreichen]");
+  if (j) { j.disabled = true; ausgangSenden().then(rmNeuZeichnen); return; }
 }, true);
-$("#rm").addEventListener("submit", e => { e.preventDefault(); if (e.target.id === "agForm") agSpeichern(); else rmAbschicken(); });
+$("#rm").addEventListener("submit", e => { e.preventDefault(); einmalSenden(e.target, e.target.id === "agForm" ? agSpeichern : rmAbschicken); });
 $("#rm").addEventListener("click", e => { if (e.target === $("#rm")) $("#rm").close(); });
 window.addEventListener("online", () => rmLaden().then(rmNeuZeichnen));
 
@@ -6458,7 +6513,7 @@ function agSortierung(a, b) {
 
 async function agLaden() {
   try {
-    const r = await fetch(AG_API, {cache: "no-store"});
+    const r = await anfrage(AG_API, {cache: "no-store"});
     if (!r.ok) throw 0;
     const d = await r.json();
     if (!Array.isArray(d)) throw 0;
@@ -6468,12 +6523,14 @@ async function agLaden() {
 }
 
 async function agSenden(methode, url, body) {
+  const neu = methode === "POST" ? ["aufgabe", body] : null;
   let r;
   try {
-    r = await fetch(url, {method: methode, headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    r = await anfrage(url, {method: methode, headers: {"Content-Type": "application/json", ...(neu ? {"X-Frieda-Kennung": kennungFuer(neu)} : {})}, body: JSON.stringify(body)});
   } catch (e) { throw T("seite.aufgabe.offline_aendern"); }
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw r.status >= 500 || r.status === 404 && !d.fehler ? T("seite.fehler.dienst_nicht_erreichbar") : (dienstFehler(d) || T("seite.fehler.abgelehnt"));
+  if (neu) kennungErledigt(neu);
   AG = [...AG.filter(a => a.id !== d.id), d].sort((a, b) => SORT_ZAHL.compare(a.id, b.id));
   AG_OK = true; merke("aufgaben", AG);
   return d;
@@ -6935,6 +6992,7 @@ let RELEASE = {};
 try { RELEASE = JSON.parse($("#release").dataset.release); } catch (e) {}
 let RELEASE_STAND = null;   // letzter Vergleich: {schluessel, werte, knopf, zusatz} (zusatz: zweiter Satz)
 let SW_REG = null;          // Anmeldung des Service Workers dieser Seite
+let SW_HAENGT = false;      // die letzte Prüfung lief in die Zeitgrenze: Was auf dem Server liegt, ist ungewiss
 let SW_GEWOLLT = false;     // ein Wechsel des Workers soll die Seite neu laden (nicht beim ersten Besuch)
 const RELEASE_KNOEPFE = {aktualisieren: "seite.rahmen.aktualisieren_jetzt", anstossen: "seite.rahmen.release.anstossen"};
 function releaseStandZeile() {
@@ -6971,12 +7029,17 @@ function swFrage(w, typ) {
 const swWartet = () => SW_REG && SW_REG.waiting && navigator.serviceWorker.controller ? SW_REG.waiting : null;
 // Server fragen: sw.js neu laden; installiert sich ein neuer Stand, bis zu 90 s auf sein Ende warten
 // (unveränderte Dateien kommen aus dem Speicher, Issue #64). -> wartender Worker oder null
+const swFragen = () => new Promise(fertig => {   // SW_REG.update() mit der Zeitgrenze
+  const uhr = setTimeout(() => { SW_HAENGT = true; fertig(); }, GRENZE);
+  SW_REG.update().catch(() => {}).then(() => { clearTimeout(uhr); fertig(); });
+});
 async function swPruefen() {
+  SW_HAENGT = false;
   if (!SW_REG) return null;
-  if (navigator.onLine) { try { await SW_REG.update(); } catch (e) {} }
+  if (navigator.onLine) await swFragen();
   // Läuft schon eine Prüfung des Browsers, legt er den Klick mit ihr zusammen; sie kann sw.js vor dem neuen
   // Stand gelesen haben. Darum genau eine zweite Prüfung, die sw.js nach dem Klick liest (Issue #705).
-  if (navigator.onLine && !SW_REG.installing && !SW_REG.waiting) { try { await SW_REG.update(); } catch (e) {} }
+  if (navigator.onLine && !SW_HAENGT && !SW_REG.installing && !SW_REG.waiting) await swFragen();
   const w = SW_REG.installing;
   if (w) {
     releaseZeige("seite.rahmen.release.laedt");
@@ -7005,7 +7068,7 @@ const uhrzeit = iso => { try { return new Intl.DateTimeFormat(LOCALE, {hour: "nu
 // Anstoß „Veröffentlichen“: nur wenn main neuer ist als der Server; ein Anstoß wartet, bis das Veröffentlichen ihn abholt
 async function anstossZeigen(ahead) {
   let a = null;
-  try { const r = await fetch("api/aktualisieren", {cache: "no-store"}); if (r.ok) a = await r.json(); } catch (e) {}
+  try { const r = await anfrage("api/aktualisieren", {cache: "no-store"}); if (r.ok) a = await r.json(); } catch (e) {}
   const neu = RELEASE.nummer ? "seite.rahmen.release.neuer" : "seite.rahmen.release.neuer_ohne_nummer", werte = {n: ahead, neu: (RELEASE.nummer || 0) + ahead};
   const frisch = x => x && Date.now() - Date.parse(x.zeit) < 3600e3;   // ein Ergebnis der letzten Stunde
   if (a && a.angestossen) return releaseZeige("seite.rahmen.release.angestossen", {zeit: uhrzeit(a.angestossen.zeit)});
@@ -7016,7 +7079,7 @@ async function anstossZeigen(ahead) {
 async function anstossen() {
   releaseZeige("seite.rahmen.release.pruefe");
   try {
-    const r = await fetch("api/aktualisieren", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"});
+    const r = await anfrage("api/aktualisieren", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"});
     if (!r.ok) throw 0;
     const a = await r.json();
     releaseZeige("seite.rahmen.release.angestossen", {zeit: uhrzeit(a.angestossen && a.angestossen.zeit)});
@@ -7027,10 +7090,11 @@ async function releasePruefen() {
   releaseZeige("seite.rahmen.release.pruefe");
   const w = await swPruefen();
   if (w) return releaseBereit(w);
+  if (SW_HAENGT) return releaseZeige("seite.rahmen.release.fehler");
   if (!r.github) return releaseZeige(navigator.onLine ? "seite.rahmen.release.server_aktuell" : "seite.rahmen.release.offline");
   try {
     // Seite 2 mit einem Commit je Seite: Stand und Abstand ohne die Liste der Dateien (die steht nur auf Seite 1)
-    const a = await fetch(`https://api.github.com/repos/${r.github}/compare/${r.commit}...main?per_page=1&page=2`,
+    const a = await anfrage(`https://api.github.com/repos/${r.github}/compare/${r.commit}...main?per_page=1&page=2`,
       {cache: "no-store", headers: {Accept: "application/vnd.github+json"}});
     if (!a.ok) throw 0;
     const d = await a.json();
@@ -7162,7 +7226,7 @@ async function reiseStandFragen(sofort) {
   if (!RS || !navigator.onLine || (!sofort && Date.now() - RS_ZULETZT < 60e3)) return;
   RS_ZULETZT = Date.now();
   try {
-    const r = await fetch("api/stand", {cache: "no-store"});
+    const r = await anfrage("api/stand", {cache: "no-store"});
     if (!r.ok) return;
     RS_SERVER = await r.json();
   } catch (e) { return; }

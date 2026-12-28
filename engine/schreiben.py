@@ -60,6 +60,7 @@ import texte  # noqa: E402
 import textform  # noqa: E402
 
 REISE_MUSTER = re.compile(r"^[a-z0-9][a-z0-9-]{0,40}\Z")
+KENNUNG_MUSTER = re.compile(r"^[A-Za-z0-9-]{16,64}\Z")   # Kennung einer neuen Eingabe vom Gerät (#776), wie in rueckmeldungen.py
 SCHLUESSEL_MUSTER = re.compile(r"^[a-z][a-z0-9_]*\Z")
 MAX_BODY = 64 * 1024
 MAX_TEXT = 500          # Namen, Hilfe, Fragen, Beschreibungen
@@ -5499,13 +5500,27 @@ def bild_hochladen(reise_dir, wer, args, heute=None):
     f = bilder.eigen_ablegen(reise_dir, bid, r)
     try:
         liste.append({"id": bid, "zu": zu, "quelle": "eigen", "urheber": wer["name"], "besitzer": wer.get("person") or "",
-                      "status": "aktiv", **f, "hinzugefuegt": {"datum": heute or datetime.date.today(), "wer": wer["name"]}})
+                      "status": "aktiv", **f, "hinzugefuegt": {"datum": heute or datetime.date.today(), "wer": wer["name"]},
+                      **({"kennung": args["kennung"]} if args.get("kennung") else {})})
         bild_liste_speichern(reise_dir, liste)
     except BaseException:
         for rel in f["dateien"].values():
             (Path(reise_dir) / rel).unlink(missing_ok=True)
         raise
     return S("schreiben.titel.bild_eigen", bid=bid, zu=zu), S("schreiben.antwort.bild.eigen_neu", bid=bid, zu=zu)
+
+
+def bild_vorhanden(reise_dir, anfrage):
+    """Hat diese Person ein Foto mit derselben Kennung des Geräts schon hochgeladen (#776)? -> Antwort ohne neuen Vorgang, sonst
+    None. Entfernte und zurückgezogene Fotos zählen nicht: dieselbe Datei lässt sich neu anhängen. Der Aufrufer hält die Sperre
+    der Reise, die Arbeitskopie ist der neueste Stand."""
+    import bilder
+    kennung, person = (anfrage.get("args") or {}).get("kennung"), anfrage.get("person")
+    if not kennung or not person:
+        return None
+    b = next((b for b in bild_liste(reise_dir) if b.get("kennung") == kennung and b.get("besitzer") == person
+              and bilder.aktiv(b)), None)
+    return b and {"ok": True, "id": b["id"], "vorhanden": True}
 
 
 def bild_kennung(args):
@@ -5730,6 +5745,8 @@ class Schreiber:
         if self.basis is None:
             raise Ablehnung("schreiben.dienst.reise_nicht_im_speicher")
         import reisespeicher
+        if werkzeug == "bild_hochladen" and (vorhanden := bild_vorhanden(self.arbeit / "reisen" / reise, anfrage)):
+            return vorhanden
         reise, reise_dir, wer, titel, text, hinweise = self.anwenden_im_ordner(reise, werkzeug, anfrage)
         _, titel_, text_, fuss = self.nachricht(reise_dir, werkzeug, wer, titel, text)
         rest = self.rest()
@@ -6419,6 +6436,8 @@ class Dienst(BaseHTTPRequestHandler):
         if not isinstance(meta, dict):
             return self._senden(400, fehler_antwort("schreiben.dienst.kein_objekt", mit_ok=False))
         anfrage = {"person": meta.get("person"), "name": meta.get("name"), "args": {"zu": meta.get("zu")}}
+        if KENNUNG_MUSTER.match(str(meta.get("kennung") or "")):
+            anfrage["args"]["kennung"] = str(meta["kennung"])
         code, antwort = anwenden_extern(self.schreiber or Schreiber(wurzel()), reise, "bild_hochladen", anfrage, inhalt=inhalt)
         self._senden(code, antwort)
 

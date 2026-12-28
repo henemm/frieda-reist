@@ -153,25 +153,35 @@
 
   // Gleiche Herkunft, Formular wie die übrigen Handlungen von „Mein Konto“ (Origin-Prüfung, Sitzung im Cookie)
   async function senden(felder) {
-    const r = await fetch("/konto", {method: "POST", credentials: "same-origin",
-      headers: {"Content-Type": "application/x-www-form-urlencoded"}, body: new URLSearchParams(felder)});
-    if (!r.ok) throw new Error(String(r.status));
+    const c = new AbortController(), uhr = setTimeout(() => c.abort(), 10000);   // Zeitgrenze (#776)
+    try {
+      const r = await fetch("/konto", {method: "POST", credentials: "same-origin", signal: c.signal,
+        headers: {"Content-Type": "application/x-www-form-urlencoded"}, body: new URLSearchParams(felder)});
+      if (!r.ok) throw new Error(String(r.status));
+    } finally { clearTimeout(uhr); }
   }
   const fertig = was => { location.replace("/konto?push=" + was + "#push"); };
+
+  // Zeitgrenze auch für das, was der Browser selbst erledigt (#776); nicht für seine Rückfrage: Dort überlegt die Person
+  const inZeit = arbeit => new Promise((ja, nein) => { setTimeout(() => nein(new Error("Zeitgrenze")), 10000); arbeit.then(ja, nein); });
 
   async function abo() {
     const reg = await navigator.serviceWorker.getRegistration("/");
     return reg ? reg.pushManager.getSubscription() : null;
   }
 
+  async function anmelden() {
+    await navigator.serviceWorker.register("/sw.js", {scope: "/"});
+    const reg = await navigator.serviceWorker.ready;
+    return await reg.pushManager.getSubscription()
+      || reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: schluesselBytes(SCHLUESSEL)});
+  }
+
   async function einschalten() {
     try {
       const erlaubt = await Notification.requestPermission();
       if (erlaubt !== "granted") return darstellen(erlaubt === "denied" ? "" : t("nicht_erlaubt"));
-      await navigator.serviceWorker.register("/sw.js", {scope: "/"});
-      const reg = await navigator.serviceWorker.ready;
-      const a = await reg.pushManager.getSubscription()
-        || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: schluesselBytes(SCHLUESSEL)});
+      const a = await inZeit(anmelden());
       await senden({aktion: "push_an", abo: JSON.stringify(a.toJSON()), geraet: geraetKennung(), zeitzone: zeitzone()});
       fertig("an");
     } catch (e) { darstellen(t("fehler")); }
@@ -179,10 +189,10 @@
 
   async function ausschalten() {
     try {
-      const dieses = await abo();
+      const dieses = await inZeit(abo());
       if (dieses) {
         await senden({aktion: "push_ab", endpoint: dieses.endpoint});
-        await dieses.unsubscribe();
+        await inZeit(dieses.unsubscribe());
       }
       fertig("aus");
     } catch (e) { darstellen(t("fehler")); }
@@ -200,17 +210,17 @@
     }
     if (!SCHLUESSEL) return zeigen();
     if (Notification.permission === "denied") return zeigen(satz(t("blockiert"), "fehler"));
-    const a = Notification.permission === "granted" ? await abo().catch(() => null) : null;
+    const a = Notification.permission === "granted" ? await inZeit(abo()).catch(() => null) : null;
     if (a) {
       // Beim Öffnen meldet sich ein eingeschaltetes Gerät still neu (Zeitzone für die Ruhezeit, erneuertes Abo)
       senden({aktion: "push_an", abo: JSON.stringify(a.toJSON()), geraet: geraetKennung(), zeitzone: zeitzone()}).catch(() => {});
       const aus = el("button", {type: "button", class: "neutral"}, t("ausschalten"));
-      aus.addEventListener("click", ausschalten);
+      aus.addEventListener("click", () => { aus.disabled = true; ausschalten(); });
       ausZeigen(aus);
       return zeigen(...status, el("p", {class: "aktiv"}, t("an")), satz(t("aus_wo"), "klein"));
     }
     const an = el("button", {type: "button"}, t("einschalten"));
-    an.addEventListener("click", einschalten);
+    an.addEventListener("click", () => { an.disabled = true; einschalten(); });
     zeigen(...status, an);
   }
 

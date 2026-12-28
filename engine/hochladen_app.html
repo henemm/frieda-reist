@@ -107,6 +107,30 @@ function abgelaufen() {
   melden(T.abgelaufen_titel + ". " + T.abgelaufen);
 }
 
+// Fotos dieser Seite (#776): Prüfsumme -> {kennung, da}. Ein angekommenes Foto geht nicht noch einmal hinaus, ein abgebrochenes
+// mit derselben Kennung (der Dienst legt es dann nur einmal an). Nach 200 s bricht die Anfrage ab, der Dienst wartet bis 180 s.
+const fotos = new Map();
+const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+async function hochladen(f) {
+  const bytes = await f.arrayBuffer();
+  const id = crypto.subtle ? hex(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))) : [f.name, f.size, f.lastModified].join("|");
+  if (!fotos.has(id)) fotos.set(id, {kennung: hex(crypto.getRandomValues(new Uint8Array(16))), da: false});
+  const foto = fotos.get(id);
+  if (foto.da) return {ok: true, a: {rest: rest} };
+  const c = new AbortController(), uhr = setTimeout(() => c.abort(), 200000);
+  try {
+    const r = await fetch(link, {method: "POST", body: bytes, signal: c.signal,
+      headers: {"Content-Type": "application/octet-stream", "X-Frieda-Kennung": foto.kennung} });
+    const text = await r.text();
+    foto.da = r.ok;
+    let a = {};
+    try { a = JSON.parse(text); } catch (fehler) { /* Antwort ohne JSON: es zählt der Status */ }
+    return {ok: r.ok, status: r.status, a: a};
+  } finally {
+    clearTimeout(uhr);
+  }
+}
+
 async function eins(f, z) {
   if (!link) {
     z.textContent = f.name + " · " + T.abgelaufen_titel;
@@ -114,12 +138,13 @@ async function eins(f, z) {
   }
   let r;
   try {
-    r = await fetch(link, {method: "POST", body: f, headers: {"Content-Type": "application/octet-stream"} });
+    r = await hochladen(f);
   } catch (fehler) {
     z.textContent = f.name + " · " + T.keine_verbindung;
+    groesse();
     return;
   }
-  const a = await r.json().catch(() => ({}));
+  const a = r.a;
   if (r.ok) {
     rest = typeof a.rest === "number" ? a.rest : Math.max(0, rest - 1);
     z.textContent = f.name + " · " + T.fertig;
@@ -150,7 +175,9 @@ $("wahl").addEventListener("change", async () => {
       await eins(f, z);
     }
   };
+  $("wahl").disabled = true;
   await Promise.all([lauf(), lauf()]);   // höchstens zwei Fotos gleichzeitig
+  $("wahl").disabled = false;
 });
 
 // Öffnet der Knopf keine Auswahl (das Fenster verliert nie den Fokus) und kommt keine Datei an: Meldung.

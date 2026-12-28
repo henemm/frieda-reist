@@ -114,6 +114,7 @@ RID_MUSTER = re.compile(r"^R-\d{8}-\d{6}-[0-9a-f]{4}\Z")
 AID_MUSTER = re.compile(r"^A-\d{8}-\d{6}-[0-9a-f]{4}\Z")   # Änderungsaufträge (Übergang, bis O-3 sie abschafft)
 MAX_BODY = 16 * 1024
 MAX_JE_MINUTE = 30
+KENNUNG_MUSTER = re.compile(r"^[A-Za-z0-9-]{16,64}\Z")   # X-Frieda-Kennung einer neuen Eingabe (#776), wie in schreiben.py
 DOPPELT_SEKUNDEN = 600   # identische Rückmeldung innerhalb dieser Zeit = Doppelklick / erneut gesendet
 INHALT = ("name", "art", "ziel", "text", "quelle")
 KONTEXT_STAND_MAX = 999999   # Kontext der Rückmeldung (#449): ansicht, abschnitt (höchstens 40 Zeichen), stand
@@ -652,12 +653,26 @@ def wer(roh):
     return n, None
 
 
+def kennung_aus(kopf):
+    """Kennung, die das Gerät einer neuen Eingabe gibt (#776); fehlt sie oder ist sie unbrauchbar: None, es gilt das Verhalten ohne."""
+    k = kopf.get("X-Frieda-Kennung") or ""
+    return k if KENNUNG_MUSTER.match(k) else None
+
+
+def zur_kennung(liste, feld, name, kennung):
+    """Der vorhandene Eintrag dieser Person (Name in feld) mit dieser Kennung oder None. Aufrufer hält _sperre. Zurückgezogene
+    Belege und entfallene Aufgaben zählen nicht (dieselbe Eingabe lässt sich neu anlegen), erledigte schon."""
+    return next((e for e in liste if kennung and e.get("kennung") == kennung
+                 and not e.get("zurueckgezogen") and e.get("status") != "entfaellt"
+                 and str(e.get(feld, "")).casefold() == str(name).strip().casefold()), None)
+
+
 def jetzt_iso():
     return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
 
 
-def aufgabe_anlegen(o, roh):
-    """-> (aufgabe, fehler). Aufrufer hält _sperre."""
+def aufgabe_anlegen(o, roh, kennung=None):
+    """-> (aufgabe, fehler). Aufrufer hält _sperre und hat nach der Kennung schon gesucht (zur_kennung)."""
     if not isinstance(roh, dict):
         return None, texte.satz("dienst.pruefen.1")
     name, fehler = wer(roh)
@@ -675,7 +690,7 @@ def aufgabe_anlegen(o, roh):
          "ab": f.get("ab", ""), "frist": f.get("frist", ""), "notiz": f.get("notiz", ""),
          "status": f.get("status") or "offen", "erstellt": zeit, "erstellt_von": name, "geaendert": zeit,
          "erledigt": zeit[:10] if f.get("status") == "erledigt" else "",
-         "verlauf": [{"zeit": zeit, "wer": name, "was": "angelegt"}]}
+         "verlauf": [{"zeit": zeit, "wer": name, "was": "angelegt"}], **({"kennung": kennung} if kennung else {})}
     alle["naechste"] += 1
     alle["aufgaben"].append(a)
     schreiben(o / "aufgaben.json", json.dumps(alle, ensure_ascii=False, indent=1) + "\n")
@@ -1161,6 +1176,7 @@ BILD_ZIEL = re.compile(r"^(?:reise|[A-Z]{1,2}-[\w.-]{1,40})\Z")
 BILD_ID = re.compile(r"^BI-\d{1,6}\Z")
 
 
+_link_fertig = {}      # (Link, Kennung) -> (Reise, Antwort): angekommene Fotos der Hochlade-Links seit dem Start (höchstens 10 je Link)
 _aufgeraeumt = [0.0]   # Zeitpunkt (monotonic) des letzten Aufräumens von _zeiten
 
 
@@ -1231,11 +1247,13 @@ def an_schreibweg(pfad, daten, kopf):
         return 503, {"fehler": texte.satz("dienst.status.nicht_erreichbar")}
 
 
-def bild_weiterleiten(reise, person, zu, inhalt):
-    """Foto roh an den Schreibweg (POST /<reise>/bild_hochladen) -> (Code, Antwort für die Seite)."""
-    meta = json.dumps({"zu": zu, "person": person.get("schluessel"), "name": person.get("name")}, ensure_ascii=True)
+def bild_weiterleiten(reise, person, zu, inhalt, kennung=None):
+    """Foto roh an den Schreibweg (POST /<reise>/bild_hochladen) -> (Code, Antwort für die Seite). vorhanden: Das Foto mit
+    dieser Kennung war schon da (#776)."""
+    meta = json.dumps({"zu": zu, "person": person.get("schluessel"), "name": person.get("name"),
+                       **({"kennung": kennung} if kennung else {})}, ensure_ascii=True)
     code, a = an_schreibweg(f"{reise}/bild_hochladen", inhalt, {"Content-Type": "application/octet-stream", "X-Frieda-Bild": meta})
-    return (201, {"ok": True, "id": a.get("id")}) if code == 200 else (code, a)
+    return (201, {"ok": True, "id": a.get("id"), **({"vorhanden": True} if a.get("vorhanden") else {})}) if code == 200 else (code, a)
 
 
 def veroeffentlichte_daten(reise):
@@ -1254,24 +1272,45 @@ def ding_name(daten, zu):
     return zu
 
 
+# Skript der Link-Seite. fotos (#776): Prüfsumme -> {kennung, da}. Angekommene gehen nicht noch einmal hinaus, abgebrochene mit derselben
+# Kennung. Nach 200 s bricht die Anfrage ab: Der Dienst wartet selbst bis 180 s auf den Schreibweg.
 HOCHLADEN_SKRIPT = """const T = JSON.parse(document.getElementById("texte").textContent);
 const liste = document.getElementById("liste"), rest = document.getElementById("rest"), wahl = document.getElementById("wahl");
 let k = T.rest_fotos;
 const restZeigen = () => { const m = Math.max(0, Math.ceil((T.ablauf * 1000 - Date.now()) / 60000));
   rest.textContent = T.rest.replace("{m}", m).replace("{k}", k).replace("{max}", T.max); };
 restZeigen(); setInterval(restZeigen, 30000);
+const fotos = new Map(), hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+async function hochladen(f) {
+  const bytes = await f.arrayBuffer();
+  const id = crypto.subtle ? hex(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))) : [f.name, f.size, f.lastModified].join("|");
+  if (!fotos.has(id)) fotos.set(id, {kennung: hex(crypto.getRandomValues(new Uint8Array(16))), da: false});
+  const foto = fotos.get(id);
+  if (foto.da) return {ok: true, a: {rest: k}};
+  const c = new AbortController(), uhr = setTimeout(() => c.abort(), 200000);
+  try {
+    const r = await fetch(location.pathname, {method: "POST", body: bytes, signal: c.signal,
+      headers: {"Content-Type": "application/octet-stream", "X-Frieda-Kennung": foto.kennung}});
+    const text = await r.text();
+    foto.da = r.ok;
+    let a = {};
+    try { a = JSON.parse(text); } catch (e) {}
+    return {ok: r.ok, status: r.status, a};
+  } finally { clearTimeout(uhr); }
+}
 wahl.addEventListener("change", async () => {
+  wahl.disabled = true;
   for (const f of [...wahl.files]) {
     const z = document.createElement("li"); z.textContent = f.name + " · " + T.laeuft; liste.append(z);
     try {
-      const r = await fetch(location.pathname, {method: "POST", body: f, headers: {"Content-Type": "application/octet-stream"}});
-      const a = await r.json().catch(() => ({}));
-      if (r.ok) { k = Math.max(0, k - 1); z.textContent = f.name + " · " + T.fertig; }
-      else { z.textContent = f.name + " · " + (a.fehler || r.status); }
-    } catch (e) { z.textContent = f.name + " · " + String(e); }
+      const {ok, status, a} = await hochladen(f);
+      if (ok) { k = typeof a.rest === "number" ? a.rest : Math.max(0, k - 1); z.textContent = f.name + " · " + T.fertig; }
+      else { z.textContent = f.name + " · " + (a.fehler || status); }
+    } catch (e) { z.textContent = f.name + " · " + T.keine_verbindung; }
     restZeigen();
   }
   wahl.value = "";
+  wahl.disabled = false;
 });
 """
 HOCHLADEN_STIL = ("body{font-family:system-ui,sans-serif;max-width:36rem;margin:2rem auto;padding:0 1rem;line-height:1.45}"
@@ -1298,6 +1337,7 @@ def hochladen_seite(sprache, z=None, abgelaufen=False):
         name = next((p.get("name") for p in ((d.get("reise") or {}).get("personen") or [])
                      if isinstance(p, dict) and p.get("schluessel") == z["person"]), None) or (konten.konto(z["konto"]) or {}).get("name") or ""
         werte = {"laeuft": texte.t(sprache, "hochladen.laeuft"), "fertig": texte.t(sprache, "hochladen.fertig"),
+                 "keine_verbindung": texte.t(sprache, "seite.fehler.keine_verbindung"),
                  "rest": texte.t(sprache, "hochladen.rest"), "max": konten.HOCHLADELINK_FOTOS, "rest_fotos": z["rest"],
                  "ablauf": z["ablauf"]}
         daten_json = json.dumps(werte, ensure_ascii=False).replace("<", "\\u003c")
@@ -1413,7 +1453,7 @@ class Dienst(BaseHTTPRequestHandler):
             return self.send_error(501, "Unsupported method ('OPTIONS')")
         self.send_response(204)
         self.send_header("Access-Control-Allow-Methods", "POST")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Frieda-Kennung")
         self.send_header("Access-Control-Max-Age", "600")
         self.send_header("Content-Length", "0")
         self.end_headers()
@@ -1623,10 +1663,13 @@ class Dienst(BaseHTTPRequestHandler):
             return self._antwort(403, {"fehler": nein})
         daten = self.rfile.read(laenge)
         dateiname = urllib.parse.unquote(self.headers.get("X-Frieda-Datei", ""))
+        kennung = kennung_aus(self.headers)
         with _sperre:
+            if (b := zur_kennung(bl.lesen(o)["belege"], "wer", name, kennung)):
+                return self._antwort(200, b)
             if gedrosselt(o):
                 return self._antwort(429, {"fehler": texte.satz("dienst.do_patch.5")})
-            b, nein = bl.ablegen(o, bid, name, dateiname, daten)
+            b, nein = bl.ablegen(o, bid, name, dateiname, daten, kennung)
         return self._antwort(nein[0], {"fehler": nein[1]}) if nein else self._antwort(201, b)
 
     def _foto_lesen(self):
@@ -1685,7 +1728,7 @@ class Dienst(BaseHTTPRequestHandler):
         with _sperre:
             if gedrosselt_je(f"{o.name}/bilder/{p.get('schluessel')}"):
                 return self._antwort(429, {"fehler": texte.satz("bild.abgelehnt.zu_viele")})
-        code, a = bild_weiterleiten(o.name, p, zu, daten)
+        code, a = bild_weiterleiten(o.name, p, zu, daten, kennung_aus(self.headers))
         return self._antwort(code, a)
 
     def _bild_entfernen(self, o, bid):
@@ -1705,6 +1748,8 @@ class Dienst(BaseHTTPRequestHandler):
         anfrage = {"person": p.get("schluessel"), "name": p.get("name"), "args": {"ziel": bid}}
         code, a = an_schreibweg(f"{o.name}/bild_entfernen", json.dumps(anfrage, ensure_ascii=False).encode("utf-8"),
                                 {"Content-Type": "application/json"})
+        for k in [k for k, (reise, f) in list(_link_fertig.items()) if code == 200 and (reise, f["id"]) == (o.name, bid)]:
+            _link_fertig.pop(k, None)   # ein entferntes Foto meldet auch der Hochlade-Link nicht mehr als angekommen (#776)
         return self._antwort(code, {"ok": True, "entfernt": bid} if code == 200 else a)
 
     def _seite_senden(self, code, body, nonce):
@@ -1744,12 +1789,15 @@ class Dienst(BaseHTTPRequestHandler):
                 self.close_connection = True
                 return self._antwort(429, {"fehler": texte.satz("bild.abgelehnt.zu_viele")})
         z = konten.hochladelink_pruefen(token)
+        if not z and (a := _link_fertig.get((link, kennung_aus(self.headers)))):   # Wiederholung, der Link ist aufgebraucht (#776)
+            return None if self._foto_lesen() is None else self._antwort(201, a[1])
         if not z or konten.mitglied(z["konto"], z["reise"]) != z["person"]:
             self.close_connection = True
             return self._antwort(*abgelaufen)
         daten = self._foto_lesen()
         if daten is None:
             return None
+        kennung = kennung_aus(self.headers)
         z = konten.hochladelink_nehmen(token)
         if not z or konten.mitglied(z["konto"], z["reise"]) != z["person"] or ordner(z["reise"]) is None:
             return self._antwort(*abgelaufen)
@@ -1759,10 +1807,14 @@ class Dienst(BaseHTTPRequestHandler):
         if nein:
             konten.hochladelink_zurueckgeben(token)
             return self._antwort(nein[0], {"fehler": nein[1]})
-        code, a = bild_weiterleiten(z["reise"], p, z.get("zu") or "reise", daten)
-        if code != 201:
+        code, a = bild_weiterleiten(z["reise"], p, z.get("zu") or "reise", daten, kennung)
+        if code != 201 or a.get("vorhanden"):   # ein schon vorhandenes Foto zählt nicht noch einmal
             konten.hochladelink_zurueckgeben(token)
-        return self._antwort(code, {**a, "rest": z["rest"] - 1} if code == 201 else a)
+        if code == 201:
+            a["rest"] = z["rest"] - (0 if a.pop("vorhanden", None) else 1)
+            if kennung:
+                _link_fertig[(link, kennung)] = z["reise"], a
+        return self._antwort(code, a)
 
     def _konto_anfrage(self, o, was):
         """POST push (Gerät für Push-Nachrichten an- oder abmelden), aktualisieren (Anstoß) und gelesen (Meldungen des
@@ -1845,17 +1897,28 @@ class Dienst(BaseHTTPRequestHandler):
         if t[1] == "aufgaben":
             if (nein := schreibrecht(o.name, "aufgabe", roh.get("name"))):
                 return self._antwort(403, {"fehler": nein})
+            kennung = kennung_aus(self.headers)
             with _sperre:
+                if (a := zur_kennung(aufgaben(o), "erstellt_von", name, kennung)):
+                    return self._antwort(200, a)
                 if gedrosselt(o):
                     return self._antwort(429, {"fehler": texte.satz("dienst.do_patch.5")})
-                a, fehler = aufgabe_anlegen(o, roh)
+                a, fehler = aufgabe_anlegen(o, roh, kennung)
             return self._antwort(400, {"fehler": fehler}) if fehler else self._antwort(201, a)
+        return self._rueckmeldung(o, roh)
+
+    def _rueckmeldung(self, o, roh):
+        """POST rueckmeldungen: Rückmeldung oder Wunsch einer erkannten Person (roh["name"]) anlegen."""
         e, fehler = pruefen(roh)
         if fehler:
             return self._antwort(400, {"fehler": fehler})
         if (nein := schreibrecht(o.name, "wunsch" if e["art"] == "Wunsch" else "rueckmeldung", e["name"])):
             return self._antwort(403, {"fehler": nein})
+        if (kennung := kennung_aus(self.headers)):
+            e["kennung"] = kennung
         with _sperre:
+            if (alt := zur_kennung(eintraege(o), "name", e["name"], kennung)):
+                return self._antwort(200, alt)
             grenze = (datetime.datetime.now(datetime.timezone.utc)
                       - datetime.timedelta(seconds=DOPPELT_SEKUNDEN)).isoformat(timespec="seconds")
             for alt in eintraege(o):

@@ -36,6 +36,14 @@ const PREFIX = "rh:" + scope + ":";
 const SPEICHER = PREFIX + VERSION;
 const BILDERLISTE = "rh-bilder:" + scope;  // Bilder des zuletzt installierten Stands (#702); kein Speicher eines Stands
 
+// Zeitgrenzen der Netzzugriffe (#776): Seitenaufruf, übrige Dateien, je Datei beim Vorab-Speichern (Karten, im Hintergrund)
+const GRENZE_SEITE = 10e3, GRENZE_DATEI = 120e3, GRENZE_VORAB = 600e3;
+// Abruf mit Grenze; weiter(antwort) läuft noch in derselben Frist (Vorab-Speichern liest den Inhalt darin)
+async function abrufen(req, opts, grenze, weiter = r => r) {
+  const c = new AbortController(), uhr = setTimeout(() => c.abort(), grenze);
+  try { return await weiter(await fetch(req, {...opts, signal: c.signal})); } finally { clearTimeout(uhr); }
+}
+
 self.addEventListener("install", event => {
   if (UMZUG) { self.skipWaiting(); return; }  // nichts vorab speichern, sofort übernehmen
   event.waitUntil((async () => {
@@ -59,8 +67,8 @@ self.addEventListener("install", event => {
         try {
           let r = null;
           for (const c of alt) if ((r = await c.match(schluessel))) break;
-          if (!r) r = await fetch(url, {cache: "reload"});
-          if (r.ok) await cache.put(schluessel, r); else fehlt++;
+          const ablegen = async a => { if (a.ok) await cache.put(schluessel, a); else fehlt++; };
+          if (r) await ablegen(r); else await abrufen(url, {cache: "reload"}, GRENZE_VORAB, ablegen);
         } catch (e) { fehlt++; }
       }
     }
@@ -130,7 +138,7 @@ async function bereich(req) {
   if (!GANZ || GANZ[0] !== url) {
     const cache = await caches.open(SPEICHER);
     const r = await cache.match(url, {ignoreSearch: true});
-    if (!r) return fetch(req);  // noch nicht gespeichert: direkt vom Server (der kann Bereiche selbst)
+    if (!r) return abrufen(req, {}, GRENZE_DATEI);  // noch nicht gespeichert: direkt vom Server (der kann Bereiche selbst)
     GANZ = [url, await r.blob(), r.headers];
   }
   const [, blob, kopf] = GANZ;
@@ -145,21 +153,20 @@ async function bereich(req) {
   return new Response(blob.slice(start, ende + 1), {status: 206, statusText: "Partial Content", headers: h});
 }
 
-/* Zuerst aus dem Speicher; was fehlt, aus dem Netz (und merken). Ohne Netz: Seite statt Fehler. */
+/* Zuerst aus dem Speicher; was fehlt, aus dem Netz (und merken). Ohne Netz: Seite statt Fehler, ebenso wenn ihr Inhalt nach
+   GRENZE_SEITE nicht vollständig da ist. Gibt es keine gespeicherte Seite, wartet der Aufruf ohne Grenze auf das Netz (#776). */
 async function ausSpeicher(req, event) {
   const cache = await caches.open(SPEICHER);
   const treffer = await cache.match(req, {ignoreSearch: true});
   if (treffer) return treffer;
   let r;
-  try {
-    r = await fetch(req);
-  } catch (e) {
-    if (req.mode === "navigate") {
-      const seite = await cache.match(scope + "index.html", {ignoreSearch: true}) || await cache.match(scope, {ignoreSearch: true});
-      if (seite) return seite;
-    }
-    throw e;
-  }
+  if (req.mode === "navigate") {
+    const seite = await cache.match(scope + "index.html", {ignoreSearch: true}) || await cache.match(scope, {ignoreSearch: true});
+    if (!seite) r = await fetch(req);
+    else try {
+      r = await abrufen(req, {}, GRENZE_SEITE, async a => { await a.clone().arrayBuffer(); return a; });
+    } catch (e) { return seite; }
+  } else r = await abrufen(req, {}, GRENZE_DATEI);
   if (r.ok && r.status !== 206 && r.type === "basic") {
     // Scheitert das Merken, bekommt die Seite trotzdem die gelungene Antwort
     const merkt = merken(cache, req, r.clone()).catch(() => {});

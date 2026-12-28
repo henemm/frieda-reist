@@ -1,0 +1,48 @@
+Phase GREEN (nach der Gegenprüfung, F001 bis F004)
+
+Befehl: engine/.venv/bin/python -m pytest --tb=short -n 4 engine/tests/test_kennung_776.py engine/tests/test_zeitgrenze_776.py engine/tests/test_schreiben.py engine/tests/test_schreiben_speicher.py engine/tests/test_seite_ansehen.py engine/tests/test_seite_bilder.py engine/tests/test_seite.py engine/tests/test_seite_sprachen.py engine/tests/test_seite_startet.py  engine/tests/test_rueckmeldungen.py engine/tests/test_rueckmeldung_kontext_449.py engine/tests/test_pwa.py engine/tests/test_bilder_eigen.py engine/tests/test_konnektor_app_583.py engine/tests/test_abmelden_geraet.py engine/tests/test_brett.py engine/tests/test_packliste.py engine/tests/test_neuerungen.py engine/tests/test_texte.py engine/tests/test_protokolle_ohne_pfade.py engine/tests/test_design.py engine/tests/test_push.py engine/tests/test_einbettungsschutz_779.py engine/tests/test_stand.py   engine/tests/test_startreihenfolge.py engine/tests/test_startfehler_meldung_387.py engine/tests/test_startprobe.py engine/tests/test_wartepunkt_geladen.py engine/tests/test_status.py engine/tests/test_tagesseite.py
+
+Rot vor der Behebung (dieselben Prüfungen):
+engine/tests/test_kennung_776.py::test_zurueckgezogenes_laesst_sich_neu_anlegen[beleg-zurueckgezogen]
+engine/tests/test_kennung_776.py::test_hochladelink_meldet_ein_entferntes_foto_nicht_als_angekommen[False]
+engine/tests/test_kennung_776.py::test_zurueckgezogenes_laesst_sich_neu_anlegen[aufgabe-entfaellt]
+engine/tests/test_kennung_776.py::test_entferntes_foto_laesst_sich_neu_anhaengen[bild_entfernen]
+engine/tests/test_kennung_776.py::test_hochladelink_meldet_ein_entferntes_foto_nicht_als_angekommen[True]
+engine/tests/test_kennung_776.py::test_entferntes_foto_laesst_sich_neu_anhaengen[zurueckgezogen]
+engine/tests/test_zeitgrenze_776.py::test_konto_app_gibt_den_knopf_frei_wenn_der_browser_haengt[chromium-register]
+engine/tests/test_zeitgrenze_776.py::test_konto_app_gibt_den_knopf_frei_wenn_der_browser_haengt[chromium-ready]
+engine/tests/test_zeitgrenze_776.py::test_konto_app_gibt_den_knopf_frei_wenn_der_browser_haengt[chromium-subscribe]
+engine/tests/test_zeitgrenze_776.py::test_konto_app_gibt_den_knopf_frei_wenn_der_browser_haengt[webkit-register]
+engine/tests/test_zeitgrenze_776.py::test_konto_app_gibt_den_knopf_frei_wenn_der_browser_haengt[chromium-unsubscribe]
+engine/tests/test_zeitgrenze_776.py::test_konto_app_gibt_den_knopf_frei_wenn_der_browser_haengt[webkit-ready]
+engine/tests/test_zeitgrenze_776.py::test_konto_app_gibt_den_knopf_frei_wenn_der_browser_haengt[webkit-subscribe]
+engine/tests/test_zeitgrenze_776.py::test_konto_app_gibt_den_knopf_frei_wenn_der_browser_haengt[webkit-unsubscribe]
+engine/tests/test_zeitgrenze_776.py::test_gemerkte_kennung_verfaellt_nach_7_tagen[chromium]
+engine/tests/test_zeitgrenze_776.py::test_gemerkte_kennung_verfaellt_nach_7_tagen[webkit]
+engine/tests/test_zeitgrenze_776.py::test_worker_seitenaufruf_mit_unvollstaendigem_inhalt_zeigt_den_gespeicherten_stand
+engine/tests/test_zeitgrenze_776.py::test_worker_seitenaufruf_ohne_gespeicherten_stand_wartet_weiter[kopf-offen]
+
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: ~/frieda-reist
+configfile: pytest.ini
+plugins: xdist-3.8.0
+created: 4/4 workers
+4 workers [1053 items]
+
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 20%]
+........................................................................ [ 27%]
+........................................................................ [ 34%]
+........................................................................ [ 41%]
+........................................................................ [ 47%]
+........................................................................ [ 54%]
+........................................................................ [ 61%]
+........................................................................ [ 68%]
+........................................................................ [ 75%]
+........................................................................ [ 82%]
+........................................................................ [ 88%]
+........................................................................ [ 95%]
+.............................................                            [100%]
+======================= 1053 passed in 527.70s (0:08:47) =======================

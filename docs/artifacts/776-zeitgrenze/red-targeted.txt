@@ -1,0 +1,942 @@
+Befehl: engine/.venv/bin/python -m pytest --tb=short -n 4 engine/tests/test_kennung_776.py engine/tests/test_zeitgrenze_776.py
+Phase RED: App-Code unverändert (Stand 59d322e)
+
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: .
+configfile: pytest.ini
+plugins: xdist-3.8.0
+created: 4/4 workers
+4 workers [128 items]
+
+F.F.F.F.F.F.FF..F.F.F.F.F.F.F.F.........F.F..F.FFFFF...FFFFFFFFFFFFFFFFF [ 56%]
+FFFFFFFFFFFFFFFFFFFFFFF.FFFFFFFFFFFFFFFFFFFFFFF.FFFFFFFF                 [100%]
+=================================== FAILURES ===================================
+_____ test_wiederholung_auch_nach_tagen_gibt_vorhandenen_eintrag[aufgabe] ______
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_kennung_776.py:111: in test_wiederholung_auch_nach_tagen_gibt_vorhandenen_eintrag
+    assert K1 in art.datei.read_text(encoding="utf-8"), "die Kennung steht nicht dauerhaft am Eintrag"
+E   AssertionError: die Kennung steht nicht dauerhaft am Eintrag
+E   assert '11112222-3333-4444-8555-666677778888' in '{\n "naechste": 2,\n "aufgaben": [\n  {\n   "id": "AG-01",\n   "titel": "Fahrplan prüfen",\n   "bezug": [],\n   "zust...  {\n     "zeit": "2026-12-28T00:13:57+00:00",\n     "wer": "Karl",\n     "was": "angelegt"\n    }\n   ]\n  }\n ]\n}\n'
+E    +  where '{\n "naechste": 2,\n "aufgaben": [\n  {\n   "id": "AG-01",\n   "titel": "Fahrplan prüfen",\n   "bezug": [],\n   "zust...  {\n     "zeit": "2026-12-28T00:13:57+00:00",\n     "wer": "Karl",\n     "was": "angelegt"\n    }\n   ]\n  }\n ]\n}\n' = read_text(encoding='utf-8')
+E    +    where read_text = PosixPath('/tmp/pytest-of-<benutzer>/pytest-37371/popen-gw0/test_wiederholung_auch_nach_ta0/beispielreise/aufgaben.json').read_text
+E    +      where PosixPath('/tmp/pytest-of-<benutzer>/pytest-37371/popen-gw0/test_wiederholung_auch_nach_ta0/beispielreise/aufgaben.json') = <test_kennung_776.Art object at 0x73becdd7e900>.datei
+----------------------------- Captured stderr call -----------------------------
+POST 201
+______ test_gleichzeitig_mit_derselben_kennung_genau_ein_eintrag[aufgabe] ______
+[gw2] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_kennung_776.py:151: in test_gleichzeitig_mit_derselben_kennung_genau_ein_eintrag
+    assert len({e["id"] for _, e in aus}) == 1, aus
+E   AssertionError: [(201, {'id': 'AG-05', 'titel': 'Fahrplan prüfen', 'bezug': [], 'zustaendig': '', ...}), (201, {'id': 'AG-06', 'titel'...': [], 'zustaendig': '', ...}), (201, {'id': 'AG-03', 'titel': 'Fahrplan prüfen', 'bezug': [], 'zustaendig': '', ...})]
+E   assert 6 == 1
+E    +  where 6 = len({'AG-01', 'AG-02', 'AG-03', 'AG-04', 'AG-05', 'AG-06'})
+----------------------------- Captured stderr call -----------------------------
+POST 201
+POST 201
+POST 201
+POST 201
+POST 201
+POST 201
+___ test_wiederholung_auch_nach_tagen_gibt_vorhandenen_eintrag[rueckmeldung] ___
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_kennung_776.py:111: in test_wiederholung_auch_nach_tagen_gibt_vorhandenen_eintrag
+    assert K1 in art.datei.read_text(encoding="utf-8"), "die Kennung steht nicht dauerhaft am Eintrag"
+E   AssertionError: die Kennung steht nicht dauerhaft am Eintrag
+E   assert '11112222-3333-4444-8555-666677778888' in '{"name": "Karl", "art": "Kommentar", "ziel": "T-01", "text": "Fahrplan prüfen", "quelle": "", "id": "R-20261228-001357-a6e9", "erstellt": "2026-12-28T00:13:57+00:00"}\n'
+E    +  where '{"name": "Karl", "art": "Kommentar", "ziel": "T-01", "text": "Fahrplan prüfen", "quelle": "", "id": "R-20261228-001357-a6e9", "erstellt": "2026-12-28T00:13:57+00:00"}\n' = read_text(encoding='utf-8')
+E    +    where read_text = PosixPath('/tmp/pytest-of-<benutzer>/pytest-37371/popen-gw0/test_wiederholung_auch_nach_ta1/beispielreise/eingang.jsonl').read_text
+E    +      where PosixPath('/tmp/pytest-of-<benutzer>/pytest-37371/popen-gw0/test_wiederholung_auch_nach_ta1/beispielreise/eingang.jsonl') = <test_kennung_776.Art object at 0x73bec615b890>.datei
+----------------------------- Captured stderr call -----------------------------
+POST 201
+___ test_gleichzeitig_mit_derselben_kennung_genau_ein_eintrag[rueckmeldung] ____
+[gw2] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_kennung_776.py:151: in test_gleichzeitig_mit_derselben_kennung_genau_ein_eintrag
+    assert len({e["id"] for _, e in aus}) == 1, aus
+E   AssertionError: [(201, {'name': 'Karl', 'art': 'Kommentar', 'ziel': 'T-01', 'text': 'Fahrplan prüfen', ...}), (201, {'name': 'Karl', '... 'Fahrplan prüfen', ...}), (201, {'name': 'Karl', 'art': 'Kommentar', 'ziel': 'T-01', 'text': 'Fahrplan prüfen', ...})]
+E   assert 6 == 1
+E    +  where 6 = len({'R-20261228-001357-5920', 'R-20261228-001357-8472', 'R-20261228-001357-9226', 'R-20261228-001357-a036', 'R-20261228-001357-d9fa', 'R-20261228-001357-efba'})
+----------------------------- Captured stderr call -----------------------------
+POST 201
+POST 201
+POST 201
+POST 201
+POST 201
+POST 201
+______ test_wiederholung_auch_nach_tagen_gibt_vorhandenen_eintrag[wunsch] ______
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_kennung_776.py:111: in test_wiederholung_auch_nach_tagen_gibt_vorhandenen_eintrag
+    assert K1 in art.datei.read_text(encoding="utf-8"), "die Kennung steht nicht dauerhaft am Eintrag"
+E   AssertionError: die Kennung steht nicht dauerhaft am Eintrag
+E   assert '11112222-3333-4444-8555-666677778888' in '{"name": "Karl", "art": "Wunsch", "ziel": "wuensche", "text": "Fahrplan prüfen", "quelle": "", "id": "R-20261228-001358-3126", "erstellt": "2026-12-28T00:13:58+00:00"}\n'
+E    +  where '{"name": "Karl", "art": "Wunsch", "ziel": "wuensche", "text": "Fahrplan prüfen", "quelle": "", "id": "R-20261228-001358-3126", "erstellt": "2026-12-28T00:13:58+00:00"}\n' = read_text(encoding='utf-8')
+E    +    where read_text = PosixPath('/tmp/pytest-of-<benutzer>/pytest-37371/popen-gw0/test_wiederholung_auch_nach_ta2/beispielreise/eingang.jsonl').read_text
+E    +      where PosixPath('/tmp/pytest-of-<benutzer>/pytest-37371/popen-gw0/test_wiederholung_auch_nach_ta2/beispielreise/eingang.jsonl') = <test_kennung_776.Art object at 0x73bec6ae6150>.datei
+----------------------------- Captured stderr call -----------------------------
+POST 201
+______ test_gleichzeitig_mit_derselben_kennung_genau_ein_eintrag[wunsch] _______
+[gw2] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_kennung_776.py:151: in test_gleichzeitig_mit_derselben_kennung_genau_ein_eintrag
+    assert len({e["id"] for _, e in aus}) == 1, aus
+E   AssertionError: [(201, {'name': 'Karl', 'art': 'Wunsch', 'ziel': 'wuensche', 'text': 'Fahrplan prüfen', ...}), (201, {'name': 'Karl', ...'Fahrplan prüfen', ...}), (201, {'name': 'Karl', 'art': 'Wunsch', 'ziel': 'wuensche', 'text': 'Fahrplan prüfen', ...})]
+E   assert 6 == 1
+E    +  where 6 = len({'R-20261228-001358-0f82', 'R-20261228-001358-3f85', 'R-20261228-001358-592c', 'R-20261228-001358-aaa7', 'R-20261228-001358-c6e0', 'R-20261228-001358-f0c9'})
+----------------------------- Captured stderr call -----------------------------
+POST 201
+POST 201
+POST 201
+POST 201
+POST 201
+POST 201
+______ test_wiederholung_auch_nach_tagen_gibt_vorhandenen_eintrag[beleg] _______
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_kennung_776.py:111: in test_wiederholung_auch_nach_tagen_gibt_vorhandenen_eintrag
+    assert K1 in art.datei.read_text(encoding="utf-8"), "die Kennung steht nicht dauerhaft am Eintrag"
+E   AssertionError: die Kennung steht nicht dauerhaft am Eintrag
+E   assert '11112222-3333-4444-8555-666677778888' in '{\n "naechste": 2,\n "belege": [\n  {\n   "id": "D-01",\n   "buchung": "B-01",\n   "name": "Beleg",\n   "datei": "D-0...n   "hochgeladen": "2026-12-28T00:13:59+00:00",\n   "sichtbar": "beteiligte",\n   "zurueckgezogen": null\n  }\n ]\n}\n'
+E    +  where '{\n "naechste": 2,\n "belege": [\n  {\n   "id": "D-01",\n   "buchung": "B-01",\n   "name": "Beleg",\n   "datei": "D-0...n   "hochgeladen": "2026-12-28T00:13:59+00:00",\n   "sichtbar": "beteiligte",\n   "zurueckgezogen": null\n  }\n ]\n}\n' = read_text(encoding='utf-8')
+E    +    where read_text = PosixPath('/tmp/pytest-of-<benutzer>/pytest-37371/popen-gw0/test_wiederholung_auch_nach_ta3/beispielreise/belege.json').read_text
+E    +      where PosixPath('/tmp/pytest-of-<benutzer>/pytest-37371/popen-gw0/test_wiederholung_auch_nach_ta3/beispielreise/belege.json') = <test_kennung_776.Art object at 0x73bec6132720>.datei
+----------------------------- Captured stderr call -----------------------------
+POST 201
+_______ test_gleichzeitig_mit_derselben_kennung_genau_ein_eintrag[beleg] _______
+[gw2] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_kennung_776.py:151: in test_gleichzeitig_mit_derselben_kennung_genau_ein_eintrag
+    assert len({e["id"] for _, e in aus}) == 1, aus
+E   AssertionError: [(201, {'id': 'D-03', 'buchung': 'B-01', 'name': 'Beleg', 'datei': 'D-03.pdf', ...}), (201, {'id': 'D-06', 'buchung': ...eleg', 'datei': 'D-05.pdf', ...}), (201, {'id': 'D-02', 'buchung': 'B-01', 'name': 'Beleg', 'datei': 'D-02.pdf', ...})]
+E   assert 6 == 1
+E    +  where 6 = len({'D-01', 'D-02', 'D-03', 'D-04', 'D-05', 'D-06'})
+----------------------------- Captured stderr call -----------------------------
+POST 201
+POST 201
+POST 201
+POST 201
+POST 201
+POST 201
+_____________ test_wiederholung_nach_weiteren_eintraegen[aufgabe] ______________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_kennung_776.py:124: in test_wiederholung_nach_weiteren_eintraegen
+    assert code in (200, 201) and e["id"] == e1["id"], (code, e)
+E   AssertionError: (201, {'id': 'AG-03', 'titel': 'Fahrplan prüfen', 'bezug': [], 'zustaendig': '', ...})
+E   assert (201 in (200, 201) and 'AG-03' == 'AG-01'
+E     
+E     - AG-01
+E     ?     ^
+E     + AG-03
+E     ?     ^)
+----------------------------- Captured stderr call -----------------------------
+POST 201
+POST 201
+POST 201
+________________ test_wiederholung_an_der_mengengrenze[aufgabe] ________________
+[gw1] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_kennung_776.py:142: in test_wiederholung_an_der_mengengrenze
+    assert code in (200, 201) and e["id"] == e1["id"], (code, e)
+E   AssertionError: (429, {'fehler': 'zu viele Änderungen, bitte kurz warten', 'fehler_code': 'dienst.do_patch.5', 'werte': {}})
+E   assert (429 in (200, 201))
+----------------------------- Captured stderr call -----------------------------
+POST 201
+POST 429
+___________ test_wiederholung_nach_weiteren_eintraegen[rueckmeldung] ___________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_kennung_776.py:124: in test_wiederholung_nach_weiteren_eintraegen
+    assert code in (200, 201) and e["id"] == e1["id"], (code, e)
+E   AssertionError: (201, {'name': 'Karl', 'art': 'Kommentar', 'ziel': 'T-01', 'text': 'Fahrplan prüfen', ...})
+E   assert (201 in (200, 201) and 'R-20261228-001401-00ac' == 'R-20261228-001401-e176'
+E     
+E     - R-20261228-001401-e176
+E     ?                   ^^^^
+E     + R-20261228-001401-00ac
+E     ?                   ^^^^)
+----------------------------- Captured stderr call -----------------------------
+POST 201
+POST 201
+POST 201
+_____________ test_wiederholung_an_der_mengengrenze[rueckmeldung] ______________
+[gw1] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_kennung_776.py:142: in test_wiederholung_an_der_mengengrenze
+    assert code in (200, 201) and e["id"] == e1["id"], (code, e)
+E   AssertionError: (429, {'fehler': 'zu viele Rückmeldungen, bitte kurz warten', 'fehler_code': 'dienst.do_post.1', 'werte': {}})
+E   assert (429 in (200, 201))
+----------------------------- Captured stderr call -----------------------------
+POST 201
+POST 429
+______________ test_wiederholung_nach_weiteren_eintraegen[wunsch] ______________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_kennung_776.py:124: in test_wiederholung_nach_weiteren_eintraegen
+    assert code in (200, 201) and e["id"] == e1["id"], (code, e)
+E   AssertionError: (201, {'name': 'Karl', 'art': 'Wunsch', 'ziel': 'wuensche', 'text': 'Fahrplan prüfen', ...})
+E   assert (201 in (200, 201) and 'R-20261228-001402-904c' == 'R-20261228-001402-808c'
+E     
+E     - R-20261228-001402-808c
+E     ?                   ^ ^
+E     + R-20261228-001402-904c
+E     ?                   ^ ^)
+----------------------------- Captured stderr call -----------------------------
+POST 201
+POST 201
+POST 201
+________________ test_wiederholung_an_der_mengengrenze[wunsch] _________________
+[gw1] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_kennung_776.py:142: in test_wiederholung_an_der_mengengrenze
+    assert code in (200, 201) and e["id"] == e1["id"], (code, e)
+E   AssertionError: (429, {'fehler': 'zu viele Rückmeldungen, bitte kurz warten', 'fehler_code': 'dienst.do_post.1', 'werte': {}})
+E   assert (429 in (200, 201))
+----------------------------- Captured stderr call -----------------------------
+POST 201
+POST 429
+______________ test_wiederholung_nach_weiteren_eintraegen[beleg] _______________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_kennung_776.py:124: in test_wiederholung_nach_weiteren_eintraegen
+    assert code in (200, 201) and e["id"] == e1["id"], (code, e)
+E   AssertionError: (201, {'id': 'D-03', 'buchung': 'B-01', 'name': 'Beleg', 'datei': 'D-03.pdf', ...})
+E   assert (201 in (200, 201) and 'D-03' == 'D-01'
+E     
+E     - D-01
+E     ?    ^
+E     + D-03
+E     ?    ^)
+----------------------------- Captured stderr call -----------------------------
+POST 201
+POST 201
+POST 201
+_________________ test_wiederholung_an_der_mengengrenze[beleg] _________________
+[gw1] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_kennung_776.py:142: in test_wiederholung_an_der_mengengrenze
+    assert code in (200, 201) and e["id"] == e1["id"], (code, e)
+E   AssertionError: (429, {'fehler': 'zu viele Änderungen, bitte kurz warten', 'fehler_code': 'dienst.do_patch.5', 'werte': {}})
+E   assert (429 in (200, 201))
+----------------------------- Captured stderr call -----------------------------
+POST 201
+POST 429
+________________ test_foto_entfernen_erst_nach_200_s[chromium] _________________
+[gw3] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:169: in test_foto_entfernen_erst_nach_200_s
+    assert e["nach190"] is False and e["abgebrochen"], e
+E   AssertionError: {'nach190': False, 'abgebrochen': False, 'meldung': '', 'gesperrtDanach': True}
+E   assert (False is False and False)
+________ test_rueckmeldung_geht_nach_10_s_in_den_ausgang[chromium-nie] _________
+[gw1] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:116: in test_rueckmeldung_geht_nach_10_s_in_den_ausgang
+    assert e["abgebrochen"], ("nach 10,5 s noch offen", e)
+E   AssertionError: ('nach 10,5 s noch offen', {'gesperrt': False, 'anfragenBeimSenden': 2, 'nach8': {'abgebrochen': False, 'ausgang': []}, 'abgebrochen': False, ...})
+E   assert False
+____________________ test_foto_wiederholt_und_andere_person ____________________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_kennung_776.py:194: in test_foto_wiederholt_und_andere_person
+    assert a1["id"] == a2["id"], (a1, a2)
+E   AssertionError: ({'ok': True, 'text': 'Photo BI-10 for O-01 added. Location and camera data are removed, the original is not stored.',...ata are removed, the original is not stored.', 'commit': '4', 'stand': {'gesichert': 3, 'veroeffentlicht': None}, ...})
+E   assert 'BI-10' == 'BI-11'
+E     
+E     - BI-11
+E     ?     ^
+E     + BI-10
+E     ?     ^
+----------------------------- Captured stderr call -----------------------------
+Done bild_hochladen 200 in 0.9 s
+POST /beispielreise/bild_hochladen 200
+Done bild_hochladen 200 in 0.9 s
+POST /beispielreise/bild_hochladen 200
+__________ test_rueckmeldedienst_reicht_die_kennung_beim_foto_weiter ___________
+[gw2] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_kennung_776.py:254: in test_rueckmeldedienst_reicht_die_kennung_beim_foto_weiter
+    assert _meta(u).get("kennung") == erwartet, (pfad, kennung, _meta(u))
+E   AssertionError: (None, '11112222-3333-4444-8555-666677778888', {'zu': 'O-01', 'person': 'karl', 'name': 'Karl'})
+E   assert None == '11112222-3333-4444-8555-666677778888'
+E    +  where None = <built-in method get of dict object at 0x7f1da2ed2700>('kennung')
+E    +    where <built-in method get of dict object at 0x7f1da2ed2700> = {'zu': 'O-01', 'person': 'karl', 'name': 'Karl'}.get
+E    +      where {'zu': 'O-01', 'person': 'karl', 'name': 'Karl'} = _meta(<test_regeln.Umgebung object at 0x7f1da3010f50>)
+----------------------------- Captured stderr call -----------------------------
+POST 200
+POST 303
+POST 200
+POST 303
+POST 200
+POST 303
+POST 200
+POST 303
+POST 201
+____________________ test_status_erst_nach_200_s[chromium] _____________________
+[gw3] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:175: in test_status_erst_nach_200_s
+    assert e["nach150"] is False and e["nach190"] is False and e["abgebrochen"], e
+E   AssertionError: {'gesperrt': True, 'nach150': False, 'nach190': False, 'abgebrochen': False, ...}
+E   assert (False is False and False is False and False)
+_____________________ test_vorabfrage_erlaubt_die_kennung ______________________
+[gw2] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_kennung_776.py:265: in test_vorabfrage_erlaubt_die_kennung
+    assert {"content-type", "x-frieda-kennung"} <= erlaubt, erlaubt
+E   AssertionError: {'content-type'}
+E   assert {'content-typ...ieda-kennung'} <= {'content-type'}
+E     
+E     Extra items in the left set:
+E     'x-frieda-kennung'
+----------------------------- Captured stderr call -----------------------------
+POST 200
+POST 303
+POST 200
+POST 303
+POST 200
+POST 303
+POST 200
+POST 303
+OPTIONS 204
+______________________ test_foto_gleichzeitig_genau_eins _______________________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_kennung_776.py:209: in test_foto_gleichzeitig_genau_eins
+    assert aus[0][1]["id"] == aus[1][1]["id"], aus
+E   AssertionError: [(200, {'ok': True, 'text': 'Photo BI-11 for O-01 added. Location and camera data are removed, the original is not sto...ta are removed, the original is not stored.', 'commit': '3', 'stand': {'gesichert': 2, 'veroeffentlicht': None}, ...})]
+E   assert 'BI-11' == 'BI-10'
+E     
+E     - BI-10
+E     ?     ^
+E     + BI-11
+E     ?     ^
+----------------------------- Captured stderr call -----------------------------
+Done bild_hochladen 200 in 0.9 s
+POST /beispielreise/bild_hochladen 200
+Done bild_hochladen 200 in 1.9 s
+POST /beispielreise/bild_hochladen 200
+________ test_rueckmeldung_geht_nach_10_s_in_den_ausgang[chromium-kopf] ________
+[gw1] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:116: in test_rueckmeldung_geht_nach_10_s_in_den_ausgang
+    assert e["abgebrochen"], ("nach 10,5 s noch offen", e)
+E   AssertionError: ('nach 10,5 s noch offen', {'gesperrt': False, 'anfragenBeimSenden': 2, 'nach8': {'abgebrochen': False, 'ausgang': []}, 'abgebrochen': False, ...})
+E   assert False
+_____________ test_wunsch_geht_nach_10_s_in_den_ausgang[chromium] ______________
+[gw1] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:123: in test_wunsch_geht_nach_10_s_in_den_ausgang
+    assert e["abgebrochen"] and e["ausgang"] == ["Bootsfahrt auf der Kirnitzsch (Beispiel)"], e
+E   AssertionError: {'gesperrt': False, 'anfragenBeimSenden': 2, 'kennung': None, 'abgebrochen': False, ...}
+E   assert (False)
+_ test_hochladeseiten_brechen_ab_mit_verstaendlicher_meldung[chromium-nie-link] _
+[gw3] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:195: in test_hochladeseiten_brechen_ab_mit_verstaendlicher_meldung
+    assert e["abgebrochen"], ("nach 201 s noch offen", e)
+E   AssertionError: ('nach 201 s noch offen', {'anfragenBeimSenden': 'aab', 'nach190': 0, 'abgebrochen': False, 'zeilen': ['a.jpg · ✓ hochgeladen', 'b.jpg · wird hochgeladen …', 'a.jpg · ✓ hochgeladen'], ...})
+E   assert False
+_________________ test_konto_app_bricht_nach_10_s_ab[chromium] _________________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:209: in test_konto_app_bricht_nach_10_s_ab
+    assert e["nach8"] is False and e["abgebrochen"], e
+E   AssertionError: {'anfragenBeimSenden': 2, 'nach8': False, 'abgebrochen': False, 'meldung': 'Auf diesem Gerät eingeschaltet.', ...}
+E   assert (False is False and False)
+______ test_aufgabe_bricht_nach_10_s_ab_und_eingabe_bleibt[chromium-nie] _______
+[gw2] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:106: in test_aufgabe_bricht_nach_10_s_ab_und_eingabe_bleibt
+    assert e["abgebrochen"], ("nach 10,5 s noch offen", e)
+E   AssertionError: ('nach 10,5 s noch offen', {'gesperrt': False, 'anfragenBeimSenden': 3, 'nach8': {'abgebrochen': False, 'meldungNeu': False}, 'abgebrochen': False, ...})
+E   assert False
+____________ test_pruefung_auf_neue_version_endet[chromium-worker] _____________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:219: in test_pruefung_auf_neue_version_endet
+    assert e["danach"] and e["danach"] != e["laeuft"], e
+E   AssertionError: {'laeuft': 'Prüfe …', 'danach': 'Prüfe …'}
+E   assert ('Prüfe …' and 'Prüfe …' != 'Prüfe …')
+_____ test_eingabe_waehrend_des_nachreichens_geht_nicht_verloren[chromium] _____
+[gw1] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:129: in test_eingabe_waehrend_des_nachreichens_geht_nicht_verloren
+    assert e["offen"] == 0, e
+E   AssertionError: {'offen': 2, 'ausgang': ['eins', 'zwei']}
+E   assert 2 == 0
+____________ test_pruefung_auf_neue_version_endet[chromium-github] _____________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:219: in test_pruefung_auf_neue_version_endet
+    assert e["danach"] and e["danach"] != e["laeuft"], e
+E   AssertionError: {'laeuft': 'Prüfe …', 'danach': 'Prüfe …'}
+E   assert ('Prüfe …' and 'Prüfe …' != 'Prüfe …')
+_ test_hochladeseiten_brechen_ab_mit_verstaendlicher_meldung[chromium-nie-app] _
+[gw3] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:195: in test_hochladeseiten_brechen_ab_mit_verstaendlicher_meldung
+    assert e["abgebrochen"], ("nach 201 s noch offen", e)
+E   AssertionError: ('nach 201 s noch offen', {'anfragenBeimSenden': 'aab', 'nach190': 0, 'abgebrochen': False, 'zeilen': ['a.jpg · ✓ hochgeladen', 'b.jpg · wird hochgeladen …', 'a.jpg · ✓ hochgeladen'], ...})
+E   assert False
+______ test_aufgabe_bricht_nach_10_s_ab_und_eingabe_bleibt[chromium-kopf] ______
+[gw2] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:106: in test_aufgabe_bricht_nach_10_s_ab_und_eingabe_bleibt
+    assert e["abgebrochen"], ("nach 10,5 s noch offen", e)
+E   AssertionError: ('nach 10,5 s noch offen', {'gesperrt': False, 'anfragenBeimSenden': 3, 'nach8': {'abgebrochen': False, 'meldungNeu': False}, 'abgebrochen': False, ...})
+E   assert False
+______ test_zweiter_klick_sendet_nicht_noch_einmal[chromium-aufgabe_nie] _______
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:295: in test_zweiter_klick_sendet_nicht_noch_einmal
+    assert e.get("anfragenBeimSenden") == 1 and e["gesperrt"] is True, e
+E   AssertionError: {'gesperrt': False, 'anfragenBeimSenden': 3, 'nach8': {'abgebrochen': False, 'meldungNeu': False}, 'abgebrochen': False, ...}
+E   assert (3 == 1)
+E    +  where 3 = <built-in method get of dict object at 0x73bec512f9c0>('anfragenBeimSenden')
+E    +    where <built-in method get of dict object at 0x73bec512f9c0> = {'gesperrt': False, 'anfragenBeimSenden': 3, 'nach8': {'abgebrochen': False, 'meldungNeu': False}, 'abgebrochen': False, ...}.get
+_ test_hochladeseiten_brechen_ab_mit_verstaendlicher_meldung[chromium-kopf-link] _
+[gw3] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:195: in test_hochladeseiten_brechen_ab_mit_verstaendlicher_meldung
+    assert e["abgebrochen"], ("nach 201 s noch offen", e)
+E   AssertionError: ('nach 201 s noch offen', {'anfragenBeimSenden': 'aab', 'nach190': 0, 'abgebrochen': False, 'zeilen': ['a.jpg · ✓ hochgeladen', 'b.jpg · wird hochgeladen …', 'a.jpg · ✓ hochgeladen'], ...})
+E   assert False
+_________ test_alle_abfragen_beim_start_enden_nach_10_s[chromium-nie] __________
+[gw1] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:137: in test_alle_abfragen_beim_start_enden_nach_10_s
+    assert e["haengen"] == [] and e["geladen"], e
+E   AssertionError: {'anzahl': 6, 'nach9': 0, 'haengen': ['ich', 'rueckmeldungen', 'aufgaben', 'brett', 'belege/', 'packstand'], 'geladen': False}
+E   assert (['ich', 'ruec..., 'packstand'] == []
+E     
+E     Left contains 6 more items, first extra item: 'ich'
+E     Use -v to get more diff)
+____ test_zweiter_klick_sendet_nicht_noch_einmal[chromium-rueckmeldung_nie] ____
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:295: in test_zweiter_klick_sendet_nicht_noch_einmal
+    assert e.get("anfragenBeimSenden") == 1 and e["gesperrt"] is True, e
+E   AssertionError: {'gesperrt': False, 'anfragenBeimSenden': 2, 'nach8': {'abgebrochen': False, 'ausgang': []}, 'abgebrochen': False, ...}
+E   assert (2 == 1)
+E    +  where 2 = <built-in method get of dict object at 0x73bec5135d80>('anfragenBeimSenden')
+E    +    where <built-in method get of dict object at 0x73bec5135d80> = {'gesperrt': False, 'anfragenBeimSenden': 2, 'nach8': {'abgebrochen': False, 'ausgang': []}, 'abgebrochen': False, ...}.get
+_ test_hochladeseiten_brechen_ab_mit_verstaendlicher_meldung[chromium-kopf-app] _
+[gw3] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:195: in test_hochladeseiten_brechen_ab_mit_verstaendlicher_meldung
+    assert e["abgebrochen"], ("nach 201 s noch offen", e)
+E   AssertionError: ('nach 201 s noch offen', {'anfragenBeimSenden': 'aab', 'nach190': 0, 'abgebrochen': False, 'zeilen': ['a.jpg · ✓ hochgeladen', 'b.jpg · wird hochgeladen …', 'a.jpg · ✓ hochgeladen'], ...})
+E   assert False
+__________ test_zweiter_klick_beleg_foto_konto_und_ausgang[chromium] ___________
+[gw2] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:299: in test_zweiter_klick_beleg_foto_konto_und_ausgang
+    assert seiten["beleg"].get("anfragenBeimSenden") == 1, seiten["beleg"]
+E   AssertionError: {'laeuft': 'Wird hochgeladen … (sichtbar für dich und die Organisator:innen)', 'anfragenBeimSenden': 2, 'nach110': {'a...hen': False, 'meldung': 'Wird hochgeladen … (sichtbar für dich und die Organisator:innen)'}, 'abgebrochen': False, ...}
+E   assert 2 == 1
+E    +  where 2 = <built-in method get of dict object at 0x7f1da2646b40>('anfragenBeimSenden')
+E    +    where <built-in method get of dict object at 0x7f1da2646b40> = {'laeuft': 'Wird hochgeladen … (sichtbar für dich und die Organisator:innen)', 'anfragenBeimSenden': 2, 'nach110': {'a...hen': False, 'meldung': 'Wird hochgeladen … (sichtbar für dich und die Organisator:innen)'}, 'abgebrochen': False, ...}.get
+_________ test_alle_abfragen_beim_start_enden_nach_10_s[chromium-kopf] _________
+[gw1] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:137: in test_alle_abfragen_beim_start_enden_nach_10_s
+    assert e["haengen"] == [] and e["geladen"], e
+E   AssertionError: {'anzahl': 6, 'nach9': 0, 'haengen': ['ich', 'rueckmeldungen', 'aufgaben', 'brett', 'belege/', 'packstand'], 'geladen': False}
+E   assert (['ich', 'ruec..., 'packstand'] == []
+E     
+E     Left contains 6 more items, first extra item: 'ich'
+E     Use -v to get more diff)
+_________ test_zweiter_klick_sendet_nicht_noch_einmal[chromium-wunsch] _________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:295: in test_zweiter_klick_sendet_nicht_noch_einmal
+    assert e.get("anfragenBeimSenden") == 1 and e["gesperrt"] is True, e
+E   AssertionError: {'gesperrt': False, 'anfragenBeimSenden': 2, 'kennung': None, 'abgebrochen': False, ...}
+E   assert (2 == 1)
+E    +  where 2 = <built-in method get of dict object at 0x73bec50bf400>('anfragenBeimSenden')
+E    +    where <built-in method get of dict object at 0x73bec50bf400> = {'gesperrt': False, 'anfragenBeimSenden': 2, 'kennung': None, 'abgebrochen': False, ...}.get
+_________ test_kennung_uebersteht_neuladen[chromium-foto_neu_geladen] __________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:345: in test_kennung_uebersteht_neuladen
+    assert KENNUNG.match(e["erst"] or "") and e["nachNeuladen"] == e["erst"], e
+E   AssertionError: {'erst': None, 'nachNeuladen': None}
+E   assert (None)
+E    +  where None = <built-in method match of re.Pattern object at 0x73bec6b67ae0>((None or ''))
+E    +    where <built-in method match of re.Pattern object at 0x73bec6b67ae0> = re.compile('^[A-Za-z0-9-]{16,64}\\Z').match
+_ test_zweite_wahl_auf_den_hochladeseiten_sendet_nicht_noch_einmal[chromium-link_nie] _
+[gw2] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:308: in test_zweite_wahl_auf_den_hochladeseiten_sendet_nicht_noch_einmal
+    assert seiten[name].get("anfragenBeimSenden") == "ab", seiten[name]
+E   AssertionError: {'anfragenBeimSenden': 'aab', 'nach190': 0, 'abgebrochen': False, 'zeilen': ['a.jpg · ✓ hochgeladen', 'b.jpg · wird hochgeladen …', 'a.jpg · ✓ hochgeladen'], ...}
+E   assert 'aab' == 'ab'
+E     
+E     - ab
+E     + aab
+E     ? +
+______________________ test_kennung_des_belegs[chromium] _______________________
+[gw3] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:324: in test_kennung_des_belegs
+    assert all(KENNUNG.match(v or "") for v in k.values()), k
+E   AssertionError: {'erst': None, 'nochmal': None, 'angekommen': 'nichts gesendet', 'nachErfolg': 'nichts gesendet'}
+E   assert False
+E    +  where False = all(<generator object test_kennung_des_belegs.<locals>.<genexpr> at 0x708633442dc0>)
+_______ test_aufgabe_bricht_nach_10_s_ab_und_eingabe_bleibt[webkit-nie] ________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:106: in test_aufgabe_bricht_nach_10_s_ab_und_eingabe_bleibt
+    assert e["abgebrochen"], ("nach 10,5 s noch offen", e)
+E   AssertionError: ('nach 10,5 s noch offen', {'gesperrt': False, 'anfragenBeimSenden': 3, 'nach8': {'abgebrochen': False, 'meldungNeu': False}, 'abgebrochen': False, ...})
+E   assert False
+_ test_zweite_wahl_auf_den_hochladeseiten_sendet_nicht_noch_einmal[chromium-app_nie] _
+[gw2] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:308: in test_zweite_wahl_auf_den_hochladeseiten_sendet_nicht_noch_einmal
+    assert seiten[name].get("anfragenBeimSenden") == "ab", seiten[name]
+E   AssertionError: {'anfragenBeimSenden': 'aab', 'nach190': 0, 'abgebrochen': False, 'zeilen': ['a.jpg · ✓ hochgeladen', 'b.jpg · wird hochgeladen …', 'a.jpg · ✓ hochgeladen'], ...}
+E   assert 'aab' == 'ab'
+E     
+E     - ab
+E     + aab
+E     ? +
+________________ test_kennung_der_aufgabe[chromium-aufgabe_nie] ________________
+[gw2] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:316: in test_kennung_der_aufgabe
+    assert all(KENNUNG.match(v or "") for v in k.values()), k
+E   AssertionError: {'erst': None, 'nochmal': None, 'geaendert': None, 'angekommen': None, ...}
+E   assert False
+E    +  where False = all(<generator object test_kennung_der_aufgabe.<locals>.<genexpr> at 0x7f1da2d4bae0>)
+_______________ test_kennung_der_aufgabe[chromium-aufgabe_kopf] ________________
+[gw2] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:316: in test_kennung_der_aufgabe
+    assert all(KENNUNG.match(v or "") for v in k.values()), k
+E   AssertionError: {'erst': None, 'nochmal': None, 'geaendert': None, 'angekommen': None, ...}
+E   assert False
+E    +  where False = all(<generator object test_kennung_der_aufgabe.<locals>.<genexpr> at 0x7f1da2dc42e0>)
+_____________________ test_beleg_erst_nach_120_s[chromium] _____________________
+[gw1] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:153: in test_beleg_erst_nach_120_s
+    assert e["abgebrochen"], ("nach 121 s noch offen", e)
+E   AssertionError: ('nach 121 s noch offen', {'laeuft': 'Wird hochgeladen … (sichtbar für dich und die Organisator:innen)', 'anfragenBeim...en': False, 'meldung': 'Wird hochgeladen … (sichtbar für dich und die Organisator:innen)'}, 'abgebrochen': False, ...})
+E   assert False
+_______________________ test_kennung_der_fotos[chromium] _______________________
+[gw3] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:329: in test_kennung_der_fotos
+    g = ablauf(seiten, "fotos")["gesendet"]
+        ^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_zeitgrenze_776.py:96: in ablauf
+    assert "abbruch" not in e and "fehler" not in e, (name, e)
+E   AssertionError: ('fotos', {'gesperrt': True, 'anfragenBeimSenden': 'ab', 'nach190': False, 'abgebrochen': False, ...})
+E   assert ('abbruch' not in {'gesperrt': True, 'anfragenBeimSenden': 'ab', 'nach190': False, 'abgebrochen': False, ...})
+_______ test_aufgabe_bricht_nach_10_s_ab_und_eingabe_bleibt[webkit-kopf] _______
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:106: in test_aufgabe_bricht_nach_10_s_ab_und_eingabe_bleibt
+    assert e["abgebrochen"], ("nach 10,5 s noch offen", e)
+E   AssertionError: ('nach 10,5 s noch offen', {'gesperrt': False, 'anfragenBeimSenden': 3, 'nach8': {'abgebrochen': False, 'meldungNeu': False}, 'abgebrochen': False, ...})
+E   assert False
+_________ test_rueckmeldung_geht_nach_10_s_in_den_ausgang[webkit-kopf] _________
+[gw2] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:116: in test_rueckmeldung_geht_nach_10_s_in_den_ausgang
+    assert e["abgebrochen"], ("nach 10,5 s noch offen", e)
+E   AssertionError: ('nach 10,5 s noch offen', {'gesperrt': False, 'anfragenBeimSenden': 2, 'nach8': {'abgebrochen': False, 'ausgang': []}, 'abgebrochen': False, ...})
+E   assert False
+_________ test_foto_erst_nach_200_s_angekommene_nicht_erneut[chromium] _________
+[gw1] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:161: in test_foto_erst_nach_200_s_angekommene_nicht_erneut
+    assert e["abgebrochen"], ("nach 201 s noch offen", e)
+E   AssertionError: ('nach 201 s noch offen', {'gesperrt': True, 'anfragenBeimSenden': 'ab', 'nach190': False, 'abgebrochen': False, ...})
+E   assert False
+___ test_kennung_uebersteht_ausgang_und_neuladen[chromium-rueckmeldung_nie] ____
+[gw3] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:338: in test_kennung_uebersteht_ausgang_und_neuladen
+    assert KENNUNG.match(e["erst"] or "") and e["ausDemAusgang"] == e["erst"] and e["ausgangLeer"], e
+E   AssertionError: {'gesperrt': False, 'anfragenBeimSenden': 2, 'nach8': {'abgebrochen': False, 'ausgang': []}, 'abgebrochen': False, ...}
+E   assert (None)
+E    +  where None = <built-in method match of re.Pattern object at 0x70863805fbc0>((None or ''))
+E    +    where <built-in method match of re.Pattern object at 0x70863805fbc0> = re.compile('^[A-Za-z0-9-]{16,64}\\Z').match
+______________ test_wunsch_geht_nach_10_s_in_den_ausgang[webkit] _______________
+[gw2] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:123: in test_wunsch_geht_nach_10_s_in_den_ausgang
+    assert e["abgebrochen"] and e["ausgang"] == ["Bootsfahrt auf der Kirnitzsch (Beispiel)"], e
+E   AssertionError: {'gesperrt': False, 'anfragenBeimSenden': 2, 'kennung': None, 'abgebrochen': False, ...}
+E   assert (False)
+_________ test_rueckmeldung_geht_nach_10_s_in_den_ausgang[webkit-nie] __________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:116: in test_rueckmeldung_geht_nach_10_s_in_den_ausgang
+    assert e["abgebrochen"], ("nach 10,5 s noch offen", e)
+E   AssertionError: ('nach 10,5 s noch offen', {'gesperrt': False, 'anfragenBeimSenden': 2, 'nach8': {'abgebrochen': False, 'ausgang': []}, 'abgebrochen': False, ...})
+E   assert False
+___ test_kennung_uebersteht_ausgang_und_neuladen[chromium-rueckmeldung_kopf] ___
+[gw3] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:338: in test_kennung_uebersteht_ausgang_und_neuladen
+    assert KENNUNG.match(e["erst"] or "") and e["ausDemAusgang"] == e["erst"] and e["ausgangLeer"], e
+E   AssertionError: {'gesperrt': False, 'anfragenBeimSenden': 2, 'nach8': {'abgebrochen': False, 'ausgang': []}, 'abgebrochen': False, ...}
+E   assert (None)
+E    +  where None = <built-in method match of re.Pattern object at 0x70863805fbc0>((None or ''))
+E    +    where <built-in method match of re.Pattern object at 0x70863805fbc0> = re.compile('^[A-Za-z0-9-]{16,64}\\Z').match
+________ test_kennung_uebersteht_neuladen[chromium-aufgabe_neu_geladen] ________
+[gw3] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:345: in test_kennung_uebersteht_neuladen
+    assert KENNUNG.match(e["erst"] or "") and e["nachNeuladen"] == e["erst"], e
+E   AssertionError: {'erst': None, 'nachNeuladen': None}
+E   assert (None)
+E    +  where None = <built-in method match of re.Pattern object at 0x70863805fbc0>((None or ''))
+E    +    where <built-in method match of re.Pattern object at 0x70863805fbc0> = re.compile('^[A-Za-z0-9-]{16,64}\\Z').match
+__________ test_alle_abfragen_beim_start_enden_nach_10_s[webkit-kopf] __________
+[gw1] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:137: in test_alle_abfragen_beim_start_enden_nach_10_s
+    assert e["haengen"] == [] and e["geladen"], e
+E   AssertionError: {'anzahl': 6, 'nach9': 0, 'haengen': ['belege/', 'packstand', 'ich', 'rueckmeldungen', 'aufgaben', 'brett'], 'geladen': False}
+E   assert (['belege/', '...ben', 'brett'] == []
+E     
+E     Left contains 6 more items, first extra item: 'belege/'
+E     Use -v to get more diff)
+_________________ test_foto_entfernen_erst_nach_200_s[webkit] __________________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:169: in test_foto_entfernen_erst_nach_200_s
+    assert e["nach190"] is False and e["abgebrochen"], e
+E   AssertionError: {'nach190': False, 'abgebrochen': False, 'meldung': '', 'gesperrtDanach': True}
+E   assert (False is False and False)
+______ test_eingabe_waehrend_des_nachreichens_geht_nicht_verloren[webkit] ______
+[gw2] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:129: in test_eingabe_waehrend_des_nachreichens_geht_nicht_verloren
+    assert e["offen"] == 0, e
+E   AssertionError: {'offen': 2, 'ausgang': ['eins', 'zwei']}
+E   assert 2 == 0
+_ test_hochladeseiten_brechen_ab_mit_verstaendlicher_meldung[webkit-nie-link] __
+[gw3] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:195: in test_hochladeseiten_brechen_ab_mit_verstaendlicher_meldung
+    assert e["abgebrochen"], ("nach 201 s noch offen", e)
+E   AssertionError: ('nach 201 s noch offen', {'anfragenBeimSenden': 'aab', 'nach190': 0, 'abgebrochen': False, 'zeilen': ['a.jpg · ✓ hochgeladen', 'b.jpg · wird hochgeladen …', 'a.jpg · ✓ hochgeladen'], ...})
+E   assert False
+_____________________ test_status_erst_nach_200_s[webkit] ______________________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:175: in test_status_erst_nach_200_s
+    assert e["nach150"] is False and e["nach190"] is False and e["abgebrochen"], e
+E   AssertionError: {'gesperrt': True, 'nach150': False, 'nach190': False, 'abgebrochen': False, ...}
+E   assert (False is False and False is False and False)
+__________ test_alle_abfragen_beim_start_enden_nach_10_s[webkit-nie] ___________
+[gw2] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:137: in test_alle_abfragen_beim_start_enden_nach_10_s
+    assert e["haengen"] == [] and e["geladen"], e
+E   AssertionError: {'anzahl': 6, 'nach9': 0, 'haengen': ['ich', 'brett', 'rueckmeldungen', 'aufgaben', 'belege/', 'packstand'], 'geladen': False}
+E   assert (['ich', 'bret..., 'packstand'] == []
+E     
+E     Left contains 6 more items, first extra item: 'ich'
+E     Use -v to get more diff)
+__ test_hochladeseiten_brechen_ab_mit_verstaendlicher_meldung[webkit-nie-app] __
+[gw3] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:195: in test_hochladeseiten_brechen_ab_mit_verstaendlicher_meldung
+    assert e["abgebrochen"], ("nach 201 s noch offen", e)
+E   AssertionError: ('nach 201 s noch offen', {'anfragenBeimSenden': 'aab', 'nach190': 0, 'abgebrochen': False, 'zeilen': ['a.jpg · ✓ hochgeladen', 'b.jpg · wird hochgeladen …', 'a.jpg · ✓ hochgeladen'], ...})
+E   assert False
+______________________ test_beleg_erst_nach_120_s[webkit] ______________________
+[gw1] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:153: in test_beleg_erst_nach_120_s
+    assert e["abgebrochen"], ("nach 121 s noch offen", e)
+E   AssertionError: ('nach 121 s noch offen', {'laeuft': 'Wird hochgeladen … (sichtbar für dich und die Organisator:innen)', 'anfragenBeim...en': False, 'meldung': 'Wird hochgeladen … (sichtbar für dich und die Organisator:innen)'}, 'abgebrochen': False, ...})
+E   assert False
+_____________ test_pruefung_auf_neue_version_endet[webkit-github] ______________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:219: in test_pruefung_auf_neue_version_endet
+    assert e["danach"] and e["danach"] != e["laeuft"], e
+E   AssertionError: {'laeuft': 'Prüfe …', 'danach': 'Prüfe …'}
+E   assert ('Prüfe …' and 'Prüfe …' != 'Prüfe …')
+_______ test_zweiter_klick_sendet_nicht_noch_einmal[webkit-aufgabe_nie] ________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:295: in test_zweiter_klick_sendet_nicht_noch_einmal
+    assert e.get("anfragenBeimSenden") == 1 and e["gesperrt"] is True, e
+E   AssertionError: {'gesperrt': False, 'anfragenBeimSenden': 3, 'nach8': {'abgebrochen': False, 'meldungNeu': False}, 'abgebrochen': False, ...}
+E   assert (3 == 1)
+E    +  where 3 = <built-in method get of dict object at 0x73bec5117300>('anfragenBeimSenden')
+E    +    where <built-in method get of dict object at 0x73bec5117300> = {'gesperrt': False, 'anfragenBeimSenden': 3, 'nach8': {'abgebrochen': False, 'meldungNeu': False}, 'abgebrochen': False, ...}.get
+_ test_hochladeseiten_brechen_ab_mit_verstaendlicher_meldung[webkit-kopf-link] _
+[gw2] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:195: in test_hochladeseiten_brechen_ab_mit_verstaendlicher_meldung
+    assert e["abgebrochen"], ("nach 201 s noch offen", e)
+E   AssertionError: ('nach 201 s noch offen', {'anfragenBeimSenden': 'aab', 'nach190': 0, 'abgebrochen': False, 'zeilen': ['a.jpg · ✓ hochgeladen', 'b.jpg · wird hochgeladen …', 'a.jpg · ✓ hochgeladen'], ...})
+E   assert False
+__________________ test_konto_app_bricht_nach_10_s_ab[webkit] __________________
+[gw3] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:209: in test_konto_app_bricht_nach_10_s_ab
+    assert e["nach8"] is False and e["abgebrochen"], e
+E   AssertionError: {'anfragenBeimSenden': 2, 'nach8': False, 'abgebrochen': False, 'meldung': 'Auf diesem Gerät eingeschaltet.', ...}
+E   assert (False is False and False)
+__________ test_zweiter_klick_sendet_nicht_noch_einmal[webkit-wunsch] __________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:295: in test_zweiter_klick_sendet_nicht_noch_einmal
+    assert e.get("anfragenBeimSenden") == 1 and e["gesperrt"] is True, e
+E   AssertionError: {'gesperrt': False, 'anfragenBeimSenden': 2, 'kennung': None, 'abgebrochen': False, ...}
+E   assert (2 == 1)
+E    +  where 2 = <built-in method get of dict object at 0x73bec5080100>('anfragenBeimSenden')
+E    +    where <built-in method get of dict object at 0x73bec5080100> = {'gesperrt': False, 'anfragenBeimSenden': 2, 'kennung': None, 'abgebrochen': False, ...}.get
+_____________ test_pruefung_auf_neue_version_endet[webkit-worker] ______________
+[gw3] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:219: in test_pruefung_auf_neue_version_endet
+    assert e["danach"] and e["danach"] != e["laeuft"], e
+E   AssertionError: {'laeuft': 'Prüfe …', 'danach': 'Prüfe …'}
+E   assert ('Prüfe …' and 'Prüfe …' != 'Prüfe …')
+_ test_zweite_wahl_auf_den_hochladeseiten_sendet_nicht_noch_einmal[webkit-app_nie] _
+[gw3] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:308: in test_zweite_wahl_auf_den_hochladeseiten_sendet_nicht_noch_einmal
+    assert seiten[name].get("anfragenBeimSenden") == "ab", seiten[name]
+E   AssertionError: {'anfragenBeimSenden': 'aab', 'nach190': 0, 'abgebrochen': False, 'zeilen': ['a.jpg · ✓ hochgeladen', 'b.jpg · wird hochgeladen …', 'a.jpg · ✓ hochgeladen'], ...}
+E   assert 'aab' == 'ab'
+E     
+E     - ab
+E     + aab
+E     ? +
+__________ test_foto_erst_nach_200_s_angekommene_nicht_erneut[webkit] __________
+[gw1] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:161: in test_foto_erst_nach_200_s_angekommene_nicht_erneut
+    assert e["abgebrochen"], ("nach 201 s noch offen", e)
+E   AssertionError: ('nach 201 s noch offen', {'gesperrt': True, 'anfragenBeimSenden': 'ab', 'nach190': False, 'abgebrochen': False, ...})
+E   assert False
+_ test_hochladeseiten_brechen_ab_mit_verstaendlicher_meldung[webkit-kopf-app] __
+[gw2] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:195: in test_hochladeseiten_brechen_ab_mit_verstaendlicher_meldung
+    assert e["abgebrochen"], ("nach 201 s noch offen", e)
+E   AssertionError: ('nach 201 s noch offen', {'anfragenBeimSenden': 'aab', 'nach190': 0, 'abgebrochen': False, 'zeilen': ['a.jpg · ✓ hochgeladen', 'b.jpg · wird hochgeladen …', 'a.jpg · ✓ hochgeladen'], ...})
+E   assert False
+________________ test_kennung_der_aufgabe[webkit-aufgabe_kopf] _________________
+[gw3] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:316: in test_kennung_der_aufgabe
+    assert all(KENNUNG.match(v or "") for v in k.values()), k
+E   AssertionError: {'erst': None, 'nochmal': None, 'geaendert': None, 'angekommen': None, ...}
+E   assert False
+E    +  where False = all(<generator object test_kennung_der_aufgabe.<locals>.<genexpr> at 0x708633376880>)
+_____ test_zweiter_klick_sendet_nicht_noch_einmal[webkit-rueckmeldung_nie] _____
+[gw1] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:295: in test_zweiter_klick_sendet_nicht_noch_einmal
+    assert e.get("anfragenBeimSenden") == 1 and e["gesperrt"] is True, e
+E   AssertionError: {'gesperrt': False, 'anfragenBeimSenden': 2, 'nach8': {'abgebrochen': False, 'ausgang': []}, 'abgebrochen': False, ...}
+E   assert (2 == 1)
+E    +  where 2 = <built-in method get of dict object at 0x7d41e5253f80>('anfragenBeimSenden')
+E    +    where <built-in method get of dict object at 0x7d41e5253f80> = {'gesperrt': False, 'anfragenBeimSenden': 2, 'nach8': {'abgebrochen': False, 'ausgang': []}, 'abgebrochen': False, ...}.get
+________________________ test_kennung_der_fotos[webkit] ________________________
+[gw1] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:329: in test_kennung_der_fotos
+    g = ablauf(seiten, "fotos")["gesendet"]
+        ^^^^^^^^^^^^^^^^^^^^^^^
+engine/tests/test_zeitgrenze_776.py:96: in ablauf
+    assert "abbruch" not in e and "fehler" not in e, (name, e)
+E   AssertionError: ('fotos', {'gesperrt': True, 'anfragenBeimSenden': 'ab', 'nach190': False, 'abgebrochen': False, ...})
+E   assert ('abbruch' not in {'gesperrt': True, 'anfragenBeimSenden': 'ab', 'nach190': False, 'abgebrochen': False, ...})
+_ test_zweite_wahl_auf_den_hochladeseiten_sendet_nicht_noch_einmal[webkit-link_nie] _
+[gw2] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:308: in test_zweite_wahl_auf_den_hochladeseiten_sendet_nicht_noch_einmal
+    assert seiten[name].get("anfragenBeimSenden") == "ab", seiten[name]
+E   AssertionError: {'anfragenBeimSenden': 'aab', 'nach190': 0, 'abgebrochen': False, 'zeilen': ['a.jpg · ✓ hochgeladen', 'b.jpg · wird hochgeladen …', 'a.jpg · ✓ hochgeladen'], ...}
+E   assert 'aab' == 'ab'
+E     
+E     - ab
+E     + aab
+E     ? +
+_________ test_kennung_uebersteht_neuladen[webkit-aufgabe_neu_geladen] _________
+[gw1] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:345: in test_kennung_uebersteht_neuladen
+    assert KENNUNG.match(e["erst"] or "") and e["nachNeuladen"] == e["erst"], e
+E   AssertionError: {'erst': None, 'nachNeuladen': None}
+E   assert (None)
+E    +  where None = <built-in method match of re.Pattern object at 0x7d41e5f53bc0>((None or ''))
+E    +    where <built-in method match of re.Pattern object at 0x7d41e5f53bc0> = re.compile('^[A-Za-z0-9-]{16,64}\\Z').match
+___________ test_zweiter_klick_beleg_foto_konto_und_ausgang[webkit] ____________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:299: in test_zweiter_klick_beleg_foto_konto_und_ausgang
+    assert seiten["beleg"].get("anfragenBeimSenden") == 1, seiten["beleg"]
+E   AssertionError: {'laeuft': 'Wird hochgeladen … (sichtbar für dich und die Organisator:innen)', 'anfragenBeimSenden': 2, 'nach110': {'a...hen': False, 'meldung': 'Wird hochgeladen … (sichtbar für dich und die Organisator:innen)'}, 'abgebrochen': False, ...}
+E   assert 2 == 1
+E    +  where 2 = <built-in method get of dict object at 0x73bec516c5c0>('anfragenBeimSenden')
+E    +    where <built-in method get of dict object at 0x73bec516c5c0> = {'laeuft': 'Wird hochgeladen … (sichtbar für dich und die Organisator:innen)', 'anfragenBeimSenden': 2, 'nach110': {'a...hen': False, 'meldung': 'Wird hochgeladen … (sichtbar für dich und die Organisator:innen)'}, 'abgebrochen': False, ...}.get
+_________________ test_kennung_der_aufgabe[webkit-aufgabe_nie] _________________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:316: in test_kennung_der_aufgabe
+    assert all(KENNUNG.match(v or "") for v in k.values()), k
+E   AssertionError: {'erst': None, 'nochmal': None, 'geaendert': None, 'angekommen': None, ...}
+E   assert False
+E    +  where False = all(<generator object test_kennung_der_aufgabe.<locals>.<genexpr> at 0x73bec5f54e40>)
+___________________ test_worker_grosse_dateien_120_s[datei] ____________________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:237: in test_worker_grosse_dateien_120_s
+    assert worker[was] == {"nach110": "offen", "nach121": "gescheitert"}, worker[was]
+E   AssertionError: {'nach110': 'offen', 'nach121': 'offen'}
+E   assert {'nach110': '...121': 'offen'} == {'nach110': '...'gescheitert'}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'nach121': 'offen'} != {'nach121': 'gescheitert'}
+E     Use -v to get more diff
+__________________ test_worker_grosse_dateien_120_s[bereich] ___________________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:237: in test_worker_grosse_dateien_120_s
+    assert worker[was] == {"nach110": "offen", "nach121": "gescheitert"}, worker[was]
+E   AssertionError: {'nach110': 'offen', 'nach121': 'offen'}
+E   assert {'nach110': '...121': 'offen'} == {'nach110': '...'gescheitert'}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'nach121': 'offen'} != {'nach121': 'gescheitert'}
+E     Use -v to get more diff
+_______________ test_worker_vorab_speichern_10_min_je_datei[nie] _______________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:243: in test_worker_vorab_speichern_10_min_je_datei
+    assert e == {"nach9_5": "offen", "nach10": "fertig", "grenze": 600000}, e
+E   AssertionError: {'nach9_5': 'offen', 'nach10': 'offen', 'grenze': None}
+E   assert {'nach9_5': '...grenze': None} == {'nach9_5': '...enze': 600000}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'grenze': None} != {'grenze': 600000}
+E     {'nach10': 'offen'} != {'nach10': 'fertig'}
+E     Use -v to get more diff
+______________ test_worker_vorab_speichern_10_min_je_datei[kopf] _______________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:243: in test_worker_vorab_speichern_10_min_je_datei
+    assert e == {"nach9_5": "offen", "nach10": "fertig", "grenze": 600000}, e
+E   AssertionError: {'nach9_5': 'offen', 'nach10': 'offen', 'grenze': None}
+E   assert {'nach9_5': '...grenze': None} == {'nach9_5': '...enze': 600000}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'grenze': None} != {'grenze': 600000}
+E     {'nach10': 'offen'} != {'nach10': 'fertig'}
+E     Use -v to get more diff
+_________ test_worker_neue_version_mit_haengender_datei_wird_verworfen _________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:247: in test_worker_neue_version_mit_haengender_datei_wird_verworfen
+    assert worker["vorab_update"] == "gescheitert"
+E   AssertionError: assert 'offen' == 'gescheitert'
+E     
+E     - gescheitert
+E     + offen
+__________ test_kennung_uebersteht_neuladen[webkit-foto_neu_geladen] ___________
+[gw1] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:345: in test_kennung_uebersteht_neuladen
+    assert KENNUNG.match(e["erst"] or "") and e["nachNeuladen"] == e["erst"], e
+E   AssertionError: {'erst': None, 'nachNeuladen': None}
+E   assert (None)
+E    +  where None = <built-in method match of re.Pattern object at 0x7d41e5f53bc0>((None or ''))
+E    +    where <built-in method match of re.Pattern object at 0x7d41e5f53bc0> = re.compile('^[A-Za-z0-9-]{16,64}\\Z').match
+_ test_worker_haengender_seitenaufruf_zeigt_nach_10_s_den_gespeicherten_stand __
+[gw1] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:232: in test_worker_haengender_seitenaufruf_zeigt_nach_10_s_den_gespeicherten_stand
+    assert worker["seite"] == {"nach9": "offen", "nach10": "fertig", "inhalt": "aus dem Netz"}, worker["seite"]
+E   AssertionError: {'nach9': 'offen', 'nach10': 'offen', 'inhalt': None}
+E   assert {'nach9': 'of...inhalt': None} == {'nach9': 'of...aus dem Netz'}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'nach10': 'offen'} != {'nach10': 'fertig'}
+E     {'inhalt': None} != {'inhalt': 'aus dem Netz'}
+E     Use -v to get more diff
+____ test_kennung_uebersteht_ausgang_und_neuladen[webkit-rueckmeldung_nie] _____
+[gw2] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:338: in test_kennung_uebersteht_ausgang_und_neuladen
+    assert KENNUNG.match(e["erst"] or "") and e["ausDemAusgang"] == e["erst"] and e["ausgangLeer"], e
+E   AssertionError: {'gesperrt': False, 'anfragenBeimSenden': 2, 'nach8': {'abgebrochen': False, 'ausgang': []}, 'abgebrochen': False, ...}
+E   assert (None)
+E    +  where None = <built-in method match of re.Pattern object at 0x7f1da3f63bc0>((None or ''))
+E    +    where <built-in method match of re.Pattern object at 0x7f1da3f63bc0> = re.compile('^[A-Za-z0-9-]{16,64}\\Z').match
+___________________ test_seiten_senden_nur_ueber_den_helfer ____________________
+[gw2] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:144: in test_seiten_senden_nur_ueber_den_helfer
+    assert len(re.findall(r"(?<![\w.])fetch\(", t)) == 1 and "AbortController" in t, datei
+E   AssertionError: vorlage.html
+E   assert (21 == 1)
+E    +  where 21 = len(['fetch(', 'fetch(', 'fetch(', 'fetch(', 'fetch(', 'fetch(', ...])
+E    +    where ['fetch(', 'fetch(', 'fetch(', 'fetch(', 'fetch(', 'fetch(', ...] = <function findall at 0x7f1daad01260>('(?<![\\w.])fetch\\(', '<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,...ine Startfehler-Meldung mehr; bleibt die letzte Anweisung\nwindow.__startFertig = true;\n</script>\n</body>\n</html>\n')
+E    +      where <function findall at 0x7f1daad01260> = re.findall
+_______________________ test_kennung_des_belegs[webkit] ________________________
+[gw3] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:324: in test_kennung_des_belegs
+    assert all(KENNUNG.match(v or "") for v in k.values()), k
+E   AssertionError: {'erst': None, 'nochmal': None, 'angekommen': 'nichts gesendet', 'nachErfolg': 'nichts gesendet'}
+E   assert False
+E    +  where False = all(<generator object test_kennung_des_belegs.<locals>.<genexpr> at 0x7086333773e0>)
+____ test_kennung_uebersteht_ausgang_und_neuladen[webkit-rueckmeldung_kopf] ____
+[gw3] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:338: in test_kennung_uebersteht_ausgang_und_neuladen
+    assert KENNUNG.match(e["erst"] or "") and e["ausDemAusgang"] == e["erst"] and e["ausgangLeer"], e
+E   AssertionError: {'gesperrt': False, 'anfragenBeimSenden': 2, 'nach8': {'abgebrochen': False, 'ausgang': []}, 'abgebrochen': False, ...}
+E   assert (None)
+E    +  where None = <built-in method match of re.Pattern object at 0x70863805fbc0>((None or ''))
+E    +    where <built-in method match of re.Pattern object at 0x70863805fbc0> = re.compile('^[A-Za-z0-9-]{16,64}\\Z').match
+______________ test_haengender_seitenaufruf_im_browser[chromium] _______________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:287: in test_haengender_seitenaufruf_im_browser
+    assert e.get("titel") == "Testreise – Untertitel" and 9 <= e["sekunden"] <= 15, e
+E   AssertionError: {'abbruch': 'TimeoutError: page.goto: Timeout 16000ms exceeded.
+E     Call log:
+E     \x1b[2m  - navigating to "http://localhost:36803/test-abc/haengt", waiting until "domcontentloaded"\x1b[22m
+E     ', 'sekunden': 16.009}
+E   assert (None == 'Testreise – Untertitel')
+E    +  where None = <built-in method get of dict object at 0x73bec50db6c0>('titel')
+E    +    where <built-in method get of dict object at 0x73bec50db6c0> = {'abbruch': 'TimeoutError: page.goto: Timeout 16000ms exceeded.\nCall log:\n\x1b[2m  - navigating to "http://localhost:36803/test-abc/haengt", waiting until "domcontentloaded"\x1b[22m\n', 'sekunden': 16.009}.get
+_______________ test_haengender_seitenaufruf_im_browser[webkit] ________________
+[gw0] linux -- Python 3.12.3 engine/.venv/bin/python
+engine/tests/test_zeitgrenze_776.py:287: in test_haengender_seitenaufruf_im_browser
+    assert e.get("titel") == "Testreise – Untertitel" and 9 <= e["sekunden"] <= 15, e
+E   AssertionError: {'abbruch': 'TimeoutError: page.goto: Timeout 16000ms exceeded.
+E     Call log:
+E     \x1b[2m  - navigating to "http://localhost:37249/test-abc/haengt", waiting until "domcontentloaded"\x1b[22m
+E     ', 'sekunden': 16.005}
+E   assert (None == 'Testreise – Untertitel')
+E    +  where None = <built-in method get of dict object at 0x73beb7318600>('titel')
+E    +    where <built-in method get of dict object at 0x73beb7318600> = {'abbruch': 'TimeoutError: page.goto: Timeout 16000ms exceeded.\nCall log:\n\x1b[2m  - navigating to "http://localhost:37249/test-abc/haengt", waiting until "domcontentloaded"\x1b[22m\n', 'sekunden': 16.005}.get
+=========================== short test summary info ============================
+FAILED engine/tests/test_kennung_776.py::test_wiederholung_auch_nach_tagen_gibt_vorhandenen_eintrag[aufgabe]
+FAILED engine/tests/test_kennung_776.py::test_gleichzeitig_mit_derselben_kennung_genau_ein_eintrag[aufgabe]
+FAILED engine/tests/test_kennung_776.py::test_wiederholung_auch_nach_tagen_gibt_vorhandenen_eintrag[rueckmeldung]
+FAILED engine/tests/test_kennung_776.py::test_gleichzeitig_mit_derselben_kennung_genau_ein_eintrag[rueckmeldung]
+FAILED engine/tests/test_kennung_776.py::test_wiederholung_auch_nach_tagen_gibt_vorhandenen_eintrag[wunsch]
+FAILED engine/tests/test_kennung_776.py::test_gleichzeitig_mit_derselben_kennung_genau_ein_eintrag[wunsch]
+FAILED engine/tests/test_kennung_776.py::test_wiederholung_auch_nach_tagen_gibt_vorhandenen_eintrag[beleg]
+FAILED engine/tests/test_kennung_776.py::test_gleichzeitig_mit_derselben_kennung_genau_ein_eintrag[beleg]
+FAILED engine/tests/test_kennung_776.py::test_wiederholung_nach_weiteren_eintraegen[aufgabe]
+FAILED engine/tests/test_kennung_776.py::test_wiederholung_an_der_mengengrenze[aufgabe]
+FAILED engine/tests/test_kennung_776.py::test_wiederholung_nach_weiteren_eintraegen[rueckmeldung]
+FAILED engine/tests/test_kennung_776.py::test_wiederholung_an_der_mengengrenze[rueckmeldung]
+FAILED engine/tests/test_kennung_776.py::test_wiederholung_nach_weiteren_eintraegen[wunsch]
+FAILED engine/tests/test_kennung_776.py::test_wiederholung_an_der_mengengrenze[wunsch]
+FAILED engine/tests/test_kennung_776.py::test_wiederholung_nach_weiteren_eintraegen[beleg]
+FAILED engine/tests/test_kennung_776.py::test_wiederholung_an_der_mengengrenze[beleg]
+FAILED engine/tests/test_zeitgrenze_776.py::test_foto_entfernen_erst_nach_200_s[chromium]
+FAILED engine/tests/test_zeitgrenze_776.py::test_rueckmeldung_geht_nach_10_s_in_den_ausgang[chromium-nie]
+FAILED engine/tests/test_kennung_776.py::test_foto_wiederholt_und_andere_person
+FAILED engine/tests/test_kennung_776.py::test_rueckmeldedienst_reicht_die_kennung_beim_foto_weiter
+FAILED engine/tests/test_zeitgrenze_776.py::test_status_erst_nach_200_s[chromium]
+FAILED engine/tests/test_kennung_776.py::test_vorabfrage_erlaubt_die_kennung
+FAILED engine/tests/test_kennung_776.py::test_foto_gleichzeitig_genau_eins - ...
+FAILED engine/tests/test_zeitgrenze_776.py::test_rueckmeldung_geht_nach_10_s_in_den_ausgang[chromium-kopf]
+FAILED engine/tests/test_zeitgrenze_776.py::test_wunsch_geht_nach_10_s_in_den_ausgang[chromium]
+FAILED engine/tests/test_zeitgrenze_776.py::test_hochladeseiten_brechen_ab_mit_verstaendlicher_meldung[chromium-nie-link]
+FAILED engine/tests/test_zeitgrenze_776.py::test_konto_app_bricht_nach_10_s_ab[chromium]
+FAILED engine/tests/test_zeitgrenze_776.py::test_aufgabe_bricht_nach_10_s_ab_und_eingabe_bleibt[chromium-nie]
+FAILED engine/tests/test_zeitgrenze_776.py::test_pruefung_auf_neue_version_endet[chromium-worker]
+FAILED engine/tests/test_zeitgrenze_776.py::test_eingabe_waehrend_des_nachreichens_geht_nicht_verloren[chromium]
+FAILED engine/tests/test_zeitgrenze_776.py::test_pruefung_auf_neue_version_endet[chromium-github]
+FAILED engine/tests/test_zeitgrenze_776.py::test_hochladeseiten_brechen_ab_mit_verstaendlicher_meldung[chromium-nie-app]
+FAILED engine/tests/test_zeitgrenze_776.py::test_aufgabe_bricht_nach_10_s_ab_und_eingabe_bleibt[chromium-kopf]
+FAILED engine/tests/test_zeitgrenze_776.py::test_zweiter_klick_sendet_nicht_noch_einmal[chromium-aufgabe_nie]
+FAILED engine/tests/test_zeitgrenze_776.py::test_hochladeseiten_brechen_ab_mit_verstaendlicher_meldung[chromium-kopf-link]
+FAILED engine/tests/test_zeitgrenze_776.py::test_alle_abfragen_beim_start_enden_nach_10_s[chromium-nie]
+FAILED engine/tests/test_zeitgrenze_776.py::test_zweiter_klick_sendet_nicht_noch_einmal[chromium-rueckmeldung_nie]
+FAILED engine/tests/test_zeitgrenze_776.py::test_hochladeseiten_brechen_ab_mit_verstaendlicher_meldung[chromium-kopf-app]
+FAILED engine/tests/test_zeitgrenze_776.py::test_zweiter_klick_beleg_foto_konto_und_ausgang[chromium]
+FAILED engine/tests/test_zeitgrenze_776.py::test_alle_abfragen_beim_start_enden_nach_10_s[chromium-kopf]
+FAILED engine/tests/test_zeitgrenze_776.py::test_zweiter_klick_sendet_nicht_noch_einmal[chromium-wunsch]
+FAILED engine/tests/test_zeitgrenze_776.py::test_kennung_uebersteht_neuladen[chromium-foto_neu_geladen]
+FAILED engine/tests/test_zeitgrenze_776.py::test_zweite_wahl_auf_den_hochladeseiten_sendet_nicht_noch_einmal[chromium-link_nie]
+FAILED engine/tests/test_zeitgrenze_776.py::test_kennung_des_belegs[chromium]
+FAILED engine/tests/test_zeitgrenze_776.py::test_aufgabe_bricht_nach_10_s_ab_und_eingabe_bleibt[webkit-nie]
+FAILED engine/tests/test_zeitgrenze_776.py::test_zweite_wahl_auf_den_hochladeseiten_sendet_nicht_noch_einmal[chromium-app_nie]
+FAILED engine/tests/test_zeitgrenze_776.py::test_kennung_der_aufgabe[chromium-aufgabe_nie]
+FAILED engine/tests/test_zeitgrenze_776.py::test_kennung_der_aufgabe[chromium-aufgabe_kopf]
+FAILED engine/tests/test_zeitgrenze_776.py::test_beleg_erst_nach_120_s[chromium]
+FAILED engine/tests/test_zeitgrenze_776.py::test_kennung_der_fotos[chromium]
+FAILED engine/tests/test_zeitgrenze_776.py::test_aufgabe_bricht_nach_10_s_ab_und_eingabe_bleibt[webkit-kopf]
+FAILED engine/tests/test_zeitgrenze_776.py::test_rueckmeldung_geht_nach_10_s_in_den_ausgang[webkit-kopf]
+FAILED engine/tests/test_zeitgrenze_776.py::test_foto_erst_nach_200_s_angekommene_nicht_erneut[chromium]
+FAILED engine/tests/test_zeitgrenze_776.py::test_kennung_uebersteht_ausgang_und_neuladen[chromium-rueckmeldung_nie]
+FAILED engine/tests/test_zeitgrenze_776.py::test_wunsch_geht_nach_10_s_in_den_ausgang[webkit]
+FAILED engine/tests/test_zeitgrenze_776.py::test_rueckmeldung_geht_nach_10_s_in_den_ausgang[webkit-nie]
+FAILED engine/tests/test_zeitgrenze_776.py::test_kennung_uebersteht_ausgang_und_neuladen[chromium-rueckmeldung_kopf]
+FAILED engine/tests/test_zeitgrenze_776.py::test_kennung_uebersteht_neuladen[chromium-aufgabe_neu_geladen]
+FAILED engine/tests/test_zeitgrenze_776.py::test_alle_abfragen_beim_start_enden_nach_10_s[webkit-kopf]
+FAILED engine/tests/test_zeitgrenze_776.py::test_foto_entfernen_erst_nach_200_s[webkit]
+FAILED engine/tests/test_zeitgrenze_776.py::test_eingabe_waehrend_des_nachreichens_geht_nicht_verloren[webkit]
+FAILED engine/tests/test_zeitgrenze_776.py::test_hochladeseiten_brechen_ab_mit_verstaendlicher_meldung[webkit-nie-link]
+FAILED engine/tests/test_zeitgrenze_776.py::test_status_erst_nach_200_s[webkit]
+FAILED engine/tests/test_zeitgrenze_776.py::test_alle_abfragen_beim_start_enden_nach_10_s[webkit-nie]
+FAILED engine/tests/test_zeitgrenze_776.py::test_hochladeseiten_brechen_ab_mit_verstaendlicher_meldung[webkit-nie-app]
+FAILED engine/tests/test_zeitgrenze_776.py::test_beleg_erst_nach_120_s[webkit]
+FAILED engine/tests/test_zeitgrenze_776.py::test_pruefung_auf_neue_version_endet[webkit-github]
+FAILED engine/tests/test_zeitgrenze_776.py::test_zweiter_klick_sendet_nicht_noch_einmal[webkit-aufgabe_nie]
+FAILED engine/tests/test_zeitgrenze_776.py::test_hochladeseiten_brechen_ab_mit_verstaendlicher_meldung[webkit-kopf-link]
+FAILED engine/tests/test_zeitgrenze_776.py::test_konto_app_bricht_nach_10_s_ab[webkit]
+FAILED engine/tests/test_zeitgrenze_776.py::test_zweiter_klick_sendet_nicht_noch_einmal[webkit-wunsch]
+FAILED engine/tests/test_zeitgrenze_776.py::test_pruefung_auf_neue_version_endet[webkit-worker]
+FAILED engine/tests/test_zeitgrenze_776.py::test_zweite_wahl_auf_den_hochladeseiten_sendet_nicht_noch_einmal[webkit-app_nie]
+FAILED engine/tests/test_zeitgrenze_776.py::test_foto_erst_nach_200_s_angekommene_nicht_erneut[webkit]
+FAILED engine/tests/test_zeitgrenze_776.py::test_hochladeseiten_brechen_ab_mit_verstaendlicher_meldung[webkit-kopf-app]
+FAILED engine/tests/test_zeitgrenze_776.py::test_kennung_der_aufgabe[webkit-aufgabe_kopf]
+FAILED engine/tests/test_zeitgrenze_776.py::test_zweiter_klick_sendet_nicht_noch_einmal[webkit-rueckmeldung_nie]
+FAILED engine/tests/test_zeitgrenze_776.py::test_kennung_der_fotos[webkit] - ...
+FAILED engine/tests/test_zeitgrenze_776.py::test_zweite_wahl_auf_den_hochladeseiten_sendet_nicht_noch_einmal[webkit-link_nie]
+FAILED engine/tests/test_zeitgrenze_776.py::test_kennung_uebersteht_neuladen[webkit-aufgabe_neu_geladen]
+FAILED engine/tests/test_zeitgrenze_776.py::test_zweiter_klick_beleg_foto_konto_und_ausgang[webkit]
+FAILED engine/tests/test_zeitgrenze_776.py::test_kennung_der_aufgabe[webkit-aufgabe_nie]
+FAILED engine/tests/test_zeitgrenze_776.py::test_worker_grosse_dateien_120_s[datei]
+FAILED engine/tests/test_zeitgrenze_776.py::test_worker_grosse_dateien_120_s[bereich]
+FAILED engine/tests/test_zeitgrenze_776.py::test_worker_vorab_speichern_10_min_je_datei[nie]
+FAILED engine/tests/test_zeitgrenze_776.py::test_worker_vorab_speichern_10_min_je_datei[kopf]
+FAILED engine/tests/test_zeitgrenze_776.py::test_worker_neue_version_mit_haengender_datei_wird_verworfen
+FAILED engine/tests/test_zeitgrenze_776.py::test_kennung_uebersteht_neuladen[webkit-foto_neu_geladen]
+FAILED engine/tests/test_zeitgrenze_776.py::test_worker_haengender_seitenaufruf_zeigt_nach_10_s_den_gespeicherten_stand
+FAILED engine/tests/test_zeitgrenze_776.py::test_kennung_uebersteht_ausgang_und_neuladen[webkit-rueckmeldung_nie]
+FAILED engine/tests/test_zeitgrenze_776.py::test_seiten_senden_nur_ueber_den_helfer
+FAILED engine/tests/test_zeitgrenze_776.py::test_kennung_des_belegs[webkit]
+FAILED engine/tests/test_zeitgrenze_776.py::test_kennung_uebersteht_ausgang_und_neuladen[webkit-rueckmeldung_kopf]
+FAILED engine/tests/test_zeitgrenze_776.py::test_haengender_seitenaufruf_im_browser[chromium]
+FAILED engine/tests/test_zeitgrenze_776.py::test_haengender_seitenaufruf_im_browser[webkit]
+================== 95 failed, 33 passed in 138.79s (0:02:18) ===================

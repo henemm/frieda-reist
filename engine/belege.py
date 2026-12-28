@@ -119,7 +119,7 @@ def datei_pfad(o, b):
     return Path(o) / "belege" / b["datei"]
 
 
-def ablegen(o, bid, name, dateiname, daten):
+def ablegen(o, bid, name, dateiname, daten, kennung=None):
     """Eine Datei zu einer Buchung ablegen -> (eintrag, None) oder (None, (code, fehler))."""
     if not BID_MUSTER.match(bid or ""):
         return None, (404, texte.satz("dienst.belege.buchung_unbekannt"))
@@ -137,7 +137,8 @@ def ablegen(o, bid, name, dateiname, daten):
         return None, (409, texte.satz("dienst.belege.platz", mb=MAX_REISE // 1024 // 1024))
     did = f"D-{d['naechste']:02d}"
     b = {"id": did, "buchung": bid, "name": name_saeubern(dateiname), "datei": f"{did}.{TYPEN[typ]}", "typ": typ, "groesse": len(daten),
-         "wer": name, "hochgeladen": jetzt_iso(), "sichtbar": "beteiligte", "zurueckgezogen": None}
+         "wer": name, "hochgeladen": jetzt_iso(), "sichtbar": "beteiligte", "zurueckgezogen": None,
+         **({"kennung": kennung} if kennung else {})}   # Kennung des Geräts: Wiederholung erkennen (#776, rueckmeldungen.zur_kennung)
     ordner = Path(o) / "belege"
     ordner.mkdir(mode=0o750, exist_ok=True)
     ziel = ordner / b["datei"]

@@ -340,4 +340,4 @@ def test_seite_zeigt_zeiten_in_ortszeit_des_geraets():
     """Die Seite rechnet Zeiten aus api/stand und der Änderungsliste (UTC mit Z) mit Intl in die Ortszeit des Geräts um."""
     v = (WURZEL / "engine" / "vorlage.html").read_text(encoding="utf-8")
     assert 'const standZeit = iso => { try { return new Intl.DateTimeFormat(LOCALE, {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}).format(new Date(iso))' in v
-    assert 'fetch("api/stand", {cache: "no-store"})' in v
+    assert 'anfrage("api/stand", {cache: "no-store"})' in v
