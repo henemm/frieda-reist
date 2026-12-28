@@ -61,7 +61,7 @@ async function start(vorher) {
   p.setDefaultTimeout(5000);
   p.on("pageerror", e => { if (!/due to access control checks/.test(String(e))) aus.fehler.push(String(e)); });
   p.on("dialog", d => d.accept());
-  await ctx.route("https://api.github.com/**", r => r.fulfill({status: 200, json: {}}));
+  await ctx.route("**/api/release-vergleich*", r => r.fulfill({status: 200, json: {}}));
   await p.goto(SEITE);
   await geladen();
   await leise(400);

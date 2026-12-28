@@ -93,7 +93,7 @@ async function kontext(vorher, worker = "block") {
   // WebKit meldet eine beim Verlassen der Seite abgebrochene Anfrage als „access control checks“; das ist kein Fehler der Seite
   p.on("pageerror", e => { if (!/due to access control checks/.test(String(e))) p.fehler.push(String(e)); });
   p.on("dialog", d => d.accept());
-  await ctx.route("https://api.github.com/**", () => {});   // GitHub antwortet nie
+  await ctx.route("**/api/release-vergleich*", () => {});   // GitHub antwortet nie
   await p.clock.install();
   if (vorher) await vorher(p, ctx);
   return {ctx, p, vor: async ms => { await p.clock.fastForward(ms); await leise(250); }};
