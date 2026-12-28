@@ -1,6 +1,6 @@
 # Frieda Reist – Software
 
-Dieses Repo enthält nur die Software (Generator, Vorlage, Service Worker, Rückmeldedienst, Konnektor für die Claude-App, Betrieb auf dem Server) und eine erfundene Beispielreise. Es ist öffentlich (AGPL-3.0). Echte Reisen liegen in eigenen, privaten Repos, die dieses als Submodul `frieda/` einbinden.
+Dieses Repo enthält nur die Software (Generator, Vorlage, Service Worker, Rückmeldedienst, Konnektor für die Claude-App, Betrieb auf dem Server) und eine erfundene Beispielreise. Es ist öffentlich (AGPL-3.0). Echte Reisen liegen nur im Reisespeicher ihrer Instanz auf dem Server, die aus einem Klon dieses Repos gebaut wird (`docs/betrieb.md`).
 
 <!-- vorlage:rollen -->
 ## Rollen und Zusammenarbeit (PO-Vorgabe 2026-12-28, gilt für jede Sitzung, auch Cloud)
