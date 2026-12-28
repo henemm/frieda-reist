@@ -5,7 +5,7 @@
 //     Löschen an und merkt sich die Anfragen; alles andere unter api/ ist 404. Hochladen mit echtem setInputFiles.
 //   node seiten_bilder_eigen.mjs <playwright-modul> oeffnen <dieselben Argumente wie seite>
 //     „Foto entfernen“ im Öffnen der Großansicht (#689); die Quelle hat zwei eigene Fotos an O-01, BI-91 zuerst.
-//   node seiten_bilder_eigen.mjs <playwright-modul> sw <basis beispielreise> <web-ordner> <web-ordner neuer stand> <marke> [frist_ms]
+//   node seiten_bilder_eigen.mjs <playwright-modul> sw <basis beispielreise> <web-ordner> <web-ordner neuer stand> <marke> [frist_ms] [uebernahme] [abruf] [pause_ms]
 //     Service Worker: Seite laden (Vorab-Speicher), dann den neuen Stand (Bild entfernt) an die Stelle legen, neu laden, das
 //     Update anstoßen und warten, bis der neue Worker wartet oder übernommen hat. Dann einmal zählen, wie viele Einträge mit
 //     <marke> im Adressnamen noch in den Speichern der Reise liegen. Wiederholt wird nur ein gescheiterter Anstoß, höchstens
@@ -305,8 +305,9 @@ if (art === "seite" || art === "oeffnen") {
   console.log(JSON.stringify({fehler, aus}));
 } else if (art === "sw") {
   // uebernahme ("1", #737): erst entschieden, wenn ein anderer Worker aktiv ist; abruf: Pfad, den die Seite vor dem Anstoß
-  // abruft, ohne auf die Antwort zu warten (der Testserver hält sie zurück, sobald /__scharf abgerufen ist)
-  const [basis, ordner, ordnerNeu, marke, frist = "20000", uebernahme = "0", abruf = ""] = rest;
+  // abruft, ohne auf die Antwort zu warten (der Testserver hält sie zurück, sobald /__scharf abgerufen ist); pause (#792):
+  // Millisekunden zwischen zwei Blicken auf die Registrierung
+  const [basis, ordner, ordnerNeu, marke, frist = "20000", uebernahme = "0", abruf = "", pause = "100"] = rest;
   const ctx = await b.newContext();
   const p = await ctx.newPage();
   p.setDefaultTimeout(15000);
@@ -330,8 +331,10 @@ if (art === "seite" || art === "oeffnen") {
     }
     return n;
   }, marke);
-  // Je Worker der Registrierung seine Version; null nur, wenn es ihn nicht gibt
-  const zustaende = () => auswerten(async () => {
+  // Je Worker der Registrierung seine Version; null nur, wenn es ihn nicht gibt. Mit schonen (#792) wird der aktive Worker nicht
+  // gefragt, solange ein neuer installiert wird oder wartet: Jede Nachricht ist Arbeit des alten Workers, und solange er arbeitet,
+  // aktiviert Chromium den neuen trotz skipWaiting nicht. Häufiges Fragen hielt die Übernahme so bis zum Ende der Frist auf.
+  const zustaende = (schonen = false) => auswerten(async schonen => {
     const version = w => w ? new Promise(r => {
       const c = new MessageChannel();
       c.port1.onmessage = e => r(e.data);
@@ -339,9 +342,11 @@ if (art === "seite" || art === "oeffnen") {
       w.postMessage({typ: "version"}, [c.port2]);
     }) : null;
     const reg = await navigator.serviceWorker.getRegistration() || {};
-    const [installing, waiting, active] = await Promise.all([reg.installing, reg.waiting, reg.active].map(version));
+    const neuKommt = reg.installing || reg.waiting;
+    const aktiv = schonen && neuKommt ? (reg.active ? `nicht gefragt (${reg.active.state})` : null) : version(reg.active);
+    const [installing, waiting, active] = await Promise.all([version(reg.installing), version(reg.waiting), aktiv]);
     return {installing, waiting, active};
-  });
+  }, schonen);
   // Ein Anstoß: null oder der Grund, warum er scheiterte
   const anstossen = ende => auswerten(bis => Promise.race([
     navigator.serviceWorker.getRegistration().then(r => r.update()).then(() => null, e => String(e)),
@@ -349,13 +354,15 @@ if (art === "seite" || art === "oeffnen") {
   ]), ende);
   // Bis ein neuer Worker wartet oder übernommen hat, spätestens bis zum Ende der Frist. Zweimal derselbe Zustand: Auch ein
   // Worker, der sofort übernimmt, wartet für einen Augenblick. Antwortet ein Worker nicht, ist nichts entschieden. Mit
-  // uebernahme reicht ein wartender Worker nicht, erst ein anderer aktiver entscheidet.
+  // uebernahme reicht ein wartender Worker nicht, erst ein anderer aktiver entscheidet. Beim Warten wird der alte Worker
+  // geschont (#792); das Ergebnis nennt danach alle Versionen.
   async function neuerWorker(alt, ende) {
-    for (let letzter = ""; ; await leise(100)) {
-      const z = await zustaende(), text = JSON.stringify(z);
-      const neu = uebernahme === "1" ? z.active !== alt.active : (z.waiting || z.active !== alt.active);
+    for (let letzter = ""; ; await leise(Number(pause))) {
+      const z = await zustaende(true), text = JSON.stringify(z);
+      const anderer = !String(z.active).startsWith("nicht gefragt") && z.active !== alt.active;
+      const neu = uebernahme === "1" ? anderer : (z.waiting || anderer);
       const entschieden = neu && text === letzter && !text.includes("keine Antwort");
-      if (entschieden || Date.now() >= ende) return z;
+      if (entschieden || Date.now() >= ende) return zustaende();
       letzter = text;
     }
   }
@@ -364,6 +371,12 @@ if (art === "seite" || art === "oeffnen") {
     const reg = await navigator.serviceWorker.getRegistration();
     while (reg && reg.active && reg.active.state === "activating" && Date.now() < bis) await new Promise(r => setTimeout(r, 50));
   }, ende);
+  // Hat ein neuer Worker übernommen, lädt die Seite neu (controllerchange). Gezählt wird erst auf der neu geladenen Seite: Lief
+  // das Zählen noch beim Neuladen, meldete WebKit „Cache API operation failed: Context is stopped“ als Seitenfehler (#792).
+  const neuGeladen = async ende => {
+    while (Date.now() < ende && await auswerten(() => window.__vorUebernahme === 1)) await leise(50);
+    await p.waitForSelector("#main > *", {state: "attached"});
+  };
 
   await p.goto(basis);
   await p.evaluate(() => Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(r, 15000))]));
@@ -375,6 +388,7 @@ if (art === "seite" || art === "oeffnen") {
   fs.cpSync(ordnerNeu, ordner, {recursive: true});
   await p.reload();
   await p.waitForSelector("#main > *", {state: "attached"});
+  await p.evaluate(() => { window.__vorUebernahme = 1; });
   if (abruf) await p.evaluate(async ([scharf, url]) => { await fetch(scharf); fetch(url).catch(() => {}); },
                               [new URL("/__scharf", basis).href, new URL(abruf, basis).href + "?737"]);
   const start = Date.now(), ende = start + Number(frist), updateFehler = [];
@@ -388,6 +402,7 @@ if (art === "seite" || art === "oeffnen") {
   const zustandNachher = await neuerWorker(zustandVorher, ende);
   await aufgeraeumt(ende);
   const dauerMs = Date.now() - start;
+  if (zustandNachher.active !== zustandVorher.active) await neuGeladen(Math.max(ende, Date.now() + 5000));
   const nachher = await zaehlen();
   console.log(JSON.stringify({fehler, vorher, nachher, updateFehler, anstoesse, dauerMs,
                               zustaende: {vorher: zustandVorher, nachher: zustandNachher}}));

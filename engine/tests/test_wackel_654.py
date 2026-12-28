@@ -136,7 +136,7 @@ def test_sw_sofortige_uebernahme_rot(staende, browser):
     assert not nach["waiting"] and nach["active"] and nach["active"] != vor["active"], e
 
 
-def _uebernahme_bei_laufendem_abruf(staende, browser, uebernahme, halten=3):
+def _uebernahme_bei_laufendem_abruf(staende, browser, uebernahme, halten=3, pause_ms=100):
     """#737: Wie AC-6, aber die Seite ruft vor dem Anstoß ein gültiges Bild ab, das der Server bis zu halten Sekunden zurückhält. Solange der alte
     Worker diesen Abruf bearbeitet, aktiviert der Browser den neuen trotz skipWaiting nicht: Er wartet für einen Augenblick."""
     web, neu_web = staende
@@ -145,7 +145,7 @@ def _uebernahme_bei_laufendem_abruf(staende, browser, uebernahme, halten=3):
     alt, neu = tbe._bilddateien(web / "beispiel"), tbe._bilddateien(neu_web / "beispiel")
     bild = sorted((alt & neu) - tbe._vorab(neu_web / "beispiel"))[0]
     with _server(web, zurueckhalten=(bild,), halten=halten) as s:
-        e = tbe._sw_ablauf(s, web, neu_web, browser, uebernahme=uebernahme, abruf=bild)
+        e = tbe._sw_ablauf(s, web, neu_web, browser, uebernahme=uebernahme, abruf=bild, pause_ms=pause_ms)
         s.freigabe.set()   # erst nach dem Zählen: der Abruf läuft während des ganzen Ablaufs
         grund = _rot(e, s)
     assert (f"/beispiel/{bild}", "zurückgehalten") in s.protokoll, s.anfragen(bild)   # der Abruf lief und wurde gehalten
@@ -157,6 +157,17 @@ def test_sw_uebernahme_bei_laufendem_abruf(staende, browser):
     """#737 AC-1: Mit uebernahme zählt das Skript erst nach der Übernahme, auch wenn sie sich verzögert."""
     e, grund = _uebernahme_bei_laufendem_abruf(staende, browser, True)
     assert e["fehler"] == [] and e["vorher"] > 0 and e["nachher"] == 0, e
+    assert grund.startswith("kein wartender neuer Worker; alter Worker nicht mehr aktiv |"), grund
+
+
+@BROWSER
+def test_sw_dichtes_nachfragen_haelt_uebernahme_nicht_auf(staende, browser):
+    """#792: Wie #737 AC-1, aber das Skript blickt ohne Pause auf die Registrierung, so dicht wie auf einem langsamen Rechner.
+    Fragte es dabei auch den alten Worker nach seiner Version, hatte der immer Arbeit, und Chromium aktivierte den neuen bis
+    zum Ende der Frist nicht (vorher=nachher=2, neuer Worker wartend; so in der CI unter Last, Lauf 52216928389)."""
+    e, grund = _uebernahme_bei_laufendem_abruf(staende, browser, True, pause_ms=0)
+    assert e["fehler"] == [] and e["vorher"] > 0 and e["nachher"] == 0, e
+    assert e["dauerMs"] < 15000, e   # die Übernahme kam nach dem gehaltenen Abruf, nicht erst mit dem Ende der Frist
     assert grund.startswith("kein wartender neuer Worker; alter Worker nicht mehr aktiv |"), grund
 
 

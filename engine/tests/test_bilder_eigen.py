@@ -1623,15 +1623,16 @@ def test_gross_fehlender_dialog_ist_klarer_fehler(oeffnen):
     assert "abbruch" not in mo and mo["fehler"] == [] and mo["loeschen"] == {"knopf": False}, mo
 
 
-def _sw_ablauf(server, web, neu_web, browser, frist_ms=20000, uebernahme=False, abruf=""):
+def _sw_ablauf(server, web, neu_web, browser, frist_ms=20000, uebernahme=False, abruf="", pause_ms=100):
     """Service Worker (#654): Seite laden, neuen Stand hinlegen, Update anstoßen, zählen. Ausgabe des Messskripts: fehler, vorher,
     nachher, updateFehler (Texte der gescheiterten Anstöße), anstoesse, dauerMs (Anstoß bis zum Zählen) und zustaende: je „vorher“
     (vor dem neuen Stand) und „nachher“ installing, waiting und active der Registrierung (Version des Workers oder null).
-    uebernahme (#737): erst zählen, wenn ein anderer Worker aktiv ist; abruf: Pfad, den die Seite vor dem Anstoß abruft."""
+    uebernahme (#737): erst zählen, wenn ein anderer Worker aktiv ist; abruf: Pfad, den die Seite vor dem Anstoß abruft;
+    pause_ms (#792): Pause zwischen zwei Blicken auf die Registrierung."""
     # Service Worker nur auf https oder localhost (vorlage.html)
     basis = server.basis.replace("127.0.0.1", "localhost")
     return _node(["sw", basis + "/beispiel/", str(web / "beispiel"), str(neu_web / "beispiel"), "BI-90-", str(frist_ms),
-                  "1" if uebernahme else "0", abruf], browser)
+                  "1" if uebernahme else "0", abruf, str(pause_ms)], browser)
 
 
 def _sw_pruefen(e, server):
