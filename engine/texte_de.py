@@ -2831,7 +2831,9 @@ TEXTE = {
     "schreiben.antwort.abschnitt.neu": "Neuer Abschnitt {w1} „{w2}“ in {w3} (Gruppe {w4})",
     # Schreibweg: Bestätigungen Rest (M9)
     "schreiben.antwort.abschnitt.inhalt_ersetzt": "Inhalt ersetzt",
-    "schreiben.antwort.abschnitt.neue_kennung": "neue Kennung {w1}, Verweise in der Reise nachgezogen",
+    "schreiben.antwort.abschnitt.vorher": " Vorher stand dort (bleibt im Verlauf): „{w1}“.",
+    "schreiben.antwort.abschnitt.herkunft_bleibt": " Diese Herkunft bleibt stehen, weil sie auch für den Text davor gelten kann: {w1}",
+    "schreiben.antwort.abschnitt.neue_kennung": "neue Kennung {w1}; Verweise in Plan und Texten ziehen mit, Aufgaben und Rückmeldungen dazu behalten die alte",
     "schreiben.antwort.art.wie_art": "wie die Art",
     "schreiben.antwort.option.favorisiert": "favorisiert ({w1})",
     "schreiben.antwort.plan.aus_optionen": "– (aus den Optionen)",

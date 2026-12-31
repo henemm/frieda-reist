@@ -1460,8 +1460,12 @@ def herkunft_neu(knoten, name, eigene):
 
 
 def fest_schreiben(knoten, name, wert, quelle, eigene):
-    """Ein festes Merkmal mit seiner eigenen Herkunft schreiben, wo sie fehlt mit quelle."""
+    """Ein festes Merkmal mit seiner eigenen Herkunft schreiben, wo sie fehlt mit quelle. Bleibt der Wert gleich, bleibt auch, was die
+    Anfrage nicht nennt (Herkunft, Prüfdatum, Notiz); eine neue Herkunft löst das alte Prüfdatum ab."""
     e = (eigene or {}).get(name) or {}
+    alt = lage_merkmal_lesen(knoten, name)
+    if alt and alt.get("wert") == wert:
+        e = {**{f: alt[f] for f in ("quelle", "geprueft", "notiz") if alt.get(f) and not (f == "geprueft" and "quelle" in e)}, **e}
     lage_merkmal_schreiben(knoten, name, wert, e.get("quelle") or quelle, e.get("geprueft"), e.get("notiz"))
 
 
@@ -2024,6 +2028,8 @@ def ding_aendern(reise_dir, wer, args, heute=None):
         felder = {k: v for k, v in args.items() if k not in ("merkmale", "adresse", "koordinaten", "gpx", "grund", "geprueft")}
         lage = {k: args[k] for k in ("adresse", "koordinaten") if args.get(k) is not None}
         eigene = {name: e for name, v in fest.items() if (e := eigene_herkunft(v, name, heute))}   # Herkunft je Merkmal (#817)
+        oben = eigene_herkunft({"wert": "", **{k: args[k] for k in ("quelle", "geprueft") if args.get(k) is not None}}, ziel, heute)
+        herkunft = {name: {**oben, **eigene.get(name, {})} for name in fest}
         for name, v in fest.items():
             if name in ("adresse", "koordinaten"):
                 if name in lage:
@@ -2050,7 +2056,7 @@ def ding_aendern(reise_dir, wer, args, heute=None):
         brauchbar = {k for k in felder if k not in ("ziel", "vorname", "name", "grund", "quelle", "geprueft") and felder[k] is not None}
         nur_quelle = felder.get("quelle") is not None and not (brauchbar or lage or fest.get("gpx") is not None or merkmale)
         if brauchbar or nur_quelle:   # quelle gehört den neuen Angaben, die des Dings ändert sie nur allein (#508)
-            teile.append(_ding_aendern_felder(reise_dir, wer, felder, heute, eigene))
+            teile.append(_ding_aendern_felder(reise_dir, wer, felder, heute, herkunft))
         # Koordinaten vor der Adresse: mit eigener Herkunft je ein Eintrag, der Hinweis auf fehlende Koordinaten stimmt dann
         einzeln = [{n: lage[n]} for n in ("koordinaten", "adresse") if n in lage] if {"adresse", "koordinaten"} & set(eigene) else [lage]
         for teil in einzeln if lage else []:
@@ -2078,7 +2084,7 @@ def ding_aendern(reise_dir, wer, args, heute=None):
 
 def _ding_aendern_felder(reise_dir, wer, args, heute=None, eigene=None):
     """Felder einer Unterkunft, Strecke oder eines Orts ändern (Name, Ort, Art, Hinweis, Elternbezug, Zeiten …). eigene: Herkunft,
-    die an einem festen Merkmal selbst steht ({abfahrt: {quelle, geprueft, notiz}}, #817); sonst gilt quelle. -> (Titel, Text)."""
+    die für ein festes Merkmal gilt ({abfahrt: {quelle, geprueft, notiz}}, #817); sonst gilt quelle. -> (Titel, Text)."""
     from reise import darf
     ziel = (text_wert(args, "ziel", pflicht=True, laenge=20) or "").strip()
     was = next((w for w, (k, _) in DING_ARTEN.items() if ziel.startswith(k + "-")), None)
@@ -4376,17 +4382,38 @@ def herkunftszeile_muster(schluessel):
                                for sp in texte.SPRACHEN for k in schluessel))
 
 
-def unterabschnitt_rest(zeilen, start, u, bis, text):
+def unterabschnitt_rest(zeilen, start, u, bis):
     """Was beim Ersetzen eines Unterabschnitts stehen bleibt -> (Herkunftszeilen, Fußnoten). Fußnoten gelten für die ganze Datei. Eine
-    Herkunftszeile am Ende bleibt, wenn sie auch für den Text davor steht (der trägt dann keine eigene); sonst geht sie mit dem Text."""
-    neu = {z.split(":")[0] for z in text.split("\n") if FUSSNOTE.match(z)}
-    fussnoten = [z for z in zeilen[u + 1:bis] if FUSSNOTE.match(z) and z.split(":")[0] not in neu]
-    davor = [z for z in zeilen[start + 1:u] if z.strip() and not FUSSNOTE.match(z)]
+    Herkunftszeile unter dem ganzen Abschnitt steht in seinem letzten Unterabschnitt: Sie bleibt, solange ein Text davor keine eigene
+    trägt; sonst geht sie mit dem Text."""
+    fussnoten = [z for z in zeilen[u + 1:bis] if FUSSNOTE.match(z)]
     alle = herkunftszeile_muster(("eingetragen", "berichtigt", "geschrieben", "unterabschnitt"))
-    if not davor or alle.fullmatch(davor[-1]):
-        return [], fussnoten
     eigene = herkunftszeile_muster(("unterabschnitt",))
-    return [z for z in zeilen[u + 1:bis] if alle.fullmatch(z) and not eigene.fullmatch(z)], fussnoten
+    offen, letzte = False, None   # offen: ein Block davor ohne Herkunft; letzte: letzte Textzeile des laufenden Blocks
+    for z in [*zeilen[start + 1:u], "### "]:
+        if z.startswith("### "):
+            if letzte and not eigene.fullmatch(letzte):
+                offen = not alle.fullmatch(letzte)   # eine Zeile unter mehreren Blöcken gilt für alle davor
+            letzte = None
+        elif z.strip() and not FUSSNOTE.match(z):
+            letzte = z
+    return [z for z in zeilen[u + 1:bis] if offen and alle.fullmatch(z) and not eigene.fullmatch(z)], fussnoten
+
+
+def fussnoten_einordnen(text, zeilen):
+    """Fußnoten eines neuen Texts in die Datei einordnen: Eine Nummer, die dort schon für einen anderen Nachweis steht, bekommt die
+    nächste freie; ein Nachweis, der genauso schon dasteht, kommt nicht doppelt. -> Text"""
+    from bauen import FUSSNOTE_DEF, FUSSNOTE_REF
+    lesen = lambda zs: {m.group(1): m.group(2).strip() for z in zs if (m := FUSSNOTE_DEF.match(z))}
+    vergeben, neu = lesen(zeilen), lesen(text.split("\n"))
+    frei = max([int(n) for n in [*vergeben, *neu, *FUSSNOTE_REF.findall(text)]], default=0) + 1
+    tausch = {}
+    for n, nachweis in neu.items():
+        if n in vergeben and vergeben[n] != nachweis:
+            tausch[n], frei = str(frei), frei + 1
+    doppelt = {n for n in neu if vergeben.get(n) == neu[n]}
+    bleibt = [z for z in text.split("\n") if not ((m := FUSSNOTE_DEF.match(z)) and m.group(1) in doppelt)]
+    return FUSSNOTE_REF.sub(lambda m: f"[^{tausch.get(m.group(1), m.group(1))}]", "\n".join(bleibt)).strip()
 
 
 def verweise_nachziehen(reise_dir, alt, neu):
@@ -4412,12 +4439,17 @@ def unterabschnitt_aendern(reise_dir, wer, args, eltern, kuerzel, heute):
     grund = text_wert(args, "grund", pflicht=True)
     if args.get("uebersicht") is not None:
         raise Ablehnung("schreiben.unterabschnitt.uebersicht", w1=eltern)
-    geaendert, uid_neu = [], uid
+    geaendert, uid_neu, mehr = [], uid, ""
     if text:
         if re.search(r"^#{1,3}\s", text, flags=re.M):
             raise Ablehnung("schreiben.unterabschnitt.ueberschrift")
         quelle, sp = text_wert(args, "quelle", pflicht=True), sprache_von(reise_dir)
-        herkunft, fussnoten = unterabschnitt_rest(zeilen, start, u, bis, text)
+        herkunft, fussnoten = unterabschnitt_rest(zeilen, start, u, bis)
+        alt = "\n".join(z for z in zeilen[u + 1:bis] if z not in fussnoten and z not in herkunft).strip()
+        mehr = S("schreiben.antwort.abschnitt.vorher", w1=alt if len(alt) <= 1500 else alt[:1500] + " …") if alt else ""
+        if herkunft:
+            mehr += S("schreiben.antwort.abschnitt.herkunft_bleibt", w1=" ".join(herkunft))
+        text = fussnoten_einordnen(text, zeilen)
         zeile = texte.t(sp, "inhalt.schreiben.herkunft.unterabschnitt", quelle=quelle, datum=texte.datum(heute, sp), wer=wer["name"], grund=grund)
         zeilen[u + 1:bis] = [*text.split("\n"), *(x for z in [*herkunft, zeile] for x in ("", z)), *([""] + fussnoten if fussnoten else [])]
         geaendert.append(S("schreiben.antwort.abschnitt.inhalt_ersetzt"))
@@ -4438,7 +4470,7 @@ def unterabschnitt_aendern(reise_dir, wer, args, eltern, kuerzel, heute):
         geaendert.append(S("schreiben.antwort.abschnitt.neue_kennung", w1=uid_neu))
     return (S("schreiben.titel.geaendert", w1=uid, w2=verbinden(geaendert, "; ")),
             S("schreiben.antwort.abschnitt.kopf", w1=uid, w2=neuer_titel or titel, w3=datei) + verbinden(geaendert, "; ")
-            + S("schreiben.antwort.abschnitt.grund_ende", w1=grund))
+            + S("schreiben.antwort.abschnitt.grund_ende", w1=grund) + mehr)
 
 
 def wissen_aendern(reise_dir, wer, args, heute=None):

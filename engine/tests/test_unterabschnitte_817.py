@@ -79,6 +79,39 @@ def test_herkunft_die_auch_fuer_andere_gilt_bleibt(repo):
     assert drei.count("Sammelquelle (Test)") == 1 and drei.count("Einzelquelle (Test)") == 1
 
 
+def test_sammelherkunft_bleibt_beim_berichtigen_stueck_fuer_stueck(repo):
+    s = schreiber(repo)
+    aufruf(s, "knowledge_update", target="W-06", text="### Eins\nA\n\n### Kirnitzschtalbahn\nB\n\n### Drei\nC", source="Sammel", reason="neu")
+    aufruf(s, "knowledge_update", target="W-06.kirnitzschtalbahn", text="B neu", source="EinzelB", reason="n")
+    a = aufruf(s, "knowledge_update", target="W-06.drei", text="C neu", source="EinzelC", reason="n")
+    assert "Sammel" in bloecke(auf_main("beispielreise", WISSEN))["### Drei"] and "auch für den Text davor" in a["text"]
+    # erst wenn jeder Text davor seine eigene Herkunft trägt, geht die gemeinsame mit
+    aufruf(s, "knowledge_update", target="W-06.eins", text="A neu", source="EinzelA", reason="n")
+    aufruf(s, "knowledge_update", target="W-06.drei", text="C zwei", source="EinzelC", reason="n")
+    assert "Sammel" not in auf_main("beispielreise", WISSEN)
+
+
+def test_antwort_nennt_den_ersetzten_text_samt_nachtrag(repo):
+    s = schreiber(repo)
+    aufruf_schreiben = {**KARL, "args": {"abschnitt": "W-05", "text": "Zusatz zu Parkplätzen", "quelle": "Z (Test)"}}
+    s.vorbereiten()
+    s.schreiben("beispielreise", "wissen_schreiben", aufruf_schreiben)
+    a = aufruf(s, "knowledge_update", target="W-05.der-hockstein", text="Hockstein neu.[^4]", source="H", reason="n")
+    assert "Zusatz zu Parkplätzen" in a["text"] and "291 m" in a["text"]
+
+
+@pytest.mark.parametrize("ziel, datei", [("O-03.ankommen", ORTE), ("W-05.der-hockstein", WISSEN)])
+def test_fussnote_mit_vergebener_nummer_bekommt_eine_freie(repo, ziel, datei):
+    s = schreiber(repo)
+    vorher = [z for z in auf_main("beispielreise", datei).split("\n") if z.startswith("[^")]
+    aufruf(s, "knowledge_update", target=ziel, text="Neu.[^1]\n\n[^1]: Ganz andere Quelle | https://example.org | 1.1.2026", source="Q", reason="n")
+    t = auf_main("beispielreise", datei)
+    n = len(vorher) + 1
+    assert all(t.count(z) == 1 for z in vorher) and f"Neu.[^{n}]" in t and f"[^{n}]: Ganz andere Quelle" in t
+    aufruf(s, "knowledge_update", target=ziel, text=f"Zwei.[^1]\n\n{vorher[0]}", source="Q", reason="n")   # gleicher Nachweis: nicht doppelt
+    assert auf_main("beispielreise", datei).count(vorher[0]) == 1 and "Zwei.[^1]" in auf_main("beispielreise", datei)
+
+
 @pytest.mark.parametrize("args, grund", [
     (dict(target="W-05.gibt-es-nicht", text="x", source="y"), "gibt es nicht.*W-05.der-hockstein"),
     (dict(target="O-99.x", text="x", source="y"), "gibt es nicht"),
@@ -131,6 +164,19 @@ def test_eigene_herkunft_an_festen_merkmalen(repo):
     a = aufruf(s, "item_update", target="U-02", source="A", attributes={"address": {"value": "Am Markt 3", "source": "B"}, "coordinates": [50.97, 14.1]})
     m = routen_auf_main()[0]["unterkuenfte"]["U-02"]["merkmale"]
     assert (m["adresse"]["quelle"], m["koordinaten"]["quelle"]) == ("B", "A") and "fehlen noch Koordinaten" not in a["text"]
+
+
+def test_gleicher_wert_behaelt_was_nicht_genannt_ist(repo):
+    s = schreiber(repo)
+    ab = lambda: routen_auf_main()[0]["strecken"]["E-20"]["merkmale"]["abfahrt"]
+    aufruf(s, "item_update", target="E-20", source="B", checked="2026-11-03", attributes={"departure": "09:12"})
+    assert (ab()["quelle"], ab()["geprueft"]) == ("B", datetime.date(2026, 11, 3))   # oben gilt auch für feste Merkmale
+    aufruf(s, "item_update", target="E-20", attributes={"departure": {"value": "09:12", "note": "N"}})
+    assert (ab()["quelle"], ab()["geprueft"], ab()["notiz"]) == ("B", datetime.date(2026, 11, 3), "N")
+    aufruf(s, "item_update", target="E-20", attributes={"departure": {"value": "09:12", "checked": "2026-11-05"}})
+    assert (ab()["quelle"], ab()["geprueft"], ab()["notiz"]) == ("B", datetime.date(2026, 11, 5), "N")
+    aufruf(s, "item_update", target="E-20", source="C", attributes={"departure": "09:12", "arrival": "09:50"})   # nur neu belegt
+    assert ab()["quelle"] == "C" and "geprueft" not in ab()
 
 
 def test_zeitraum_mit_eigener_herkunft_und_beim_anlegen(repo):

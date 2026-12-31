@@ -2830,7 +2830,9 @@ TEXTE = {
     "schreiben.antwort.abschnitt.neu": "New section {w1} “{w2}” in {w3} (group {w4})",
     # Schreibweg: Bestätigungen Rest (M9)
     "schreiben.antwort.abschnitt.inhalt_ersetzt": "content replaced",
-    "schreiben.antwort.abschnitt.neue_kennung": "new ID {w1}, references in the trip updated",
+    "schreiben.antwort.abschnitt.vorher": " It said before (kept in the history): “{w1}”.",
+    "schreiben.antwort.abschnitt.herkunft_bleibt": " This source stays because it may also apply to the text before it: {w1}",
+    "schreiben.antwort.abschnitt.neue_kennung": "new ID {w1}; references in plan and texts follow, tasks and feedback on it keep the old one",
     "schreiben.antwort.art.wie_art": "like the kind",
     "schreiben.antwort.option.favorisiert": "favourited ({w1})",
     "schreiben.antwort.plan.aus_optionen": "– (from the options)",
