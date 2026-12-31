@@ -357,19 +357,23 @@ def intern_argumente(werkzeug, args, schema=None):
         return args
     zu_intern = parameter_zu_intern(werkzeug)
     props = ((schema or {}).get("properties")) or {}
-    neu = {}
+    neu, name_von = {}, {}
     versteckt = {"first_name": "vorname", **PARAMETER_VERSTECKT.get(werkzeug, {})}   # Name der sprechenden Person, siehe unbekannte_parameter
     angeboten = parameter_zu_englisch(werkzeug)
     for k, v in sorted(args.items(), key=lambda kv: angeboten.get(zu_intern.get(kv[0])) != kv[0]):   # der angebotene Name vor einem früheren
         if k in zu_intern and k not in props and (zu_intern[k] in props or k in versteckt):   # englischer Name
             if neu.get(zu_intern[k]) is None:
                 neu[zu_intern[k]] = v
-            else:   # zwei englische Namen für dasselbe Feld (parent und arrival): der zweite bleibt stehen und wird abgelehnt, nicht verschluckt (#820)
+                name_von[zu_intern[k]] = k
+            elif v is not None and v != neu[zu_intern[k]]:   # zwei Namen für dasselbe Feld (parent und arrival): der zweite bleibt stehen und wird abgelehnt, nicht verschluckt (#820)
                 neu[k] = v
     for k, v in args.items():
         if k in zu_intern and k not in props and (zu_intern[k] in props or k in versteckt):
             continue
-        neu.setdefault(k, v)
+        if neu.get(k) is None:   # ein englischer Name ohne Wert verdrängt den deutschen nicht
+            neu[k] = v
+        elif list(zu_intern.values()).count(k) > 1 and v is not None and v != neu[k]:   # an neben arrival oder parent: ebenso
+            neu[name_von[k]], neu[k] = neu[k], v
     for k, v in list(neu.items()):
         s = props.get(k)
         erlaubt = _enum_schema(s)

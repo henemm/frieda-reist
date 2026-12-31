@@ -70,6 +70,18 @@ def test_leere_merkmale_aendern_nicht_die_herkunft_des_dings(repo, leer):
     assert aufruf(s, "item_update", target="U-02", title="Neu (Test)", attributes=leer)["ok"]   # neben einer Änderung stören sie nicht
 
 
+@pytest.mark.parametrize("leer", [{}, ""])
+def test_leere_merkmale_stoeren_neben_wert_und_track_nicht(repo, leer):
+    s = schreiber(repo)
+    vorher = unterkunft(repo)["quelle"]
+    a = aufruf(s, "item_update", target="U-02", attribute="preis", value="11 €", source="V (Test)", checked="2026-11-01", attributes=leer)
+    assert a["ok"], a
+    assert unterkunft(repo)["merkmale"]["preis"]["wert"] == "11 €" and unterkunft(repo)["quelle"] == vorher
+    gpx = '<gpx xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg><trkpt lat="50" lon="14"/><trkpt lat="50.1" lon="14.1"/></trkseg></trk></gpx>'
+    a = aufruf(s, "item_update", target="E-01", gpx_text=gpx, source="V (Test)", attributes=leer)
+    assert a["ok"], a
+
+
 def test_herkunft_allein_bleibt_moeglich(repo):
     s = schreiber(repo)
     assert aufruf(s, "item_update", target="U-02", source="Anruf (Test)", reason="genauer")["ok"]
@@ -147,6 +159,33 @@ def test_elternbezug_oder_ankunft_allein_kommt_an(zugang, args, an):
     text, fehler = rufe(z, "item_update", target="E-01", source="V", **args)
     assert not fehler, text
     assert gesendet[0][1]["an"] == an
+
+
+@pytest.mark.parametrize("args", [{"an": "O-01", "arrival": "10:00"}, {"arrival": "10:00", "an": "O-01"}, {"an": "10:00", "parent": "O-01"}])
+@pytest.mark.parametrize("werkzeug,rest", [("item_update", {"target": "E-01"}), ("item_create", {"what": "strecke", "title": "X"})])
+def test_deutsches_an_neben_englischem_namen_verliert_nichts_still(zugang, werkzeug, rest, args):
+    z, gesendet = zugang
+    text, fehler = rufe(z, werkzeug, **rest, source="V", **args)
+    assert fehler and not gesendet, gesendet
+
+
+@pytest.mark.parametrize("args,intern", [
+    ({"attributes": None, "merkmale": {"preis": "1"}}, {"merkmale": {"preis": "1"}}),
+    ({"title": None, "titel": "Neu"}, {"titel": "Neu"}),
+    ({"titel": "Neu", "title": None}, {"titel": "Neu"}),
+    ({"attribute": None, "merkmal": "preis", "value": "1"}, {"merkmal": "preis", "wert": "1"}),
+    ({"title": "Neu", "titel": None}, {"titel": "Neu"}),
+])
+def test_englischer_name_ohne_wert_verdraengt_den_deutschen_nicht(zugang, args, intern):
+    z, gesendet = zugang
+    text, fehler = rufe(z, "item_update", target="U-02", source="V", **args)
+    assert not fehler, text
+    assert {k: gesendet[0][1].get(k) for k in intern} == intern
+
+
+def test_reise_bleibt_neben_trip_ohne_wert():
+    name, intern = kn.aufruf_intern(WERKZEUGE, "value_set", {"trip": None, "reise": "beispielreise", "target": "U-02"})
+    assert intern["reise"] == "beispielreise"
 
 
 def test_aufgabe_anlegen_nimmt_den_status_weiter(zugang, monkeypatch):

@@ -269,7 +269,7 @@ def aufruf_intern(werkzeuge, name, args):
     (ADR-0006, Punkt 4). werkzeuge ist die interne Liste, aus der das Schema des Werkzeugs stammt."""
     intern = schnittstelle.intern_name(name) if isinstance(name, str) else name
     schema = schema_intern(werkzeuge, intern)
-    if isinstance(args, dict) and "trip" in args and "reise" not in ((schema or {}).get("properties") or {}):   # Aliase tragen reise nicht im Schema
+    if isinstance(args, dict) and args.get("trip") is not None and "reise" not in ((schema or {}).get("properties") or {}):   # Aliase tragen reise nicht im Schema
         args = {"reise": args["trip"], **{k: v for k, v in args.items() if k not in ("trip", "reise")}}
     if intern in ("option_anlegen", "option_aendern"):
         args = dinge_uebersetzen(args, aendern=intern == "option_aendern")

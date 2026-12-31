@@ -1994,7 +1994,8 @@ def ding_aendern_angaben(args, ziel):
     des ganzen Dings (#820). Drei Gestalten: ein Merkmal (merkmal mit wert oder werte), ein Track (gpx), sonst Felder und merkmale."""
     from schnittstelle import parameter_name
     was = next((w for w, (k, _) in DING_ARTEN.items() if ziel.startswith(k + "-")), None)
-    da = [k for k, v in args.items() if v is not None]
+    leer = args.get("merkmale") in ("", {})   # leere merkmale stören neben einer Änderung nicht
+    da = [k for k, v in args.items() if v is not None and not (leer and k == "merkmale")]
     kopf = ("ziel", "quelle", "geprueft", "grund")
     if "merkmal" in da:
         if "wert" not in da and "werte" not in da:
@@ -2010,7 +2011,7 @@ def ding_aendern_angaben(args, ziel):
     if (fremd := [k for k in da if k not in erlaubt]):
         w1, w2 = (", ".join(f"„{parameter_name('ding_aendern', k)}“" for k in liste if k != "ziel") for liste in (fremd, nennen))
         raise Ablehnung("schreiben.ding_aendern.passt_nicht", ziel=ziel, w1=w1, w2=w2)
-    if args.get("merkmale") in ("", {}) and set(da) <= {*kopf, "merkmale"}:   # leere merkmale: gemeint war ein Merkmal, nicht die Herkunft des Dings
+    if leer and set(da) <= set(kopf):   # nur leere merkmale: gemeint war ein Merkmal, nicht die Herkunft des Dings
         raise Ablehnung("schreiben.ding_aendern.6", bezeichnung=ziel, w2=", ".join(AENDERBAR.get(was or "", ())))
 
 
