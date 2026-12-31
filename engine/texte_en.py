@@ -2411,6 +2411,8 @@ TEXTE = {
     "konnektor.ausgabe.merkmal_zeilen.1": "Source: {w1}",
     "konnektor.ausgabe.merkmal_zeilen.3": "calculated",
     "konnektor.ausgabe.merkmal_zeilen.2": "Still missing: ",
+    "konnektor.ausgabe.merkmal_zeilen.am": "on {tage}: {wert}",
+    "konnektor.ausgabe.merkmal_zeilen.nur_tage": "only entered for individual days",
     "konnektor.ausgabe.merkmale.1": "## List",
     "konnektor.ausgabe.merkmale.2": "# Attributes of the kind {b}",
     "konnektor.ausgabe.merkmale.3": "; level per accommodation type: ",

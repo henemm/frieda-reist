@@ -69,7 +69,7 @@ U-01:
       - {wert: "195 €", gilt: [2027-03-05, 2027-03-06], geprueft: 2026-10-26, quelle: Booking.com}
 ```
 
-Im Ergebnis trägt der Wert dann `je_datum`; `routen.gilt_am(wert, "2027-03-05")` liefert den Eintrag für ein Datum. Ansichten ohne Datum zeigen den Wert ohne `gilt`, sonst den ersten.
+Im Ergebnis trägt der Wert dann `je_datum`; `routen.gilt_am(wert, "2027-03-05")` liefert den Eintrag für ein Datum. Ansichten ohne Datum zeigen alle Einträge mit ihrem Datum, die Seite wie der Konnektor (`show`, `attributes`, `variants`); gibt es keinen Wert ohne `gilt`, sagt der Konnektor das dazu.
 
 Seit 29.10.2026 (ADR-0001, O-3) trägt der AI-Client Werte mit `wert_eintragen` direkt ein (`docs/konnektor.md`): mit Herkunft, bei veränderlichen Merkmalen mit Prüfdatum; der Schreibweg ersetzt den Wert für dieselben Tage und hält den alten im Verlauf (Vorgang im Reisespeicher, ADR-0009). Die Kurzform ohne Quelle gibt es für neue Werte nicht mehr.
 

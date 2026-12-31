@@ -1007,24 +1007,40 @@ class Handbuch:
         return ([tk("konnektor.merkmale.erinnern")] if k.get("erinnern") else []) + \
             ([tk("konnektor.merkmale.bei", w1=dw(k["bei"]) if k["bei"] in BEI_ROLLEN else name.get(k["bei"], k["bei"]))] if k.get("bei") else [])
 
+    @staticmethod
+    def wert_text(v, mehr=()):
+        """Ein Wert mit seinen Zusätzen in Klammern: Notiz, mehr, Prüfdatum, Herkunft."""
+        zusatz = ([v["notiz"]] if v.get("notiz") else []) + list(mehr)
+        if v.get("geprueft"):
+            zusatz.append(tk("konnektor.merkmal_zeilen.1", w1=datum_de(v['geprueft'])))
+        elif v.get("ungeprueft"):
+            zusatz.append(tk("konnektor.merkmal_zeilen.2"))
+        if v.get("quelle"):
+            zusatz.append(tk("konnektor.ausgabe.merkmal_zeilen.1", w1=v['quelle']))
+        if v.get("auto"):
+            zusatz.append(tk("konnektor.ausgabe.merkmal_zeilen.3"))
+        return f"{v['wert']}" + (f" ({'; '.join(zusatz)})" if zusatz else "")
+
+    def werte_je_datum(self, v):
+        """Die Werte, die nur für einzelne Tage gelten (#824), je Eintrag ein Text mit Datum und Herkunft."""
+        return [tk("konnektor.ausgabe.merkmal_zeilen.am", tage=", ".join(datum_de(t) for t in e["gilt"]), wert=self.wert_text(e))
+                for e in v.get("je_datum") or []]
+
     def merkmal_zeilen(self, kriterien, werte, fehlt=None):
-        """Merkmale einer Option oder Unterkunft als Zeilen (Standard: docs/alternativen.md)."""
+        """Merkmale einer Option oder Unterkunft als Zeilen (Standard: docs/alternativen.md). Werte je Datum stehen eingerückt darunter;
+        trägt der Wert selbst „gilt“, gibt es keinen für die übrigen Tage."""
         z = []
         for k in kriterien or []:
             v = (werte or {}).get(k["id"])
             if not v:
                 continue
-            zusatz = [v["notiz"]] if v.get("notiz") else []
-            zusatz += [x.lstrip("; ") for x in self.zeit_eigenschaften(k, kriterien)]
-            if v.get("geprueft"):
-                zusatz.append(tk("konnektor.merkmal_zeilen.1", w1=datum_de(v['geprueft'])))
-            elif v.get("ungeprueft"):
-                zusatz.append(tk("konnektor.merkmal_zeilen.2"))
-            if v.get("quelle"):
-                zusatz.append(tk("konnektor.ausgabe.merkmal_zeilen.1", w1=v['quelle']))
-            if v.get("auto"):
-                zusatz.append(tk("konnektor.ausgabe.merkmal_zeilen.3"))
-            z.append(f"- {k['name']}: {v['wert']}" + (f" ({'; '.join(zusatz)})" if zusatz else ""))
+            eigen = [x.lstrip("; ") for x in self.zeit_eigenschaften(k, kriterien)]
+            if v.get("gilt"):
+                text_ = tk("konnektor.ausgabe.merkmal_zeilen.nur_tage") + (f" ({'; '.join(eigen)})" if eigen else "")
+            else:
+                text_ = self.wert_text(v, eigen)
+            z.append(f"- {k['name']}: {text_}")
+            z += [f"  - {x}" for x in self.werte_je_datum(v)]
         if fehlt:
             namen = {k["id"]: k["name"] for k in kriterien or []}
             z.append(tk("konnektor.ausgabe.merkmal_zeilen.2") + ", ".join(namen.get(k, k) for k in fehlt))
@@ -1125,7 +1141,9 @@ class Handbuch:
             if (kinder := [k for k, v in eltern.items() if v == oid and k.startswith("O-")]):
                 z.append(tk("konnektor.ausgabe.ort.orte_darin") + ", ".join(f"{self.ort(k)} ({k})" for k in kinder))
             if o.get("merkmale"):
-                z.append("; ".join(f"{k}: {v.get('wert')}" for k, v in o["merkmale"].items() if isinstance(v, dict)))
+                z.append("; ".join(f"{k}: " + (tk("konnektor.ausgabe.merkmal_zeilen.nur_tage") if v.get("gilt") else str(v.get("wert")))
+                                   + (f" [{'; '.join(self.werte_je_datum(v))}]" if v.get("je_datum") else "")
+                                   for k, v in o["merkmale"].items() if isinstance(v, dict)))
             z += self.lesetext_zeilen({"art_schluessel": o.get("art")})   # Gliederung je Art des Orts (#334)
             e[oid] = (titel, "\n\n".join(x for x in ("\n".join(z), txt) if x))
         for sid, s in (r.get("strecken") or {}).items():

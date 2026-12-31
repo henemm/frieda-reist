@@ -2412,6 +2412,8 @@ TEXTE = {
     "konnektor.ausgabe.merkmal_zeilen.1": "Quelle: {w1}",
     "konnektor.ausgabe.merkmal_zeilen.3": "berechnet",
     "konnektor.ausgabe.merkmal_zeilen.2": "Fehlt noch: ",
+    "konnektor.ausgabe.merkmal_zeilen.am": "am {tage}: {wert}",
+    "konnektor.ausgabe.merkmal_zeilen.nur_tage": "nur für einzelne Tage eingetragen",
     "konnektor.ausgabe.merkmale.1": "## Liste",
     "konnektor.ausgabe.merkmale.2": "# Merkmale der Art {b}",
     "konnektor.ausgabe.merkmale.3": "; Stufe je Unterkunftstyp: ",
