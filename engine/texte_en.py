@@ -1936,7 +1936,7 @@ TEXTE = {
     "schreiben.wert_eintraege.6": "{k} is changeable (prices, times, opening): give “geprueft” with the date of the lookup (today: {w2}).",
     "schreiben.wert_eintraege.7": "{k}: several values without “gilt”; give them per date, at most one applies to all remaining days.",
     "schreiben.wert_eintraege.8": "{k}: a date appears in two values.",
-    "schreiben.angabe.fremd": "{k}: {fremd} is not known here, nothing entered; possible: {w1}.",
+    "schreiben.angabe.fremd": "{k}: unknown key {fremd}, nothing entered; possible: {w1}.",
     "schreiben.wert_eintragen.1": "“ziel” must be an accommodation U-…, a leg E-… or an option V-01.a.",
     "schreiben.wert_eintragen.2": "The accommodation {ziel} does not exist.",
     "schreiben.wert_eintragen.2b": "The stay {ziel} does not exist.",

@@ -156,7 +156,7 @@ def test_zeitraum_mit_eigener_herkunft_und_beim_anlegen(repo):
 def test_unbekannter_schluessel_wird_abgelehnt(repo, ziel, merkmale):
     s = schreiber(repo)
     vorher = routen_auf_main()[1]
-    with pytest.raises(sb.Ablehnung, match="kennt eine Angabe nicht"):
+    with pytest.raises(sb.Ablehnung, match="unbekannter Schlüssel"):
         aufruf(s, "item_update", target=ziel, source="A", checked="2026-11-03", attributes=merkmale)
     assert routen_auf_main()[1] == vorher
 

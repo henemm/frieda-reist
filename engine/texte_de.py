@@ -1937,7 +1937,7 @@ TEXTE = {
     "schreiben.wert_eintraege.6": "{k} ist veränderlich (Preise, Zeiten, Öffnung): „geprueft“ mit dem Datum des Nachschlagens angeben (heute: {w2}).",
     "schreiben.wert_eintraege.7": "{k}: mehrere Werte ohne „gilt“; je Datum angeben, höchstens einer gilt für alle übrigen Tage.",
     "schreiben.wert_eintraege.8": "{k}: ein Datum steht in zwei Werten.",
-    "schreiben.angabe.fremd": "{k}: {fremd} kennt eine Angabe nicht, nichts eingetragen; möglich: {w1}.",
+    "schreiben.angabe.fremd": "{k}: unbekannter Schlüssel {fremd}, nichts eingetragen; möglich: {w1}.",
     "schreiben.wert_eintragen.1": "„ziel“ muss eine Unterkunft U-…, eine Strecke E-… oder eine Option V-01.a sein.",
     "schreiben.wert_eintragen.2": "Die Unterkunft {ziel} gibt es nicht.",
     "schreiben.wert_eintragen.2b": "Den Aufenthalt {ziel} gibt es nicht.",
