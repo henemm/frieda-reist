@@ -2010,6 +2010,8 @@ def ding_aendern_angaben(args, ziel):
     if (fremd := [k for k in da if k not in erlaubt]):
         w1, w2 = (", ".join(f"„{parameter_name('ding_aendern', k)}“" for k in liste if k != "ziel") for liste in (fremd, nennen))
         raise Ablehnung("schreiben.ding_aendern.passt_nicht", ziel=ziel, w1=w1, w2=w2)
+    if args.get("merkmale") in ("", {}) and set(da) <= {*kopf, "merkmale"}:   # leere merkmale: gemeint war ein Merkmal, nicht die Herkunft des Dings
+        raise Ablehnung("schreiben.ding_aendern.6", bezeichnung=ziel, w2=", ".join(AENDERBAR.get(was or "", ())))
 
 
 def ding_aendern(reise_dir, wer, args, heute=None):

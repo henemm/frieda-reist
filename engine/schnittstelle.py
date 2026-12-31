@@ -186,6 +186,7 @@ PARAMETER_VERSTECKT["ding_aendern"].update({"attribute": "merkmal", "value": "we
 PARAMETER_VERSTECKT["track_anhaengen"] = {"checked": "geprueft", "note": "notiz"}
 PARAMETER_VERSTECKT["wahlstelle_anlegen"] = {"until": "bis", "area": "bereich"}
 PARAMETER_VERSTECKT["merkmale"] = {"area": "bereich"}
+PARAMETER_VERSTECKT["aufgabe_anlegen"] = {"status": "status"}   # nicht angeboten, aber gespeichert: eine schon erledigte Aufgabe nachtragen
 # Den Beleg nimmt nur buchung_anlegen; hier kommt er durch, weil das Werkzeug selbst ablehnt und den Weg nennt (beleg_anlegen)
 PARAMETER_VERSTECKT["buchung_aendern"] = {PARAMETER[k]: k for k in ("beleg_text", "beleg_base64", "beleg_dateiname")}
 # Frühere Felder einer Option (#453): accommodations, stays, places, legs (deutsch unterkuenfte, aufenthalte, orte, strecken) stehen nicht
@@ -358,9 +359,13 @@ def intern_argumente(werkzeug, args, schema=None):
     props = ((schema or {}).get("properties")) or {}
     neu = {}
     versteckt = {"first_name": "vorname", **PARAMETER_VERSTECKT.get(werkzeug, {})}   # Name der sprechenden Person, siehe unbekannte_parameter
-    for k, v in args.items():
+    angeboten = parameter_zu_englisch(werkzeug)
+    for k, v in sorted(args.items(), key=lambda kv: angeboten.get(zu_intern.get(kv[0])) != kv[0]):   # der angebotene Name vor einem früheren
         if k in zu_intern and k not in props and (zu_intern[k] in props or k in versteckt):   # englischer Name
-            neu[zu_intern[k]] = v
+            if neu.get(zu_intern[k]) is None:
+                neu[zu_intern[k]] = v
+            else:   # zwei englische Namen für dasselbe Feld (parent und arrival): der zweite bleibt stehen und wird abgelehnt, nicht verschluckt (#820)
+                neu[k] = v
     for k, v in args.items():
         if k in zu_intern and k not in props and (zu_intern[k] in props or k in versteckt):
             continue

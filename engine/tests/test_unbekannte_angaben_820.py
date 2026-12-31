@@ -60,6 +60,16 @@ def test_was_nicht_zusammenpasst_wird_abgelehnt_und_aendert_nichts(repo, args):
     assert routen_auf_main() == vorher
 
 
+@pytest.mark.parametrize("leer", [{}, ""])
+def test_leere_merkmale_aendern_nicht_die_herkunft_des_dings(repo, leer):
+    s = schreiber(repo)
+    vorher = routen_auf_main()
+    with pytest.raises(sb.Ablehnung, match="U-02"):
+        aufruf(s, "item_update", target="U-02", source="V (Test)", checked="2026-11-01", attributes=leer)
+    assert routen_auf_main() == vorher
+    assert aufruf(s, "item_update", target="U-02", title="Neu (Test)", attributes=leer)["ok"]   # neben einer Änderung stören sie nicht
+
+
 def test_herkunft_allein_bleibt_moeglich(repo):
     s = schreiber(repo)
     assert aufruf(s, "item_update", target="U-02", source="Anruf (Test)", reason="genauer")["ok"]
@@ -120,6 +130,39 @@ def test_name_statt_titel_geht_nicht_still_verloren(zugang, werkzeug, args):
     z, gesendet = zugang
     text, fehler = rufe(z, werkzeug, **args, name="Neuer Name")
     assert fehler and "“name”" in text and not gesendet
+
+
+@pytest.mark.parametrize("args", [{"parent": "O-01", "arrival": "10:00"}, {"arrival": "10:00", "parent": "O-01"}])
+@pytest.mark.parametrize("werkzeug,rest", [("item_update", {"target": "E-01"}), ("item_create", {"what": "strecke", "title": "X"})])
+def test_elternbezug_und_ankunft_zusammen_verlieren_nichts_still(zugang, werkzeug, rest, args):
+    """Beide heißen intern an; die Ankunft gehört neben parent in attributes."""
+    z, gesendet = zugang
+    text, fehler = rufe(z, werkzeug, **rest, source="V", **args)
+    assert fehler and "“arrival”" in text and "attributes" in text and not gesendet
+
+
+@pytest.mark.parametrize("args,an", [({"arrival": "10:00"}, "10:00"), ({"arrival": "10:00", "parent": None}, "10:00"), ({"parent": "O-01", "arrival": None}, "O-01")])
+def test_elternbezug_oder_ankunft_allein_kommt_an(zugang, args, an):
+    z, gesendet = zugang
+    text, fehler = rufe(z, "item_update", target="E-01", source="V", **args)
+    assert not fehler, text
+    assert gesendet[0][1]["an"] == an
+
+
+def test_aufgabe_anlegen_nimmt_den_status_weiter(zugang, monkeypatch):
+    gesendet = []
+    monkeypatch.setattr(kn, "dienst_anfrage", lambda m, pfad, roh: gesendet.append(roh) or (None, "Ende (Test)"))
+    rufe(zugang[0], "task_create", title="Nachgetragen (Test)", status="erledigt")
+    assert gesendet[0]["status"] == "erledigt"
+
+
+@pytest.mark.parametrize("name", ["trip", "reise"])
+def test_die_reise_im_aufruf_erreicht_den_schreibweg_nicht(zugang, name):
+    """Der interne Zugang kennt seine Reise; als Angabe weitergereicht lehnte der Schreibweg sie ab."""
+    z, gesendet = zugang
+    text, fehler = rufe(z, "item_update", **{name: "beispielreise"}, target="U-02", source="V", attribute="preis", value="1 €")
+    assert not fehler, text
+    assert "reise" not in gesendet[0][1]
 
 
 def test_beleg_an_der_buchung_nennt_weiter_den_richtigen_weg(zugang):

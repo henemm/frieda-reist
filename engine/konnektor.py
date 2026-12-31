@@ -3467,7 +3467,7 @@ def anleitung(zugang, d):
 def werkzeug(zugang, name, args):
     """-> (text, ist_fehler)"""
     reise = zugang["reise"]
-    args = args if isinstance(args, dict) else {}
+    args = {k: v for k, v in args.items() if k != "reise"} if isinstance(args, dict) else {}   # die Reise steht im Zugang
     if konten.reise_vorgemerkt(reise):   # #381: wie eine unbekannte Reise
         return tk("konnektor.frieda_werkzeug.1"), True
     wer = wer_spricht(zugang, daten(reise))
