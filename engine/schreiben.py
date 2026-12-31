@@ -1989,6 +1989,29 @@ def zeit_wert(args, feld):
     return v
 
 
+def ding_aendern_angaben(args, ziel):
+    """Passen die Angaben zu diesem Ding und zueinander? Eine übergangene ließe womöglich nur quelle übrig, und die änderte dann die Herkunft
+    des ganzen Dings (#820). Drei Gestalten: ein Merkmal (merkmal mit wert oder werte), ein Track (gpx), sonst Felder und merkmale."""
+    from schnittstelle import parameter_name
+    was = next((w for w, (k, _) in DING_ARTEN.items() if ziel.startswith(k + "-")), None)
+    da = [k for k, v in args.items() if v is not None]
+    kopf = ("ziel", "quelle", "geprueft", "grund")
+    if "merkmal" in da:
+        if "wert" not in da and "werte" not in da:
+            raise Ablehnung("schreiben.ding_aendern.ohne_wert", ziel=ziel, w1=str(args["merkmal"])[:80])
+        erlaubt = nennen = (*kopf, "merkmal", "wert", "werte", "gilt", "notiz")
+    elif was == "strecke" and isinstance(args.get("gpx"), str):
+        erlaubt = nennen = (*kopf, "gpx", "notiz")
+    elif was or re.fullmatch(r"V-\d+\.[a-z]+", ziel):   # buchung lehnt der Teil Felder mit dem Weg zur Buchung ab
+        nennen = (*kopf, "merkmale", *(("titel", "art", "an", "hinweis") if was else ()))   # was item_update anbietet; das übrige steht in merkmale
+        erlaubt = (*nennen, *((*AENDERBAR[was], "name", "neuer_name", "adresse", "koordinaten", "buchung") if was else ()))
+    else:
+        return   # kein Ding: das sagt ding_aendern
+    if (fremd := [k for k in da if k not in erlaubt]):
+        w1, w2 = (", ".join(f"„{parameter_name('ding_aendern', k)}“" for k in liste if k != "ziel") for liste in (fremd, nennen))
+        raise Ablehnung("schreiben.ding_aendern.passt_nicht", ziel=ziel, w1=w1, w2=w2)
+
+
 def ding_aendern(reise_dir, wer, args, heute=None):
     """item_update (ADR-0007, Schritt c): Felder und Merkmale eines Dings ändern, der Elternbezug an, die Lage, Zeiten, der Track und
     die Merkmale der Art in einem Werkzeug. Verteilt auf die Teile: Felder (_ding_aendern_felder), Lage (lage_eintragen), Track
@@ -1996,7 +2019,8 @@ def ding_aendern(reise_dir, wer, args, heute=None):
     lage_eintragen (adresse, koordinaten) und track_anhaengen (gpx) gelten weiter. -> (Titel, Text)."""
     heute = heute or datetime.date.today()
     ziel = (text_wert(args, "ziel", pflicht=True, laenge=20) or "").strip()
-    if args.get("merkmal") is not None and (args.get("wert") is not None or args.get("werte") is not None):   # Gestalt von wert_eintragen
+    ding_aendern_angaben(args, ziel)
+    if args.get("merkmal") is not None:   # Gestalt von wert_eintragen
         return wert_eintragen(reise_dir, wer, args, heute)
     if isinstance(args.get("gpx"), str) and re.fullmatch(r"E-\d+[A-Za-z]?", ziel):   # Gestalt von track_anhaengen
         return track_anhaengen(reise_dir, wer, args, heute)
@@ -2050,8 +2074,6 @@ def ding_aendern(reise_dir, wer, args, heute=None):
                 felder["buchungslink"] = fest_wert("buchungslink", v, "x", None)[0]
             elif name == "gpx":
                 gpx_text = v["wert"] if isinstance(v, dict) and "wert" in v else v
-        if "merkmal" in felder:
-            felder.pop("merkmal")
         felder.update({k: args[k] for k in ("geprueft",) if args.get(k) is not None})
         brauchbar = {k for k in felder if k not in ("ziel", "vorname", "name", "grund", "quelle", "geprueft") and felder[k] is not None}
         nur_quelle = felder.get("quelle") is not None and not (brauchbar or lage or fest.get("gpx") is not None or merkmale)

@@ -247,11 +247,30 @@ def textform_beschreibung(eig, sprache):
     return f"{zweck.rstrip(' .')}. {form_text}" if zweck else form_text
 
 
+def schema_intern(werkzeuge, intern):
+    """Schema eines Werkzeugs (interner Name) aus der Liste des Zugangs oder den Aliasen; None: dieser Zugang hat es nicht."""
+    return next((w["inputSchema"] for w in list(werkzeuge) + ALIAS_WERKZEUGE if w["name"] == intern), None)
+
+
+def unbekannte_angaben(werkzeuge, intern, args):
+    """Ablehnung, wenn der Aufruf Angaben trägt, die das Werkzeug nicht kennt (#820); übergangen verfälschten sie den Rest: item_update mit
+    einem verschriebenen Merkmal änderte nur noch die Herkunft des ganzen Dings. -> Text oder None."""
+    schema = schema_intern(werkzeuge, intern)
+    fremd = schnittstelle.unbekannte_parameter(intern, args, schema)
+    if not fremd:
+        return None
+    tab = schnittstelle.parameter_zu_englisch(intern)
+    return tk("konnektor.unbekannte_angabe", werkzeug=intern, w1=", ".join(tk("konnektor.unbekannte_angabe.name", w1=str(k)[:40]) for k in fremd[:5])
+              + (" …" if len(fremd) > 5 else ""), w2=", ".join(tab.get(k, k) for k in schema.get("properties") or {}) or "–")
+
+
 def aufruf_intern(werkzeuge, name, args):
     """tools/call von außen -> (interner Name, interne Argumente): englische und deutsche Namen gelten gleich, auch gemischt
     (ADR-0006, Punkt 4). werkzeuge ist die interne Liste, aus der das Schema des Werkzeugs stammt."""
     intern = schnittstelle.intern_name(name) if isinstance(name, str) else name
-    schema = next((w["inputSchema"] for w in list(werkzeuge) + ALIAS_WERKZEUGE if w["name"] == intern), None)
+    schema = schema_intern(werkzeuge, intern)
+    if isinstance(args, dict) and "trip" in args and "reise" not in ((schema or {}).get("properties") or {}):   # Aliase tragen reise nicht im Schema
+        args = {"reise": args["trip"], **{k: v for k, v in args.items() if k not in ("trip", "reise")}}
     if intern in ("option_anlegen", "option_aendern"):
         args = dinge_uebersetzen(args, aendern=intern == "option_aendern")
     elif intern == "wahlstelle_anlegen" and isinstance(args, dict):
@@ -2793,8 +2812,11 @@ def frieda_antwort(zugang, nid, methode, p, ok):
     if methode == "tools/list":
         return ok({"tools": schnittstelle.aussen(mit_lesehinweis(lokalisiert(frieda_werkzeuge(k), k["sprache"])))})
     if methode == "tools/call":
-        name_i, args_i = aufruf_intern(frieda_werkzeuge(k), p.get("name"), p.get("arguments"))
+        liste = frieda_werkzeuge(k)
+        name_i, args_i = aufruf_intern(liste, p.get("name"), p.get("arguments"))
         _gesichert.wert = None
+        if (nein := unbekannte_angaben(liste, name_i, args_i)):
+            return ok({"content": inhalt(nein), "isError": True})
         t, fehler = frieda_werkzeug(k, name_i, args_i)
         return ok({"content": inhalt(t), "isError": fehler})
     return {"jsonrpc": "2.0", "id": nid, "error": {"code": -32601, "message": f"unbekannt: {methode}"}}
@@ -3644,8 +3666,11 @@ def antwort_auf(zugang, nachricht):
     if methode == "tools/list":
         return ok({"tools": schnittstelle.aussen(mit_lesehinweis(lokalisiert(werkzeuge_fuer(zugang), zugang.get("sprache") or texte.VORGABE_REISE)))})
     if methode == "tools/call":
-        name_i, args_i = aufruf_intern(werkzeuge_fuer(zugang), p.get("name"), p.get("arguments"))
+        liste = werkzeuge_fuer(zugang)
+        name_i, args_i = aufruf_intern(liste, p.get("name"), p.get("arguments"))
         _gesichert.wert = None
+        if (nein := unbekannte_angaben(liste, name_i, args_i)):
+            return ok({"content": inhalt(nein), "isError": True})
         t, fehler = werkzeug(zugang, name_i, args_i)
         return ok({"content": inhalt(t), "isError": fehler})
     return {"jsonrpc": "2.0", "id": nid, "error": {"code": -32601, "message": f"unbekannt: {methode}"}}

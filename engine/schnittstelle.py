@@ -174,16 +174,34 @@ def parameter_zu_englisch(werkzeug):
     return {**PARAMETER, **PARAMETER_JE_WERKZEUG.get(werkzeug, {})}
 
 
-# Englische Namen früherer Parameter, die nicht mehr im Schema stehen: als Eingabe weiter angenommen (laufende Gespräche brechen nicht)
+# Englische Namen früherer Parameter, die nicht mehr im Schema stehen: als Eingabe weiter angenommen (laufende Gespräche brechen nicht), ebenso
+# die internen Namen dahinter. Was weder hier noch im Schema steht, lehnt der Konnektor ab (unbekannte_parameter, #820)
 PARAMETER_VERSTECKT = {w: {"from_place": "von", "to_place": "nach", "departure": "ab", "arrival": "an", "place": "ort", "start_time": "beginn",
                            "end_time": "ende", "time_text": "zeit", "address": "adresse", "coordinates": "koordinaten", "booking_link": "buchungslink",
-                           "question": "frage", "outside": "ausserhalb"} for w in ("ding_anlegen", "ding_aendern")}
+                           "question": "frage", "outside": "ausserhalb", "figures": "kennzahlen", "sections": "abschnitte",
+                           "booking": "buchung"} for w in ("ding_anlegen", "ding_aendern")}
+# item_update auch in der Gestalt seiner Aliase value_set und track_attach (#820)
+PARAMETER_VERSTECKT["ding_aendern"].update({"attribute": "merkmal", "value": "wert", "values": "werte", "valid_for": "gilt", "note": "notiz",
+                                            "gpx_text": "gpx", "new_name": "neuer_name"})
+PARAMETER_VERSTECKT["track_anhaengen"] = {"checked": "geprueft", "note": "notiz"}
+PARAMETER_VERSTECKT["wahlstelle_anlegen"] = {"until": "bis", "area": "bereich"}
+PARAMETER_VERSTECKT["merkmale"] = {"area": "bereich"}
+# Den Beleg nimmt nur buchung_anlegen; hier kommt er durch, weil das Werkzeug selbst ablehnt und den Weg nennt (beleg_anlegen)
+PARAMETER_VERSTECKT["buchung_aendern"] = {PARAMETER[k]: k for k in ("beleg_text", "beleg_base64", "beleg_dateiname")}
 # Frühere Felder einer Option (#453): accommodations, stays, places, legs (deutsch unterkuenfte, aufenthalte, orte, strecken) stehen nicht
 # mehr im Schema, werden aber weiter angenommen; der Eingabeschritt des Konnektors (konnektor.dinge_uebersetzen) macht daraus dinge.
+for _w in ("option_anlegen", "option_aendern"):
+    PARAMETER_VERSTECKT[_w] = {"accommodations": "unterkuenfte", "stays": "aufenthalte", "places": "orte", "legs": "strecken"}
 
 
 def parameter_zu_intern(werkzeug):
     return {**PARAMETER_VERSTECKT.get(werkzeug, {}), **{e: i for i, e in parameter_zu_englisch(werkzeug).items()}}
+
+
+def parameter_name(werkzeug, intern):
+    """Englischer Name einer Angabe für Antworten; die früheren zuerst, weil dasselbe Wort dort etwas anderes meint (ab ist bei Strecken departure)."""
+    frueher = {i: e for e, i in PARAMETER_VERSTECKT.get(werkzeug, {}).items() if i != "an"}
+    return {**parameter_zu_englisch(werkzeug), **frueher}.get(intern, intern)
 
 
 # ---------- Werkzeugliste nach außen ----------
@@ -339,7 +357,7 @@ def intern_argumente(werkzeug, args, schema=None):
     zu_intern = parameter_zu_intern(werkzeug)
     props = ((schema or {}).get("properties")) or {}
     neu = {}
-    versteckt = PARAMETER_VERSTECKT.get(werkzeug, {})
+    versteckt = {"first_name": "vorname", **PARAMETER_VERSTECKT.get(werkzeug, {})}   # Name der sprechenden Person, siehe unbekannte_parameter
     for k, v in args.items():
         if k in zu_intern and k not in props and (zu_intern[k] in props or k in versteckt):   # englischer Name
             neu[zu_intern[k]] = v
@@ -361,3 +379,16 @@ def intern_argumente(werkzeug, args, schema=None):
     if werkzeug == "einstellung_setzen" and isinstance(neu.get("bausteine"), list):
         neu["bausteine"] = [BAUSTEIN_ALIAS.get(b.lower(), b) if isinstance(b, str) else b for b in neu["bausteine"]]
     return neu
+
+
+def unbekannte_parameter(werkzeug, args, schema):
+    """Angaben eines Aufrufs (nach intern_argumente), die das Werkzeug nicht kennt (#820): weder im Schema noch in PARAMETER_VERSTECKT. reise gilt überall
+    (die Aliase tragen sie nicht im Schema), eine Angabe ohne Wert (None) sagt nichts und stört nicht. name und vorname der sprechenden Person
+    schicken alte Clients noch mit (#426); nur wo ein Titel freiwillig ist, meint name eher den des Dings und ginge verloren. -> Namen."""
+    if not isinstance(args, dict) or not isinstance(schema, dict):
+        return []
+    felder = schema.get("properties") or {}
+    bekannt = {"reise", "vorname", *felder, *PARAMETER_VERSTECKT.get(werkzeug, {}).values()}
+    if not any(k in felder and k not in (schema.get("required") or ()) for k in ("titel", "bezeichnung")):
+        bekannt.add("name")
+    return [k for k, v in args.items() if k not in bekannt and v is not None]
