@@ -1739,9 +1739,10 @@ def ding_anlegen(reise_dir, wer, args, heute=None):
     if punkt:
         fest["koordinaten"] = punkt
     katalog = (route.get("merkmale") or {}).get(d.get("art")) or []
-    rest_merkmale, aus_merkmalen = merkmale_fest_trennen(args, was, katalog) if was != "ort" or d.get("art") else (None, {})
-    if was == "ort" and not d.get("art") and isinstance(args.get("merkmale"), dict):
-        aus_merkmalen = {str(k).lower(): v for k, v in args["merkmale"].items() if str(k).lower() in GRUNDFORM_MERKMALE["ort"]}
+    rest_merkmale, aus_merkmalen = merkmale_fest_trennen(args, was, katalog)
+    if was == "ort" and not d.get("art") and isinstance(rest_merkmale, dict) and rest_merkmale:   # ohne Art nur, was jeder Ort trägt (#823)
+        raise Ablehnung("schreiben.ding_anlegen.ort_ohne_art", namen=", ".join(f"„{k}“" for k in rest_merkmale), w1=", ".join(GRUNDFORM_MERKMALE["ort"]),
+                        w2=", ".join(k for k, a in arten.items() if a.get("grundform") == "ort") or "keine")
     for name, v in aus_merkmalen.items():
         if name in fest:
             raise Ablehnung("schreiben.fest_wert.doppelt", name=name)
@@ -1753,7 +1754,7 @@ def ding_anlegen(reise_dir, wer, args, heute=None):
     eigene = {name: eigene_herkunft(v, name, heute) for name, v in fest.items()}
     festwerte = {name: fest_wert(name, v, quelle, g) for name, v in fest.items()}
     werte = merkmale_werte(rest_merkmale, katalog, heute,
-                           {"quelle": quelle, "geprueft": args.get("geprueft")}) if was != "ort" or d.get("art") else {}
+                           {"quelle": quelle, "geprueft": args.get("geprueft")})
     did = neue_id(reise_dir, kuerzel)
     knoten = fliess_map(d) if was not in ("unterkunft", "aufenthalt") else block_map(d)
     if festwerte and was in ("ort", "strecke"):

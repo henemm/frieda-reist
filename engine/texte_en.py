@@ -224,6 +224,7 @@ TEXTE = {
     "schreiben.grundform_art.ort": "place",
     "schreiben.wert_eintragen.ort_ohne_art": "{ziel} has no kind. A place carries attributes only once it has a kind (item_update with art; an organiser creates a kind with grundform ort via kind_define).",
     "schreiben.ding_anlegen.ort_art": "“art” of a place is optional; if given, a place kind of this trip ({w1}). An organiser creates a new one with kind_define (grundform ort).",
+    "schreiben.ding_anlegen.ort_ohne_art": "Not created: a place without a kind does not know {namen} (possible: {w1}). It carries further attributes with a kind (give kind, available: {w2}; an organiser creates a new one with kind_define, grundform ort).",
     "schreiben.ding_aendern.an_ort": "A place lies only within another place (an: O-…), not at “{x}”.",
     "schreiben.buchung.fuer": "Belongs to",
     "schreiben.buchung.status": "Status",

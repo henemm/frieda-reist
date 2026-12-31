@@ -225,6 +225,7 @@ TEXTE = {
     "schreiben.grundform_art.ort": "Ort",
     "schreiben.wert_eintragen.ort_ohne_art": "{ziel} hat keine Art. Merkmale trägt ein Ort erst mit einer Art (item_update mit art; eine Art mit grundform ort legt ein:e Organisator:in mit kind_define an).",
     "schreiben.ding_anlegen.ort_art": "„art“ eines Orts ist freiwillig; wenn angegeben, eine Orts-Art dieser Reise ({w1}). Eine neue legt ein:e Organisator:in mit kind_define (grundform ort) an.",
+    "schreiben.ding_anlegen.ort_ohne_art": "Nicht angelegt: Ein Ort ohne Art kennt {namen} nicht (möglich: {w1}). Weitere Merkmale trägt er mit einer Art (art angeben, vorhanden: {w2}; eine neue legt ein:e Organisator:in mit kind_define, grundform ort, an).",
     "schreiben.ding_aendern.an_ort": "Ein Ort liegt nur in einem anderen Ort (an: O-…), nicht an „{x}“.",
     "schreiben.buchung.fuer": "Gehört zu",
     "schreiben.buchung.status": "Status",
