@@ -2272,6 +2272,28 @@ def test_track_anhaengen_legt_datei_ab_und_ersetzt_die_linie(repo):
             s.schreiben("beispielreise", "track_anhaengen", {**KARL, "args": {"ziel": "E-20", "gpx": gpx_text, "quelle": "x"}})
 
 
+def ablage_bytes():
+    """Pfad -> Bytes aller Dateien der Ablage."""
+    ordner = _rs().ablage_pfad("0" * 64).parent.parent
+    return {str(p.relative_to(ordner)): p.read_bytes() for p in ordner.rglob("*") if p.is_file()}
+
+
+def test_track_ein_zweites_mal_ersetzt_die_datei(repo):
+    """#819: Die Datei der Arbeitskopie ist ein schreibgeschützter Hardlink aus der Ablage; der zweite Track ersetzt sie, der erste bleibt dort."""
+    s = schreiber(repo)
+    args = {"ziel": "E-20", "gpx": GPX_TEST, "quelle": "erste Aufzeichnung (Test)"}
+    s.schreiben("beispielreise", "track_anhaengen", {**KARL, "args": args})
+    vorher = ablage_bytes()
+    assert GPX_TEST.encode() + b"\n" in vorher.values()
+    a = s.schreiben("beispielreise", "track_anhaengen", {**KARL, "args": {**args, "gpx": GPX_TEST.replace("Pillnitz", "Schlosspark"),
+                                                                        "quelle": "zweite Aufzeichnung (Test)"}})
+    assert "ersetzt" in a["text"]
+    assert "Schlosspark" in auf_main("beispielreise", "medien/gpx/e-20.gpx")
+    assert lese(routen_auf_main()[0]["strecken"]["E-20"])["gpx"]["quelle"] == "zweite Aufzeichnung (Test)"
+    nachher = ablage_bytes()
+    assert vorher.items() <= nachher.items() and len(nachher) == len(vorher) + 1
+
+
 def osm_antwort(elemente):
     return lambda abfrage: {"elements": elemente}
 

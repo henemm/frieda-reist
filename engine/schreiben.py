@@ -2416,6 +2416,7 @@ def track_anhaengen(reise_dir, wer, args, heute=None):
     datei = Path(reise_dir) / rel
     datei.parent.mkdir(parents=True, exist_ok=True)
     war = datei.exists()
+    datei.unlink(missing_ok=True)   # ersetzen, nie hineinschreiben: die vorhandene ist ein schreibgeschützter Hardlink aus der Ablage (#819)
     datei.write_text(text if text.endswith("\n") else text + "\n", encoding="utf-8")
     g = datum(args["geprueft"], "geprueft", "gpx") if args.get("geprueft") else heute
     lage_merkmal_schreiben(knoten, "gpx", rel, quelle, g, text_wert(args, "notiz", laenge=600))
