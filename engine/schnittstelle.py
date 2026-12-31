@@ -320,10 +320,10 @@ def _angabe_intern(x):
         return [_angabe_intern(e) for e in x]
     if not isinstance(x, dict):
         return x
-    neu = {ANGABE_INTERN[k]: v for k, v in x.items() if k in ANGABE_INTERN}   # der englische Name gewinnt bei Doppelung
+    neu = {ANGABE_INTERN[k]: v for k, v in x.items() if k in ANGABE_INTERN}   # der englische Name gewinnt bei Doppelung, außer er ist ohne Wert (#820)
     for k, v in x.items():
-        if k not in ANGABE_INTERN:
-            neu.setdefault(k, v)
+        if k not in ANGABE_INTERN and neu.get(k) is None:
+            neu[k] = v
     if isinstance(neu.get("werte"), list):
         neu["werte"] = _angabe_intern(neu["werte"])
     return neu
@@ -385,6 +385,8 @@ def intern_argumente(werkzeug, args, schema=None):
             neu[k] = [intern_argumente(werkzeug, e, s["items"]) if isinstance(e, dict) else e for e in v]
         elif k == "merkmale" and isinstance(v, dict):
             neu[k] = merkmale_intern(v)
+        elif k == "werte" and s is None and isinstance(v, list):   # values bei item_update: nicht im Schema, die Einträge gelten wie bei value_set (#820)
+            neu[k] = _angabe_intern(v)
     if werkzeug == "einstellung_setzen" and isinstance(neu.get("bausteine"), list):
         neu["bausteine"] = [BAUSTEIN_ALIAS.get(b.lower(), b) if isinstance(b, str) else b for b in neu["bausteine"]]
     return neu

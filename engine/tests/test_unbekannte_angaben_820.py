@@ -82,6 +82,29 @@ def test_leere_merkmale_stoeren_neben_wert_und_track_nicht(repo, leer):
     assert a["ok"], a
 
 
+@pytest.mark.parametrize("werkzeug", ["item_update", "value_set"])
+@pytest.mark.parametrize("eintrag", [{"value": "11 €", "valid_for": "2027-02-26", "source": "V (Test)", "checked": "2026-11-01"},
+                                     {"wert": "11 €", "gilt": "2027-02-26", "quelle": "V (Test)", "geprueft": "2026-11-01"}])
+def test_werte_je_datum_kommen_auch_englisch_an(repo, werkzeug, eintrag):
+    """values steht bei item_update nicht im Schema; die Schlüssel der Einträge gelten trotzdem englisch wie bei value_set."""
+    s = schreiber(repo)
+    a = aufruf(s, werkzeug, target="U-02", attribute="preis", values=[eintrag])
+    assert a["ok"], a
+    neu = [w for w in unterkunft(repo)["merkmale"]["preis"] if str(w.get("gilt")) == "2027-02-26"]
+    assert [(w["wert"], w["quelle"], str(w["geprueft"])) for w in neu] == [("11 €", "V (Test)", "2026-11-01")]
+
+
+@pytest.mark.parametrize("angabe", [{"value": None, "wert": "11 €", "source": None, "quelle": "V (Test)"},
+                                    {"wert": "11 €", "value": None, "quelle": "V (Test)", "source": None}])
+def test_englischer_schluessel_ohne_wert_verdraengt_den_deutschen_in_der_angabe_nicht(repo, angabe):
+    """Eine Ebene tiefer als die Parameter: vorher entfernte value: null den Preis, obwohl wert daneben stand."""
+    s = schreiber(repo)
+    a = aufruf(s, "item_update", target="U-02", attributes={"preis": {**angabe, "geprueft": "2026-11-01"}})
+    assert a["ok"], a
+    preis = unterkunft(repo)["merkmale"]["preis"]
+    assert (preis["wert"], preis["quelle"]) == ("11 €", "V (Test)")
+
+
 def test_herkunft_allein_bleibt_moeglich(repo):
     s = schreiber(repo)
     assert aufruf(s, "item_update", target="U-02", source="Anruf (Test)", reason="genauer")["ok"]
