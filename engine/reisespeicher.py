@@ -977,7 +977,7 @@ def _ablage_aufraeumen(summen):
 # mit {wer}, in allen Sprachen); dazu Zeilen mit einer Herkunftsangabe und Felder „wer“ in YAML und JSON. Namen in frei
 # geschriebenen Texten außerhalb dieser Muster bleiben (Spec #381, Punkt 28; Datenschutztext recht.datenschutz.namen_freitext).
 HERKUNFT_SCHLUESSEL = ("inhalt.schreiben.gepflegt", "inhalt.schreiben.herkunft.eingetragen", "inhalt.schreiben.herkunft.berichtigt",
-                       "inhalt.schreiben.herkunft.geschrieben", "inhalt.schreiben.ausgeschieden", "inhalt.schreiben.commit_fuss",
+                       "inhalt.schreiben.herkunft.geschrieben", "inhalt.schreiben.herkunft.unterabschnitt", "inhalt.schreiben.ausgeschieden", "inhalt.schreiben.commit_fuss",
                        "konnektor.entscheidung_pruefen.26", "konnektor.entscheidung_pruefen.28")
 TEXT_ENDUNGEN = (".md", ".yaml", ".yml", ".json", ".txt")
 

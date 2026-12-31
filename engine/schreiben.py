@@ -1072,6 +1072,28 @@ def datum(text, feld, k):
         raise Ablehnung("schreiben.datum.1", k=k, feld=feld)
 
 
+ANGABE_FELDER = ("wert", "quelle", "geprueft", "gilt", "notiz")
+
+
+def angabe_pruefen(v, k, erlaubt=ANGABE_FELDER):
+    """Eine Angabe {wert, quelle, geprueft, gilt, notiz} kennt nur diese Schlüssel: ein anderer wird abgelehnt statt übergangen (#817)."""
+    if (fremd := [str(x) for x in v if x not in erlaubt]):
+        raise Ablehnung("schreiben.angabe.fremd", k=k, fremd=", ".join(fremd), w1=", ".join(f"„{x}“" for x in erlaubt))
+
+
+def eigene_herkunft(v, k, heute):
+    """quelle, geprueft und notiz, die an einem festen Merkmal (Lage, Zeit, Link, Track) selbst stehen -> dict (leer: keine eigenen)."""
+    if not isinstance(v, dict) or "wert" not in v:
+        return {}
+    angabe_pruefen(v, k, ("wert", "quelle", "geprueft", "notiz"))
+    aus = {f: t for f in ("quelle", "notiz") if (t := text_wert(v, f, laenge=600))}
+    if v.get("geprueft") not in (None, ""):
+        aus["geprueft"] = datum(v["geprueft"], "geprueft", k)
+        if aus["geprueft"] > heute:
+            raise Ablehnung("schreiben.wert_eintraege.5", k=k)
+    return aus
+
+
 def wert_eintraege(args, k, definition, heute, herkunft=True):
     """Die neuen Werte aus der Anfrage prüfen -> Liste von Einträgen {wert, quelle, geprueft?, notiz?, gilt?} (Daten als date).
     Herkunftspflicht: jeder Wert braucht quelle; ein veränderliches Merkmal auch geprueft (nicht in der Zukunft).
@@ -1083,6 +1105,7 @@ def wert_eintraege(args, k, definition, heute, herkunft=True):
         raise Ablehnung("schreiben.klammer.werte")
     aus = []
     for x in roh:
+        angabe_pruefen(x, k)
         x = {**{f: args.get(f) for f in ("quelle", "geprueft", "notiz") if args.get(f) not in (None, "")}, **x}
         wert = x.get("wert")
         if isinstance(wert, bool):
@@ -1368,6 +1391,7 @@ def merkmale_werte(roh_merkmale, krit, heute, vorgabe=None, herkunft=True):
         if isinstance(v, list):
             a = {"werte": v}
         elif isinstance(v, dict):
+            angabe_pruefen(v, k, (*ANGABE_FELDER, "werte"))
             a = dict(v)
         else:
             a = {"wert": v}
@@ -1419,6 +1443,32 @@ def lage_merkmal_schreiben(knoten, name, wert, quelle, geprueft=None, notiz=None
     vorhanden = next((k for k, v in mk.items() if isinstance(v, dict) and v.get("typ") == typ and (typ == "zeitraum" or v.get("rolle") == rolle)), None)
     mk[vorhanden or name] = fliess_map(e)
     altes_feld_entfernen(knoten, name)
+
+
+def lage_merkmal_lesen(knoten, name):
+    """Der gespeicherte Eintrag des typisierten Merkmals name (nach Typ und Rolle gesucht) oder {}."""
+    from routen import EINGABE_MERKMALE
+    typ, rolle = EINGABE_MERKMALE[name]
+    return next((v for v in (knoten.get("merkmale") or {}).values()
+                 if isinstance(v, dict) and v.get("typ") == typ and (typ == "zeitraum" or v.get("rolle") == rolle)), {})
+
+
+def herkunft_neu(knoten, name, eigene):
+    """Bringt die Anfrage zu diesem festen Merkmal eine eigene Herkunft mit, die noch nicht so dasteht (gleicher Wert, #817)?"""
+    alt = lage_merkmal_lesen(knoten, name)
+    return any(str(alt.get(f)) != str(w) for f, w in ((eigene or {}).get(name) or {}).items())
+
+
+def fest_schreiben(knoten, name, wert, quelle, eigene):
+    """Ein festes Merkmal mit seiner eigenen Herkunft schreiben, wo sie fehlt mit quelle."""
+    e = (eigene or {}).get(name) or {}
+    lage_merkmal_schreiben(knoten, name, wert, e.get("quelle") or quelle, e.get("geprueft"), e.get("notiz"))
+
+
+def herkunft_satz(name, eigene):
+    e = (eigene or {}).get(name) or {}
+    return ((S("schreiben.antwort.ding.herkunft_eigen", w1=e["quelle"]) if e.get("quelle") else "")
+            + (S("schreiben.antwort.geprueft", w1=e["geprueft"].isoformat()) if e.get("geprueft") else ""))
 
 
 ALTE_FELDER = {"adresse": ("adresse",), "koordinaten": ("punkt",), "gpx": ("gpx",), "zeitraum": ("beginn", "ende"), "abfahrt": ("ab",),
@@ -1535,6 +1585,9 @@ def merkmale_fest_trennen(args, was, katalog):
 def fest_wert(name, v, quelle, geprueft):
     """Angabe eines festen Merkmals aus der Anfrage -> (wert, quelle, geprueft). v: Wert oder {wert, quelle, geprueft}. Prüft den Typ."""
     from routen import EINGABE_MERKMALE, lage_wert_gueltig, ist_link, UHRZEIT
+    if isinstance(v, dict) and "wert" not in v and name != "zeitraum":   # zeitraum darf {beginn, ende} sein
+        angabe_pruefen(v, name, ("wert", "quelle", "geprueft", "notiz"))
+        raise Ablehnung("schreiben.wert_eintraege.1", k=name)
     a = dict(v) if isinstance(v, dict) and "wert" in v else {"wert": v}
     w = a["wert"]
     typ = EINGABE_MERKMALE[name][0]
@@ -1693,6 +1746,7 @@ def ding_anlegen(reise_dir, wer, args, heute=None):
     for name in fest:
         if name not in erlaubt:
             raise Ablehnung("schreiben.fest_wert.nicht_fuer", name=name, was=S("schreiben.ding_wort." + was), w1=", ".join(erlaubt))
+    eigene = {name: eigene_herkunft(v, name, heute) for name, v in fest.items()}
     festwerte = {name: fest_wert(name, v, quelle, g) for name, v in fest.items()}
     werte = merkmale_werte(rest_merkmale, katalog, heute,
                            {"quelle": quelle, "geprueft": args.get("geprueft")}) if was != "ort" or d.get("art") else {}
@@ -1705,7 +1759,8 @@ def ding_anlegen(reise_dir, wer, args, heute=None):
             knoten = block_map(d)
         knoten["merkmale"] = merkmale_knoten(werte)
     for name, (w, q, gp) in festwerte.items():
-        lage_merkmal_schreiben(knoten, name, w, q, gp if name in ("adresse", "koordinaten") else None)
+        lage_merkmal_schreiben(knoten, name, w, q, gp if name in ("adresse", "koordinaten") or "geprueft" in eigene[name] else None,
+                               eigene[name].get("notiz"))
     lage = {"punkt": {"wert": festwerte["koordinaten"][0]}} if "koordinaten" in festwerte else {}
     roh.setdefault(abschnitt, type(roh)())
     roh[abschnitt][did] = knoten
@@ -1968,11 +2023,14 @@ def ding_aendern(reise_dir, wer, args, heute=None):
         # feste Merkmale der Grundform -> die Parameter der Teile
         felder = {k: v for k, v in args.items() if k not in ("merkmale", "adresse", "koordinaten", "gpx", "grund", "geprueft")}
         lage = {k: args[k] for k in ("adresse", "koordinaten") if args.get(k) is not None}
+        eigene = {name: e for name, v in fest.items() if (e := eigene_herkunft(v, name, heute))}   # Herkunft je Merkmal (#817)
         for name, v in fest.items():
             if name in ("adresse", "koordinaten"):
                 if name in lage:
                     raise Ablehnung("schreiben.fest_wert.doppelt", name=name)
-                lage[name] = v["wert"] if isinstance(v, dict) and "wert" in v else v
+                if isinstance(v, dict) and "wert" not in v:
+                    fest_wert(name, v, "x", None)   # lehnt mit Grund ab
+                lage[name] = v["wert"] if isinstance(v, dict) else v
             elif name == "zeitraum":
                 zr = fest_wert("zeitraum", v, "x", None)[0]
                 felder["beginn"], felder["ende"] = zr["beginn"], zr.get("ende", "")
@@ -1985,25 +2043,29 @@ def ding_aendern(reise_dir, wer, args, heute=None):
             elif name == "buchungslink":
                 felder["buchungslink"] = fest_wert("buchungslink", v, "x", None)[0]
             elif name == "gpx":
-                gpx_text = v
+                gpx_text = v["wert"] if isinstance(v, dict) and "wert" in v else v
         if "merkmal" in felder:
             felder.pop("merkmal")
         felder.update({k: args[k] for k in ("geprueft",) if args.get(k) is not None})
         brauchbar = {k for k in felder if k not in ("ziel", "vorname", "name", "grund", "quelle", "geprueft") and felder[k] is not None}
         nur_quelle = felder.get("quelle") is not None and not (brauchbar or lage or fest.get("gpx") is not None or merkmale)
         if brauchbar or nur_quelle:   # quelle gehört den neuen Angaben, die des Dings ändert sie nur allein (#508)
-            teile.append(_ding_aendern_felder(reise_dir, wer, felder, heute))
-        if lage:
+            teile.append(_ding_aendern_felder(reise_dir, wer, felder, heute, eigene))
+        # Koordinaten vor der Adresse: mit eigener Herkunft je ein Eintrag, der Hinweis auf fehlende Koordinaten stimmt dann
+        einzeln = [{n: lage[n]} for n in ("koordinaten", "adresse") if n in lage] if {"adresse", "koordinaten"} & set(eigene) else [lage]
+        for teil in einzeln if lage else []:
             teile.append(lage_eintragen(reise_dir, wer, {**{k: args[k] for k in ("quelle", "geprueft", "grund") if args.get(k) is not None},
-                                                         "ziel": ziel, **lage}, heute))
+                                                         "ziel": ziel, **teil, **eigene.get(next(iter(teil)), {})}, heute))
         if fest.get("gpx") is not None:
-            teile.append(track_anhaengen(reise_dir, wer, {"ziel": ziel, "gpx": gpx_text, "quelle": args.get("quelle"), "grund": args.get("grund")}, heute))
+            teile.append(track_anhaengen(reise_dir, wer, {"ziel": ziel, "gpx": gpx_text, "quelle": args.get("quelle"), "grund": args.get("grund"),
+                                                          **eigene.get("gpx", {})}, heute))
     for k, v in merkmale.items():   # Merkmale der Art: je eines wie wert_eintragen
         a = {"ziel": ziel, "merkmal": str(k), **{x: args[x] for x in ("quelle", "geprueft", "grund") if args.get(x) is not None}}
         if isinstance(v, list):
             a["werte"] = v
         elif isinstance(v, dict):
-            a.update(v)
+            angabe_pruefen(v, k, (*ANGABE_FELDER, "werte"))
+            a.update({x: w for x, w in v.items() if x not in ("quelle", "geprueft") or w not in (None, "")})   # leer: die von oben gilt
         else:
             a["wert"] = v
         teile.append(wert_eintragen(reise_dir, wer, a, heute))
@@ -2014,8 +2076,9 @@ def ding_aendern(reise_dir, wer, args, heute=None):
     return teile[0][0], texte.Satz.verbinden([t for _, t in teile], " ")
 
 
-def _ding_aendern_felder(reise_dir, wer, args, heute=None):
-    """Felder einer Unterkunft, Strecke oder eines Orts ändern (Name, Ort, Art, Hinweis, Elternbezug, Zeiten …). -> (Titel, Text)."""
+def _ding_aendern_felder(reise_dir, wer, args, heute=None, eigene=None):
+    """Felder einer Unterkunft, Strecke oder eines Orts ändern (Name, Ort, Art, Hinweis, Elternbezug, Zeiten …). eigene: Herkunft,
+    die an einem festen Merkmal selbst steht ({abfahrt: {quelle, geprueft, notiz}}, #817); sonst gilt quelle. -> (Titel, Text)."""
     from reise import darf
     ziel = (text_wert(args, "ziel", pflicht=True, laenge=20) or "").strip()
     was = next((w for w, (k, _) in DING_ARTEN.items() if ziel.startswith(k + "-")), None)
@@ -2129,9 +2192,10 @@ def _ding_aendern_felder(reise_dir, wer, args, heute=None):
             if v == "":
                 if lage_merkmal_entfernen(knoten, name) and alt is not None:
                     geaendert.append(S("schreiben.antwort.ding.entfernt", w1=feld, w2=alt))
-            elif str(alt) != str(v):
-                lage_merkmal_schreiben(knoten, name, v, quelle_fest)
-                geaendert.append(S("schreiben.antwort.ding.wechsel", w1=feld, w2=alt, w3=v) if alt is not None else S("schreiben.antwort.ding.neu", w1=feld, w2=v))
+            elif str(alt) != str(v) or herkunft_neu(knoten, name, eigene):
+                fest_schreiben(knoten, name, v, quelle_fest, eigene)
+                geaendert.append((S("schreiben.antwort.ding.wechsel", w1=feld, w2=alt, w3=v) if alt is not None else S("schreiben.antwort.ding.neu", w1=feld, w2=v))
+                                 + herkunft_satz(name, eigene))
             continue
         alt = knoten.get(feld)
         if v == "" and feld in ("hinweis", "buchungslink", "frage", "zeit", "beginn", "ende", "ab", "an"):
@@ -2155,8 +2219,13 @@ def _ding_aendern_felder(reise_dir, wer, args, heute=None):
             if k in zeit_neu and alt != neu_:
                 geaendert.append(S("schreiben.antwort.ding.wechsel", w1=k, w2=alt, w3=neu_) if alt and neu_ else
                                  S("schreiben.antwort.ding.neu", w1=k, w2=neu_) if neu_ else S("schreiben.antwort.ding.entfernt", w1=k, w2=alt))
-        if any(k in zeit_neu and gelesen.get(k) != (b, e)[k == "ende"] for k in ("beginn", "ende")):
-            zeitraum_setzen(knoten, b, e, quelle_fest)
+        if any(k in zeit_neu and gelesen.get(k) != (b, e)[k == "ende"] for k in ("beginn", "ende")) or (b and herkunft_neu(knoten, "zeitraum", eigene)):
+            if b and (eigene or {}).get("zeitraum"):
+                fest_schreiben(knoten, "zeitraum", {"beginn": b, **({"ende": e} if e else {})}, quelle_fest, eigene)
+                satz = geaendert.pop() if any(gelesen.get(k) != x for k, x in (("beginn", b), ("ende", e))) else S("schreiben.antwort.ding.neu", w1="zeitraum", w2=f"{b}–{e}" if e else b)
+                geaendert.append(satz + herkunft_satz("zeitraum", eigene))
+            else:
+                zeitraum_setzen(knoten, b, e, quelle_fest)
     if not geaendert:
         raise Ablehnung("schreiben.ding_aendern.6", bezeichnung=bezeichnung, w2=', '.join(AENDERBAR[was]))
     grund = text_wert(args, "grund")
@@ -2221,7 +2290,7 @@ def lage_eintragen(reise_dir, wer, args, heute=None):
         if not wert:
             continue
         alt = (gelesen.get(feld) or {}).get("wert") if isinstance(gelesen.get(feld), dict) else None
-        lage_merkmal_schreiben(knoten, "adresse" if feld == "adresse" else "koordinaten", wert, quelle, g)
+        lage_merkmal_schreiben(knoten, "adresse" if feld == "adresse" else "koordinaten", wert, quelle, g, text_wert(args, "notiz", laenge=600))
         text = ", ".join(map(str, wert)) if feld == "punkt" else wert
         geaendert.append(S("schreiben.antwort.lage.koordinaten" if feld == "punkt" else "schreiben.antwort.lage.adresse", w1=text)
                          + (S("schreiben.antwort.lage.war", w1=", ".join(map(str, alt)) if isinstance(alt, list) else alt) if alt else ""))
@@ -2317,13 +2386,14 @@ def track_anhaengen(reise_dir, wer, args, heute=None):
     datei.parent.mkdir(parents=True, exist_ok=True)
     war = datei.exists()
     datei.write_text(text if text.endswith("\n") else text + "\n", encoding="utf-8")
-    lage_merkmal_schreiben(knoten, "gpx", rel, quelle, heute)
+    g = datum(args["geprueft"], "geprueft", "gpx") if args.get("geprueft") else heute
+    lage_merkmal_schreiben(knoten, "gpx", rel, quelle, g, text_wert(args, "notiz", laenge=600))
     routen_speichern(reise_dir, roh)
     wp = sum(1 for e in wurzel.iter() if e.tag.rsplit("}", 1)[-1] == "wpt" and any(c.tag.rsplit("}", 1)[-1] == "name" and (c.text or "").strip() for c in e))
     bezeichnung = f"{ziel} {knoten.get('titel', '')}".strip()
     return (S("schreiben.titel.track", w1=bezeichnung),
             S("schreiben.antwort.track." + ("ersetzt" if war else "angehaengt"), w1=bezeichnung, n=punkte, w2=rel)
-            + (S("schreiben.antwort.track.wegpunkte", n=wp) if wp else "") + S("schreiben.antwort.lage.herkunft", w1=quelle, w2=heute.isoformat()))
+            + (S("schreiben.antwort.track.wegpunkte", n=wp) if wp else "") + S("schreiben.antwort.lage.herkunft", w1=quelle, w2=g.isoformat()))
 
 
 # Punkte aus OpenStreetMap (K14): feste Abfrage der Tags, die die Person im Gespräch wählt; keine KI. Overpass-API (ODbL)
@@ -4265,12 +4335,121 @@ def abschnitt_grenzen(zeilen, titel):
     return start, ende
 
 
+# Kennung eines Unterabschnitts (### …) am Wissen oder an einem Ort: die Kennung des Abschnitts, dann der Titel als Kürzel (bauen.slug)
+UNTERABSCHNITT = re.compile(r"([WO]-\d+)\.([\w-]+)", re.I)
+ZIEL_UNTERABSCHNITT = 80
+VERWEIS_DATEIEN = (".md", ".yaml", ".json")
+
+
+def unterabschnitt_stelle(reise_dir, eltern, kuerzel):
+    """-> (Datei, Zeilen, Anfang des Abschnitts, Anfang und Ende des Unterabschnitts, ohne Leerzeilen am Ende). Sonst Ablehnung."""
+    import json
+    from bauen import slug
+    if eltern.startswith("W-"):
+        datei, titel = abschnitt_finden(reise_dir, eltern)
+        dateien, kopf = [datei] if datei else [], re.compile(rf"## {re.escape(titel or '')}\s*")
+    else:
+        cfg = json.loads((Path(reise_dir) / "reise.json").read_text(encoding="utf-8"))
+        dateien, kopf = [d for d in cfg.get("orte_dossiers") or [] if isinstance(d, str)], re.compile(rf"##\s+{eltern}(\s.*)?")
+    vorhanden = []
+    for datei in dateien:
+        f = Path(reise_dir) / datei
+        zeilen = f.read_text(encoding="utf-8").split("\n") if f.exists() else []
+        start = next((i for i, z in enumerate(zeilen) if kopf.fullmatch(z)), None)
+        if start is None:
+            continue
+        ende = next((i for i in range(start + 1, len(zeilen)) if zeilen[i].startswith("## ")), len(zeilen))
+        koepfe = [i for i in range(start + 1, ende) if zeilen[i].startswith("### ")]
+        for i, u in enumerate(koepfe):
+            vorhanden.append(f"{eltern}.{slug(zeilen[u][4:].strip())}")
+            if vorhanden[-1] == f"{eltern}.{kuerzel}":
+                bis = koepfe[i + 1] if i + 1 < len(koepfe) else ende
+                while bis > u + 1 and not zeilen[bis - 1].strip():
+                    bis -= 1
+                return datei, zeilen, start, u, bis
+    raise Ablehnung("schreiben.unterabschnitt.fehlt", uid=f"{eltern}.{kuerzel}", w1=", ".join(vorhanden) or "–")
+
+
+def herkunftszeile_muster(schluessel):
+    """Muster der Herkunftszeilen, die der Schreibweg unter einen Text setzt (in jeder Sprache des Katalogs)."""
+    return re.compile("|".join(".*".join(re.escape(t) for t in re.split(r"\{\w+\}", texte.sprache(sp).TEXTE["inhalt.schreiben.herkunft." + k]))
+                               for sp in texte.SPRACHEN for k in schluessel))
+
+
+def unterabschnitt_rest(zeilen, start, u, bis, text):
+    """Was beim Ersetzen eines Unterabschnitts stehen bleibt -> (Herkunftszeilen, Fußnoten). Fußnoten gelten für die ganze Datei. Eine
+    Herkunftszeile am Ende bleibt, wenn sie auch für den Text davor steht (der trägt dann keine eigene); sonst geht sie mit dem Text."""
+    neu = {z.split(":")[0] for z in text.split("\n") if FUSSNOTE.match(z)}
+    fussnoten = [z for z in zeilen[u + 1:bis] if FUSSNOTE.match(z) and z.split(":")[0] not in neu]
+    davor = [z for z in zeilen[start + 1:u] if z.strip() and not FUSSNOTE.match(z)]
+    alle = herkunftszeile_muster(("eingetragen", "berichtigt", "geschrieben", "unterabschnitt"))
+    if not davor or alle.fullmatch(davor[-1]):
+        return [], fussnoten
+    eigene = herkunftszeile_muster(("unterabschnitt",))
+    return [z for z in zeilen[u + 1:bis] if alle.fullmatch(z) and not eigene.fullmatch(z)], fussnoten
+
+
+def verweise_nachziehen(reise_dir, alt, neu):
+    """Die Kennung eines Unterabschnitts folgt seiner Überschrift: Verweise in den Dateien der Reise ziehen mit."""
+    muster = re.compile(rf"(?<![\w.-]){re.escape(alt)}(?![\w-])")
+    for f in sorted(Path(reise_dir).rglob("*")):
+        if f.suffix not in VERWEIS_DATEIEN or not f.is_file() or any(t.startswith(".") for t in f.relative_to(reise_dir).parts):
+            continue
+        inhalt = f.read_text(encoding="utf-8")
+        if (ersetzt := muster.sub(neu, inhalt)) != inhalt:
+            f.write_text(ersetzt, encoding="utf-8")
+
+
+def unterabschnitt_aendern(reise_dir, wer, args, eltern, kuerzel, heute):
+    """Text und Überschrift eines Unterabschnitts (### …) am Wissen (W-18.x) oder an einem Ort (O-01.x) ändern (#817); die übrigen
+    Unterabschnitte bleiben. Mit einer neuen Überschrift ändert sich die Kennung, Verweise ziehen mit. -> (Titel, Text)."""
+    from bauen import slug
+    uid = f"{eltern}.{kuerzel}"
+    datei, zeilen, start, u, bis = unterabschnitt_stelle(reise_dir, eltern, kuerzel)
+    titel = zeilen[u][4:].strip()
+    text = text_wert(args, "text", textfeld="wissen.aendern")
+    neuer_titel = text_wert(args, "neuer_titel", laenge=120)
+    grund = text_wert(args, "grund", pflicht=True)
+    if args.get("uebersicht") is not None:
+        raise Ablehnung("schreiben.unterabschnitt.uebersicht", w1=eltern)
+    geaendert, uid_neu = [], uid
+    if text:
+        if re.search(r"^#{1,3}\s", text, flags=re.M):
+            raise Ablehnung("schreiben.unterabschnitt.ueberschrift")
+        quelle, sp = text_wert(args, "quelle", pflicht=True), sprache_von(reise_dir)
+        herkunft, fussnoten = unterabschnitt_rest(zeilen, start, u, bis, text)
+        zeile = texte.t(sp, "inhalt.schreiben.herkunft.unterabschnitt", quelle=quelle, datum=texte.datum(heute, sp), wer=wer["name"], grund=grund)
+        zeilen[u + 1:bis] = [*text.split("\n"), *(x for z in [*herkunft, zeile] for x in ("", z)), *([""] + fussnoten if fussnoten else [])]
+        geaendert.append(S("schreiben.antwort.abschnitt.inhalt_ersetzt"))
+    if neuer_titel and neuer_titel != titel:
+        if neuer_titel.startswith("#") or "|" in neuer_titel:
+            raise Ablehnung("schreiben.wissen_aendern.4")
+        uid_neu = f"{eltern}.{slug(neuer_titel)}"
+        ende = next((i for i in range(start + 1, len(zeilen)) if zeilen[i].startswith("## ")), len(zeilen))
+        if any(i != u and zeilen[i].startswith("### ") and f"{eltern}.{slug(zeilen[i][4:].strip())}" == uid_neu for i in range(start + 1, ende)):
+            raise Ablehnung("schreiben.wissen_aendern.5", neuer_titel=neuer_titel, datei=datei)
+        zeilen[u] = f"### {neuer_titel}"
+        geaendert.append(wechsel("titel", titel, neuer_titel, quotiert=True))
+    if not geaendert:
+        raise Ablehnung("schreiben.wissen_aendern.6")
+    (Path(reise_dir) / datei).write_text("\n".join(zeilen).rstrip("\n") + "\n", encoding="utf-8")
+    if uid_neu != uid:
+        verweise_nachziehen(reise_dir, uid, uid_neu)
+        geaendert.append(S("schreiben.antwort.abschnitt.neue_kennung", w1=uid_neu))
+    return (S("schreiben.titel.geaendert", w1=uid, w2=verbinden(geaendert, "; ")),
+            S("schreiben.antwort.abschnitt.kopf", w1=uid, w2=neuer_titel or titel, w3=datei) + verbinden(geaendert, "; ")
+            + S("schreiben.antwort.abschnitt.grund_ende", w1=grund))
+
+
 def wissen_aendern(reise_dir, wer, args, heute=None):
     """Einen W-Abschnitt berichtigen: text ersetzt den Inhalt des Abschnitts (Herkunft Pflicht), neuer_titel benennt ihn um
-    (die ID bleibt, reise.json wird nachgezogen). Mit grund. -> (Titel, Text)."""
+    (die ID bleibt, reise.json wird nachgezogen). Mit grund. Ein Unterabschnitt (W-18.x, O-01.x): unterabschnitt_aendern. -> (Titel, Text)."""
     import json
     heute = heute or datetime.date.today()
-    wid = (text_wert(args, "ziel", pflicht=True, laenge=20) or "").strip().upper()
+    wid = (text_wert(args, "ziel", pflicht=True, laenge=ZIEL_UNTERABSCHNITT) or "").strip()
+    if (m := UNTERABSCHNITT.fullmatch(wid)):
+        return unterabschnitt_aendern(reise_dir, wer, args, m.group(1).upper(), m.group(2).lower(), heute)
+    wid = wid.upper()
     if not re.fullmatch(r"W-\d+", wid):
         raise Ablehnung("schreiben.wissen_aendern.1")
     datei, titel = abschnitt_finden(reise_dir, wid)
@@ -4327,7 +4506,9 @@ def lesetext_schreiben(reise_dir, wer, args, heute=None):
     „**Rubrik.** …“); Herkunft Pflicht. Ein leerer text entfernt den Lesetext (#605, lesetext_entfernen). -> (Titel, Text)."""
     import json
     heute = heute or datetime.date.today()
-    eid = (text_wert(args, "ziel", pflicht=True, laenge=12) or "").strip().upper()
+    eid = (text_wert(args, "ziel", pflicht=True, laenge=ZIEL_UNTERABSCHNITT) or "").strip().upper()
+    if UNTERABSCHNITT.fullmatch(eid):
+        raise Ablehnung("schreiben.lesetext_schreiben.unterabschnitt", eid=eid.split(".")[0] + "." + eid.split(".", 1)[1].lower())
     if not re.fullmatch(r"[OUAE]-\d+[A-Za-z]?", eid):
         raise Ablehnung("schreiben.lesetext_schreiben.1")
     if isinstance(args.get("text"), str) and not args["text"].strip():

@@ -291,6 +291,41 @@ def intern_name(name):
     return NAMEN.get(name, name)
 
 
+# Schlüssel einer Angabe in merkmale ({value, source, checked, valid_for, note} oder values je Datum) -> interner Name (#817). merkmale ist
+# im Schema ein freies Objekt; ohne diesen Schritt blieben die englischen Schlüssel stehen und der Schreibweg kannte sie nicht.
+ANGABE_INTERN = {PARAMETER[i]: i for i in ("wert", "werte", "quelle", "geprueft", "gilt", "notiz")}
+
+
+def _angabe_intern(x):
+    if isinstance(x, list):
+        return [_angabe_intern(e) for e in x]
+    if not isinstance(x, dict):
+        return x
+    neu = {ANGABE_INTERN[k]: v for k, v in x.items() if k in ANGABE_INTERN}   # der englische Name gewinnt bei Doppelung
+    for k, v in x.items():
+        if k not in ANGABE_INTERN:
+            neu.setdefault(k, v)
+    if isinstance(neu.get("werte"), list):
+        neu["werte"] = _angabe_intern(neu["werte"])
+    return neu
+
+
+def merkmale_intern(merkmale):
+    """Angaben je Merkmal auf interne Schlüssel bringen; Kennzahlen (figures) tragen ihre Angaben eine Ebene tiefer, auch in den
+    Abschnitten (sections) einer Strecke. Die Namen der Merkmale selbst bleiben, wie sie sind."""
+    def kennzahlen(v):
+        return {n: _angabe_intern(w) for n, w in v.items()} if isinstance(v, dict) else v
+    neu = {}
+    for k, v in merkmale.items():
+        if str(k).lower() in ("figures", "kennzahlen"):
+            neu[k] = kennzahlen(v)
+        elif str(k).lower() in ("sections", "abschnitte") and isinstance(v, list):
+            neu[k] = [{f: kennzahlen(w) if f in ("figures", "kennzahlen") else w for f, w in a.items()} if isinstance(a, dict) else a for a in v]
+        else:
+            neu[k] = _angabe_intern(v)
+    return neu
+
+
 def _enum_schema(schema):
     return schema.get("enum") if isinstance(schema, dict) else None
 
@@ -298,7 +333,7 @@ def _enum_schema(schema):
 def intern_argumente(werkzeug, args, schema=None):
     """Argumente eines Aufrufs auf interne Namen und Datenwerte bringen: Parameternamen englisch oder deutsch (gemischt erlaubt,
     der englische gewinnt bei Doppelung); Werte von Eigenschaften mit enum über ENUM_ALIAS. Nur Eigenschaften, die das Schema
-    kennt, werden angefasst (freie Objekte wie merkmale oder regeln bleiben, wie sie sind)."""
+    kennt, werden angefasst (freie Objekte wie regeln bleiben, wie sie sind); in merkmale nur die Schlüssel der Angaben (#817)."""
     if not isinstance(args, dict):
         return args
     zu_intern = parameter_zu_intern(werkzeug)
@@ -321,6 +356,8 @@ def intern_argumente(werkzeug, args, schema=None):
             neu[k] = ENUM_ALIAS[v]
         elif isinstance(s, dict) and isinstance(s.get("items"), dict) and isinstance(v, list):
             neu[k] = [intern_argumente(werkzeug, e, s["items"]) if isinstance(e, dict) else e for e in v]
+        elif k == "merkmale" and isinstance(v, dict):
+            neu[k] = merkmale_intern(v)
     if werkzeug == "einstellung_setzen" and isinstance(neu.get("bausteine"), list):
         neu["bausteine"] = [BAUSTEIN_ALIAS.get(b.lower(), b) if isinstance(b, str) else b for b in neu["bausteine"]]
     return neu
