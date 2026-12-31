@@ -19,7 +19,8 @@ async function geraet(einstellungen = {}) {
 }
 async function seite(ctx, reise = "reise-a", suche = "") {
   const p = await ctx.newPage();
-  p.on("pageerror", e => fehler.push(String(e)));
+  // WebKit meldet eine beim Verlassen der Seite abgebrochene Anfrage als „access control checks“; das ist kein Fehler der Seite
+  p.on("pageerror", e => { if (!/due to access control checks/.test(String(e))) fehler.push(String(e)); });
   await p.goto(`${ursprung}/${reise}/${suche}`);
   await eingerichtet(p, reise);
   return p;
@@ -311,7 +312,7 @@ const ABLAEUFE = {
         await w.close();
       }
       const p = await ctx.newPage();
-      p.on("pageerror", x => fehler.push(String(x)));
+      p.on("pageerror", x => { if (!/due to access control checks/.test(String(x))) fehler.push(String(x)); });
       await p.goto(`${ursprung}/reise-a/`);
       const sofort = await hinweis(p);
       await eingerichtet(p);
